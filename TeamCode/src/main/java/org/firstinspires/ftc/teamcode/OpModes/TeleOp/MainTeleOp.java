@@ -6,9 +6,11 @@ import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.aaravlabs.synapse.ftc.SafeOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
+import org.firstinspires.ftc.teamcode.Subsystems.Beambreak;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
@@ -53,6 +55,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 	private Hood hood;
 	private Intake intakeNode;
 	private ShooterKicker shooterKickerNode;
+	private Beambreak beambreak;
 
 	// Which alliance this TeleOp is for (BLUE or RED).
 	protected abstract Team getTeam();
@@ -127,6 +130,8 @@ public abstract class MainTeleOp extends SafeOpMode {
 		gate = new Gate(orchestrator, safeMap.device(Servo.class, "gate"));
 		orchestrator.registerNode("gate", gate);
 
+		beambreak = new Beambreak(orchestrator,safeMap.device(DigitalChannel.class, "beambreak"));
+		orchestrator.registerNode("beambreak", beambreak);
 		// Release every override position so teleop starts with the drivers in control. Each
 		// subsystem already defaults to released, so this is defensive, but it keeps init from
 		// depending on whatever a previous caller (e.g. Auto) may have latched.
@@ -186,6 +191,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 				"Hood",
 				"%.2f",
 				orchestrator.getLatestValue("hood/targetPosition", Double.class).orElse(0.0));
+				orchestrator.getLatestValue("Beambreak/count", Integer.class).orElse(0);
 		vision.publishTelemetry(telemetry);
 
 		turret.publishTelemetry(telemetry);
