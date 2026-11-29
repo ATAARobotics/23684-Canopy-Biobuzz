@@ -40,9 +40,11 @@ public class BeamBreak extends Node {
 	/** Elevator power below this (negative) counts as driving pollen outward toward the mouth. */
 	public static double ELEVATOR_OUT_THRESHOLD = -0.1;
 
-	// Consecutive identical raw reads (at 50 Hz) required before a state change is trusted, so a
-	// chattering beam does not register as several pollen. 2 cycles is about 40 ms.
-	private static final int DEBOUNCE_CYCLES = 2;
+	/**
+	 * How long (milliseconds) the raw beam state must stay unchanged before a change is trusted, so a
+	 * chattering beam does not register as several pollen. 50 ms is about 2-3 control cycles.
+	 */
+	public static double DEBOUNCE_MILLIS = 50.0;
 
 	private enum Direction {
 		INWARD,
@@ -59,7 +61,7 @@ public class BeamBreak extends Node {
 
 	// Debounce + edge state, only touched from the hardware-thread poll.
 	private boolean lastRaw;
-	private int stableCount;
+	private long candidateSinceNanos;
 	private boolean broken;
 	private boolean primed;
 	private int count;
@@ -90,31 +92,34 @@ public class BeamBreak extends Node {
 	@RunPeriodically(hz = 50, hardware = true)
 	public void poll() {
 		boolean raw = beam.raw().isPressed();
+		long now = System.nanoTime();
 
-		// The first stable read establishes the starting state without counting, so pollen already
-		// sitting in the beam at init is not mistaken for a fresh intake.
+		// The first read establishes the starting state without counting, so pollen already sitting
+		// in the beam at init is not mistaken for a fresh intake.
 		if (!primed) {
 			lastRaw = raw;
 			broken = raw;
-			stableCount = 0;
+			candidateSinceNanos = now;
 			primed = true;
 			publish();
 			return;
 		}
 
-		if (raw == lastRaw) {
-			stableCount++;
-		} else {
+		if (raw != lastRaw) {
+			// Raw state flipped: (re)start the stability window for the new value.
 			lastRaw = raw;
-			stableCount = 0;
-		}
-
-		if (stableCount >= DEBOUNCE_CYCLES && raw != broken) {
+			candidateSinceNanos = now;
+		} else if (raw != broken && now - candidateSinceNanos >= debounceNanos()) {
+			// The new state has held steady for DEBOUNCE_MILLIS: commit it as an edge.
 			broken = raw;
 			onEdge(broken);
 		}
 
 		publish();
+	}
+
+	private static long debounceNanos() {
+		return (long) (DEBOUNCE_MILLIS * 1_000_000.0);
 	}
 
 	/** Applies a single debounced beam edge to the count based on the current motor context. */
