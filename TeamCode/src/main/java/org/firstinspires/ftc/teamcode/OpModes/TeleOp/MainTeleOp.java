@@ -8,8 +8,10 @@ import com.aaravlabs.synapse.ftc.SafeOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
+import org.firstinspires.ftc.teamcode.Subsystems.BeamBreak;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
@@ -55,6 +57,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 	private Hood hood;
 	private Intake intakeNode;
 	private ShooterKicker shooterKickerNode;
+	private BeamBreak beamBreak;
 
 	private FlowerChopper flowerChopper;
 
@@ -131,8 +134,13 @@ public abstract class MainTeleOp extends SafeOpMode {
 		gate = new Gate(orchestrator, safeMap.device(Servo.class, "gate"));
 		orchestrator.registerNode("gate", gate);
 
-		flowerChopper = new FlowerChopper(orchestrator,safeMap.device(Servo.class,"flowerChopper"));
+		flowerChopper = new FlowerChopper(orchestrator, safeMap.device(Servo.class, "flowerChopper"));
 		orchestrator.registerNode("flowerChoper", flowerChopper);
+
+		// Direction-aware pollen counter under the intake. Subscribes to intake/elevator power, so it
+		// is registered after both nodes exist.
+		beamBreak = new BeamBreak(orchestrator, safeMap.device(TouchSensor.class, "beamBreak"));
+		orchestrator.registerNode("beamBreak", beamBreak);
 
 		// Release every override position so teleop starts with the drivers in control. Each
 		// subsystem already defaults to released, so this is defensive, but it keeps init from
@@ -194,7 +202,13 @@ public abstract class MainTeleOp extends SafeOpMode {
 				"%.2f",
 				orchestrator.getLatestValue("hood/targetPosition", Double.class).orElse(0.0));
 
-		telemetry.addData("FlowerChoper", orchestrator.getLatestValue("flowerChopper/position",Double.class).orElse(0.0));
+		telemetry.addData(
+				"FlowerChoper",
+				orchestrator
+						.getLatestValue("flowerChopper/position", Double.class)
+						.orElse(0.0));
+		telemetry.addData("Pollen", beamBreak.getCount());
+		telemetry.addData("Beam", beamBreak.isBroken() ? "BROKEN" : "CLEAR");
 		vision.publishTelemetry(telemetry);
 
 		turret.publishTelemetry(telemetry);
