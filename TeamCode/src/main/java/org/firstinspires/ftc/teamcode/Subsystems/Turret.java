@@ -133,7 +133,7 @@ public class Turret extends Node {
 		this.allianceLetter = allianceLetter;
 
 
-        turretServo1.run((s)-> s.setDirection(DcMotorSimple.Direction.FORWARD));
+        turretServo1.run((s)-> s.setDirection(DcMotorSimple.Direction.REVERSE));
         turretServo2.run((s)-> s.setDirection(DcMotorSimple.Direction.REVERSE));
 
 		this.profiledPid = new ProfiledPIDController(
