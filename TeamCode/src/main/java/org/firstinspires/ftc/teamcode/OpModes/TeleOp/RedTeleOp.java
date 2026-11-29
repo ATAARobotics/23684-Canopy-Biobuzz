@@ -17,6 +17,6 @@ public class RedTeleOp extends MainTeleOp {
 	@Override
 	protected Pose getStartingPose() {
 		// Red audience side, same as the previous shared start pose.
-		return new Pose(63.0, 9.0, Math.PI / 2.0);
+		return new Pose(61.69, 6.45, Math.PI / 2.0);
 	}
 }

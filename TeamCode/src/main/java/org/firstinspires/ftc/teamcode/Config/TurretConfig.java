@@ -38,9 +38,9 @@ public class TurretConfig {
 
 	// ── Feedforward (volts, degrees, seconds) ─────────────────────────────────────
 
-	public static double ks = 0.3;
-	public static double kv = 0.026;
-	public static double ka = 0.001;
+	public static double ks = 0.2;
+	public static double kv = 0.0045;
+	public static double ka = 0.0004;
 
 	// Trapezoid profile limits, degrees/s and degrees/s².
 	public static double maxVelocityDegPerSec = 400;
@@ -51,9 +51,9 @@ public class TurretConfig {
 
 	// ── PID (volts) ───────────────────────────────────────────────────────────────
 
-	public static double kp = 0.15;
+	public static double kp = 0.13;
 	public static double ki = 0.0;
-	public static double kd = 0.0015;
+	public static double kd = 0.004;
 
 	// Integral acts only within this many degrees of the goal; Infinity disables the check.
 	public static double iZone = Double.POSITIVE_INFINITY;
