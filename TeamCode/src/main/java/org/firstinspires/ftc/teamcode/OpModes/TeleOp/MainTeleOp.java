@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
+import org.firstinspires.ftc.teamcode.Subsystems.AngleLockedTurret;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
@@ -50,6 +51,8 @@ public abstract class MainTeleOp extends SafeOpMode {
 	private Pedro pedro;
 	private AprilTagVision vision;
 	private Turret turret;
+
+	private AngleLockedTurret angleLockedTurret;
 	private Elevator elevatorNode;
 	private Gate gate;
 	private Hood hood;
@@ -95,7 +98,19 @@ public abstract class MainTeleOp extends SafeOpMode {
 				orchestrator, safeMap.raw(), cameraPose, poi, getTeam().allianceLetter());
 		orchestrator.registerNode("vision", vision);
 
-		turret = new Turret(
+//		turret = new Turret(
+//				orchestrator,
+//				safeMap,
+//				safeMap.device(CRServo.class, "turretServo1"),
+//				safeMap.device(CRServo.class, "turretServo2"),
+//				intake,
+//				pedro.follower(),
+//				"g2",
+//				getTeam().allianceLetter());
+//		orchestrator.registerNode("turret", turret);
+
+
+		angleLockedTurret = new AngleLockedTurret(
 				orchestrator,
 				safeMap,
 				safeMap.device(CRServo.class, "turretServo1"),
@@ -104,7 +119,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 				pedro.follower(),
 				"g2",
 				getTeam().allianceLetter());
-		orchestrator.registerNode("turret", turret);
+		orchestrator.registerNode("turret", angleLockedTurret);
 		TurretConfig.encoderReversed = false;
 
 		orchestrator.registerNode("drive", new Drive(orchestrator, frontLeft, frontRight, backLeft, backRight));
@@ -142,7 +157,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		shooterKickerNode.clearPowerOverride();
 		gate.clearPowerOverride();
 		hood.clearPowerOverride();
-		turret.setManualGoal(null);
+		angleLockedTurret.setManualGoal(null);
 	}
 
 	@Override
@@ -197,9 +212,9 @@ public abstract class MainTeleOp extends SafeOpMode {
 		telemetry.addData("FlowerChoper", orchestrator.getLatestValue("flowerChopper/position",Double.class).orElse(0.0));
 		vision.publishTelemetry(telemetry);
 
-		turret.publishTelemetry(telemetry);
+		angleLockedTurret.publishTelemetry(telemetry);
 		if (TurretConfig.verboseTelemetry) {
-			turret.publishVerboseTelemetry(telemetry);
+			angleLockedTurret.publishVerboseTelemetry(telemetry);
 		}
 		telemetry.update();
 	}
