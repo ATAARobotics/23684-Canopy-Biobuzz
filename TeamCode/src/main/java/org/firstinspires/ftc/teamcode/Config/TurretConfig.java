@@ -16,8 +16,8 @@ public class TurretConfig {
 	// ── Turret mechanics ─────────────────────────────────────────────────────────
 
 	// Travel limits, degrees clockwise from straight ahead; power cuts at either end (negative = left).
-	public static double minAngleDeg = -90;
-	public static double maxAngleDeg = 180;
+	public static double minAngleDeg = -130;
+	public static double maxAngleDeg = 250;
 
 	// Studica Cypher MAX through-bore encoder, on the encoder gear shaft.
 	public static double encoderCountsPerRev = 8192.0;
@@ -38,9 +38,9 @@ public class TurretConfig {
 
 	// ── Feedforward (volts, degrees, seconds) ─────────────────────────────────────
 
-	public static double ks = 0.2;
-	public static double kv = 0.0045;
-	public static double ka = 0.0004;
+	public static double ks = 1.01;
+	public static double kv = 0.0005;
+	public static double ka = 0;
 
 	// Trapezoid profile limits, degrees/s and degrees/s².
 	public static double maxVelocityDegPerSec = 400;
@@ -51,9 +51,9 @@ public class TurretConfig {
 
 	// ── PID (volts) ───────────────────────────────────────────────────────────────
 
-	public static double kp = 0.13;
+	public static double kp = 0.038;
 	public static double ki = 0.0;
-	public static double kd = 0.004;
+	public static double kd = 0.007;
 
 	// Integral acts only within this many degrees of the goal; Infinity disables the check.
 	public static double iZone = Double.POSITIVE_INFINITY;
