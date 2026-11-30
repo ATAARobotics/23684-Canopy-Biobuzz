@@ -22,6 +22,11 @@ public class TurretConfig {
 	// Studica Cypher MAX through-bore encoder, on the encoder gear shaft.
 	public static double encoderCountsPerRev = 8192.0;
 
+	// Angle the turret reads at power-on, degrees clockwise from straight ahead. 0 = facing forward.
+	// Set this to the physical starting angle (e.g. 90) so the turret reports/holds its real position at
+	// init instead of being forced to 0. The first-tick zero is still captured relative to this offset.
+	public static double startAngleDeg = 0.0;
+
 	// Gear tooth counts; the encoder gear shares the servo pinion, so these must match the hardware.
 	public static double turretGearTeeth = 150.0;
 

@@ -212,7 +212,9 @@ public class AngleLockedTurret extends Node {
         publish(angle, goal, aim, power);
     }
 
-    // Encoder ticks since the zero taken on the first tick, in degrees. That zero is straight ahead.
+    // Encoder ticks since the zero taken on the first tick, in degrees, plus the configured start angle.
+    // The first-tick zero is captured at the physical power-on position; startAngleDeg (0 = straight ahead)
+    // shifts the reported angle so the turret can be started at, say, 90° and still read 90°.
     private double measureAngle() {
         int ticks = encoderMotor.raw().getCurrentPosition();
         if (!zeroCaptured) {
@@ -221,7 +223,7 @@ public class AngleLockedTurret extends Node {
         }
         encoderTicks = ticks - zeroTicks;
         double sign = TurretConfig.encoderReversed ? -1.0 : 1.0;
-        return encoderTicks * sign / TurretConfig.countsPerTurretDegree();
+        return encoderTicks * sign / TurretConfig.countsPerTurretDegree() + TurretConfig.startAngleDeg;
     }
 
     // Nothing to aim at: hold still and re-seed the profile. Without this, the next target would start
@@ -342,7 +344,9 @@ public class AngleLockedTurret extends Node {
         double[] cell = cellPosition();
         //Pose pose = follower == null ? null : follower.pose();
         Pose pose = allianceLetter == 'B' ? new Pose(FieldMap.mirror(fakeFollower().x()),FieldMap.mirror(fakeFollower().y()),fakeFollower().heading()) : fakeFollower();
-        pose.plus(new Pose(TurretConfig.offsetX, TurretConfig.offsetY, pose.heading()));
+        // Apply the turret pivot offset in the robot's local frame. The old code called pose.plus(...) and
+        // threw the result away, so offsetX/offsetY were never applied and the aim was off by the pivot.
+        pose = pose.compose(new Pose(TurretConfig.offsetX, TurretConfig.offsetY, 0.0));
         if (cell != null && pose != null) {
             double dx = cell[0] - pose.x();
             double dy = cell[1] - pose.y();
