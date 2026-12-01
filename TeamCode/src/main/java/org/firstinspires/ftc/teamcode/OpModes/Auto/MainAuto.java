@@ -233,7 +233,6 @@ public abstract class MainAuto extends StateMachineOpMode {
 				"g2",
 				allianceLetter);
 		orchestrator.registerNode("turret", turret);
-		TurretConfig.encoderReversed = false;
 
 		setRoute();
 

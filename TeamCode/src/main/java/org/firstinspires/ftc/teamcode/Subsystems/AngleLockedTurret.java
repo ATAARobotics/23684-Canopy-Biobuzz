@@ -193,7 +193,7 @@ public class AngleLockedTurret extends Node {
             // the travel limits, using the direction the commanded power actually drives the angle:
             // power * powerSign > 0 raises it (positive volts raise the angle, volts = power · battery / powerSign).
             power = MANUAL_TURN_SCALE * manualTurnInput;
-            double angleDirection = power * TurretConfig.powerSign;
+            double angleDirection = power;
             if (angle >= TurretConfig.maxAngleDeg - LIMIT_EPS_DEG && angleDirection > 0.0) {
                 power = 0.0;
                 atLimit = true;
@@ -222,8 +222,7 @@ public class AngleLockedTurret extends Node {
             zeroCaptured = true;
         }
         encoderTicks = ticks - zeroTicks;
-        double sign = TurretConfig.encoderReversed ? -1.0 : 1.0;
-        return encoderTicks * sign / TurretConfig.countsPerTurretDegree() + TurretConfig.startAngleDeg;
+        return encoderTicks / TurretConfig.countsPerTurretDegree() + TurretConfig.startAngleDeg;
     }
 
     // Nothing to aim at: hold still and re-seed the profile. Without this, the next target would start
@@ -260,7 +259,7 @@ public class AngleLockedTurret extends Node {
     }
 
     private double toPower(double volts) {
-        double power = TurretConfig.powerSign * volts / Math.max(batteryVoltage, 1e-6);
+        double power = volts / Math.max(batteryVoltage, 1e-6);
         return clamp(power, -1.0, 1.0);
     }
 

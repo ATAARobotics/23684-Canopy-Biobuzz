@@ -122,7 +122,6 @@ public abstract class MainTeleOp extends SafeOpMode {
 					getTeam().allianceLetter());
 			orchestrator.registerNode("turret", turret);
 		}
-		TurretConfig.encoderReversed = false;
 
 		orchestrator.registerNode("drive", new Drive(orchestrator, frontLeft, frontRight, backLeft, backRight));
 		intakeNode = new Intake(orchestrator, intake);

@@ -18,7 +18,6 @@ public class TurretPowerTest extends SafeOpMode {
 
 	private SafeDevice<CRServo> turretServo1;
 	private SafeDevice<CRServo> turretServo2;
-	private SafeDevice<CRServo> turretServo3;
 	private SafeDevice<DcMotorEx> encoder;
 
 	private boolean zeroCaptured;
@@ -28,15 +27,19 @@ public class TurretPowerTest extends SafeOpMode {
 	@Override
 	protected void onSafeInit() {
 		turretServo1 = safeMap.device(CRServo.class, "turretServo1");
-		turretServo3 = safeMap.device(CRServo.class, "turretServo2");
+		turretServo2 = safeMap.device(CRServo.class, "turretServo2");
 		encoder = safeMap.device(DcMotorEx.class, "intake");
+
+		turretServo1.run((s)-> s.setDirection(TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		turretServo2.run((s)-> s.setDirection(TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		encoder.run((m)-> m.setDirection(TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 	}
 
 	@Override
 	protected void onSafeLoop() {
-		double power = deadzone(gamepad2.left_stick_y);
+		double power = deadzone(-gamepad2.left_stick_y);
 		turretServo1.run(m -> m.setPower(power));
-		turretServo3.run(m -> m.setPower(power));
+		turretServo2.run(m -> m.setPower(power));
 
 		ticks = readTicks();
 		if (!zeroCaptured) {
@@ -44,16 +47,14 @@ public class TurretPowerTest extends SafeOpMode {
 			zeroCaptured = true;
 		}
 		// Push the stick up: the angle must read positive and follow the turret's real motion. A
-		// backwards sign means positive feedback in MainTeleOp.
-		double sign = TurretConfig.encoderReversed ? -1.0 : 1.0;
-		double angleDeg = (ticks - zeroTicks) * sign / TurretConfig.countsPerTurretDegree();
+		// backwards sign means positive feedback in MainTeleOp
+		double angleDeg = (ticks - zeroTicks) / TurretConfig.countsPerTurretDegree();
 
 		telemetry.addData("Turret", "power %+.2f   angle %+.1f deg clockwise", power, angleDeg);
 		telemetry.addData("Encoder", "%d counts from zero", ticks - zeroTicks);
 		telemetry.addData(
-				"Signs",
-				"powerSign %+.0f   encoderReversed %s",
-				TurretConfig.powerSign,
+				"Encoder Direction",
+				"encoderReversed %s",
 				TurretConfig.encoderReversed
 						? "on"
 						: "off");

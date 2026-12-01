@@ -18,7 +18,6 @@ public class TurretSysId extends SysIdCharacterize {
 
 	private SafeDevice<CRServo> turretServo1;
 	private SafeDevice<CRServo> turretServo2;
-	private SafeDevice<CRServo> turretServo3;
 	private SafeDevice<DcMotorEx> encoder;
 
 	private int lastTicks;
@@ -29,12 +28,11 @@ public class TurretSysId extends SysIdCharacterize {
 	protected void setup() {
 		turretServo1 = safeMap.device(CRServo.class, "turretServo1");
 		turretServo2 = safeMap.device(CRServo.class, "turretServo2");
-		turretServo3 = safeMap.device(CRServo.class, "turretServo3");
 		encoder = safeMap.device(DcMotorEx.class, "intake");
 		// Match Turret: positive power turns the turret clockwise.
-		turretServo1.run(m -> m.setDirection(DcMotor.Direction.REVERSE));
-		turretServo2.run(m -> m.setDirection(DcMotor.Direction.REVERSE));
-		turretServo3.run(m -> m.setDirection(DcMotor.Direction.REVERSE));
+		turretServo1.run((s)-> s.setDirection(TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		turretServo2.run((s)-> s.setDirection(TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		encoder.run((m)-> m.setDirection(TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 	}
 
 	@Override
@@ -46,7 +44,6 @@ public class TurretSysId extends SysIdCharacterize {
 	protected void applyPower(double power) {
 		turretServo1.run(m -> m.setPower(power));
 		turretServo2.run(m -> m.setPower(power));
-		turretServo3.run(m -> m.setPower(power));
 	}
 
 	@Override
@@ -72,15 +69,13 @@ public class TurretSysId extends SysIdCharacterize {
 			return 0.0;
 		}
 		// Ticks/s → deg/s, clockwise-positive (matches the encoder sign convention).
-		double sign = TurretConfig.encoderReversed ? -1.0 : 1.0;
-		return sign * dTicks / dt / TurretConfig.countsPerTurretDegree();
+		return dTicks / dt / TurretConfig.countsPerTurretDegree();
 	}
 
 	@Override
 	protected void cutPower() {
 		turretServo1.run(m -> m.setPower(0.0));
 		turretServo2.run(m -> m.setPower(0.0));
-		turretServo3.run(m -> m.setPower(0.0));
 	}
 
 	private int readTicks() {

@@ -14,7 +14,6 @@ import com.aaravlabs.synapse.ftc.SafeHardwareMap;
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import java.util.Locale;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -104,9 +103,10 @@ public class Turret extends Node {
 	private volatile double aimDeg;
 	private volatile double goalDeg;
 	private volatile double errorDeg;
+	private volatile double staticFrictionVolts;
 	private volatile double setpointDeg;
 	private volatile double setpointVelDegPerSec;
-	private volatile double ffVolts;
+	private volatile double ffVolts = 0;
 	private volatile double pidVolts;
 	private volatile double power;
 	private volatile boolean atLimit;
@@ -132,9 +132,9 @@ public class Turret extends Node {
 		this.inputPrefix = inputPrefix;
 		this.allianceLetter = allianceLetter;
 
-
-        turretServo1.run((s)-> s.setDirection(DcMotorSimple.Direction.REVERSE));
-        turretServo2.run((s)-> s.setDirection(DcMotorSimple.Direction.REVERSE));
+        this.turretServo1.run((s)-> s.setDirection(TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+        this.turretServo2.run((s)-> s.setDirection(TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		this.encoderMotor.run((m)-> m.setDirection(TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 
 		this.profiledPid = new ProfiledPIDController(
 				0.0,
@@ -160,7 +160,7 @@ public class Turret extends Node {
 		}
 
 		refreshBattery();
-		double commandedVolts = ffVolts + pidVolts;
+		double commandedVolts = ffVolts + pidVolts + staticFrictionVolts;
 
 		double power;
 		atLimit = false;
@@ -183,7 +183,7 @@ public class Turret extends Node {
 			// the travel limits, using the direction the commanded power actually drives the angle:
 			// power * powerSign > 0 raises it (positive volts raise the angle, volts = power · battery / powerSign).
 			power = MANUAL_TURN_SCALE * manualTurnInput;
-			double angleDirection = power * TurretConfig.powerSign;
+			double angleDirection = power;
 			if (angle >= TurretConfig.maxAngleDeg - LIMIT_EPS_DEG && angleDirection > 0.0) {
 				power = 0.0;
 				atLimit = true;
@@ -196,7 +196,7 @@ public class Turret extends Node {
 
 		if (!held) {
 			turretServo1.raw().setPower(power);
-			turretServo2.raw().setPower(power);
+			turretServo2.raw().setPower(0);
 		}
 
 		publish(angle, goal, aim, power);
@@ -212,8 +212,7 @@ public class Turret extends Node {
 			zeroCaptured = true;
 		}
 		encoderTicks = ticks - zeroTicks;
-		double sign = TurretConfig.encoderReversed ? -1.0 : 1.0;
-		return encoderTicks * sign / TurretConfig.countsPerTurretDegree() + TurretConfig.startAngleDeg;
+		return encoderTicks / TurretConfig.countsPerTurretDegree() + TurretConfig.startAngleDeg;
 	}
 
 	// Nothing to aim at: hold still and re-seed the profile. Without this, the next target would start
@@ -240,17 +239,18 @@ public class Turret extends Node {
 		refreshController();
 		profiledPid.setGoal(goal);
 		pidVolts = profiledPid.calculate(angle);
-		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
-		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
-		prevSetpointVel = setpoint.velocity;
-		setpointDeg = setpoint.position;
-		setpointVelDegPerSec = setpoint.velocity;
 		errorDeg = profiledPid.getPositionError();
+		staticFrictionVolts = errorDeg > 0.2 ? TurretConfig.ks * Math.signum(pidVolts) : 0;
+//		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
+//		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
+//		prevSetpointVel = setpoint.velocity;
+//		setpointDeg = setpoint.position;
+//		setpointVelDegPerSec = setpoint.velocity;
 		return goal;
 	}
 
 	private double toPower(double volts) {
-		double power = TurretConfig.powerSign * volts / Math.max(batteryVoltage, 1e-6);
+		double power = volts / Math.max(batteryVoltage, 1e-6);
 		return clamp(power, -1.0, 1.0);
 	}
 

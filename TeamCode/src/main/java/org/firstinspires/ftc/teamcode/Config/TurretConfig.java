@@ -35,6 +35,9 @@ public class TurretConfig {
 	public static double offsetX = -1.1023622;
 	public static double offsetY = -0.62992126;
 
+	public static boolean servo1Reversed = false;
+	public static boolean servo2Reversed = false;
+
 	// True when the encoder counts backwards as the turret turns clockwise; flips the measured angle sign.
 	public static boolean encoderReversed = true;
 
@@ -42,9 +45,6 @@ public class TurretConfig {
 	// follower/odometry (same as MainAuto). true = AngleLockedTurret, the angle-locked band-aid that aims
 	// from a faked fixed position per half. Read once at init, so set it before the OpMode starts.
 	public static boolean useAngleLockedTurret = false;
-
-	// Output check: +1 if positive power turns clockwise, -1 if counter-clockwise; wrong sign = runaway.
-	public static double powerSign = -1.0;
 
 	// ── Feedforward (volts, degrees, seconds) ─────────────────────────────────────
 
