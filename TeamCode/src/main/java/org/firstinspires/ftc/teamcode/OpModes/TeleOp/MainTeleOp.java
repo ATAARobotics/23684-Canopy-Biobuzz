@@ -51,7 +51,6 @@ public abstract class MainTeleOp extends SafeOpMode {
 	private Pedro pedro;
 	private AprilTagVision vision;
 	private Turret turret;
-
 	private AngleLockedTurret angleLockedTurret;
 	private Elevator elevatorNode;
 	private Gate gate;
@@ -98,28 +97,31 @@ public abstract class MainTeleOp extends SafeOpMode {
 				orchestrator, safeMap.raw(), cameraPose, poi, getTeam().allianceLetter());
 		orchestrator.registerNode("vision", vision);
 
-//		turret = new Turret(
-//				orchestrator,
-//				safeMap,
-//				safeMap.device(CRServo.class, "turretServo1"),
-//				safeMap.device(CRServo.class, "turretServo2"),
-//				intake,
-//				pedro.follower(),
-//				"g2",
-//				getTeam().allianceLetter());
-//		orchestrator.registerNode("turret", turret);
-
-
-		angleLockedTurret = new AngleLockedTurret(
-				orchestrator,
-				safeMap,
-				safeMap.device(CRServo.class, "turretServo1"),
-				safeMap.device(CRServo.class, "turretServo2"),
-				intake,
-				pedro.follower(),
-				"g2",
-				getTeam().allianceLetter());
-		orchestrator.registerNode("turret", angleLockedTurret);
+		// Turret shares the intake motor as its encoder, as in MainAuto, and aims from the follower.
+		// TurretConfig.useAngleLockedTurret swaps in the angle-locked band-aid instead.
+		if (TurretConfig.useAngleLockedTurret) {
+			angleLockedTurret = new AngleLockedTurret(
+					orchestrator,
+					safeMap,
+					safeMap.device(CRServo.class, "turretServo1"),
+					safeMap.device(CRServo.class, "turretServo2"),
+					intake,
+					pedro.follower(),
+					"g2",
+					getTeam().allianceLetter());
+			orchestrator.registerNode("turret", angleLockedTurret);
+		} else {
+			turret = new Turret(
+					orchestrator,
+					safeMap,
+					safeMap.device(CRServo.class, "turretServo1"),
+					safeMap.device(CRServo.class, "turretServo2"),
+					intake,
+					pedro.follower(),
+					"g2",
+					getTeam().allianceLetter());
+			orchestrator.registerNode("turret", turret);
+		}
 		TurretConfig.encoderReversed = false;
 
 		orchestrator.registerNode("drive", new Drive(orchestrator, frontLeft, frontRight, backLeft, backRight));
@@ -157,7 +159,12 @@ public abstract class MainTeleOp extends SafeOpMode {
 		shooterKickerNode.clearPowerOverride();
 		gate.clearPowerOverride();
 		hood.clearPowerOverride();
-		angleLockedTurret.setManualGoal(null);
+		if (turret != null) {
+			turret.setManualGoal(null);
+		}
+		if (angleLockedTurret != null) {
+			angleLockedTurret.setManualGoal(null);
+		}
 	}
 
 	@Override
@@ -212,9 +219,16 @@ public abstract class MainTeleOp extends SafeOpMode {
 		telemetry.addData("FlowerChoper", orchestrator.getLatestValue("flowerChopper/position",Double.class).orElse(0.0));
 		vision.publishTelemetry(telemetry);
 
-		angleLockedTurret.publishTelemetry(telemetry);
-		if (TurretConfig.verboseTelemetry) {
-			angleLockedTurret.publishVerboseTelemetry(telemetry);
+		if (turret != null) {
+			turret.publishTelemetry(telemetry);
+			if (TurretConfig.verboseTelemetry) {
+				turret.publishVerboseTelemetry(telemetry);
+			}
+		} else if (angleLockedTurret != null) {
+			angleLockedTurret.publishTelemetry(telemetry);
+			if (TurretConfig.verboseTelemetry) {
+				angleLockedTurret.publishVerboseTelemetry(telemetry);
+			}
 		}
 		telemetry.update();
 	}
