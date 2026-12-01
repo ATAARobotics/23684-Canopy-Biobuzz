@@ -42,9 +42,11 @@ public class BeamBreak extends Node {
 
 	/**
 	 * How long (milliseconds) the raw beam state must stay unchanged before a change is trusted, so a
-	 * chattering beam does not register as several pollen. 50 ms is about 2-3 control cycles.
+	 * chattering beam does not register as several pollen. This must be shorter than the beam-break
+	 * time of the fastest pollen you want to count, or the pulse clears before it is committed.
+	 * 10 ms is about one control cycle at the 100 Hz poll rate; raise it if the beam chatters.
 	 */
-	public static double DEBOUNCE_MILLIS = 50.0;
+	public static double DEBOUNCE_MILLIS = 10.0;
 
 	private enum Direction {
 		INWARD,
@@ -89,7 +91,7 @@ public class BeamBreak extends Node {
 		elevatorPower = power != null ? power : 0.0;
 	}
 
-	@RunPeriodically(hz = 50, hardware = true)
+	@RunPeriodically(hz = 100, hardware = true)
 	public void poll() {
 		boolean raw = beam.raw().isPressed();
 		long now = System.nanoTime();
