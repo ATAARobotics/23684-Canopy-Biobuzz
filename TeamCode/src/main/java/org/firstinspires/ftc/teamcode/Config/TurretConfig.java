@@ -48,8 +48,8 @@ public class TurretConfig {
 
 	// ── Feedforward (volts, degrees, seconds) ─────────────────────────────────────
 
-	public static double ks = 1.01;
-	public static double kv = 0.0005;
+	public static double ks = 0;
+	public static double kv = 0;
 	public static double ka = 0;
 
 	// Trapezoid profile limits, degrees/s and degrees/s².
@@ -61,9 +61,9 @@ public class TurretConfig {
 
 	// ── PID (volts) ───────────────────────────────────────────────────────────────
 
-	public static double kp = 0.038;
-	public static double ki = 0.0;
-	public static double kd = 0.007;
+	public static double kp = 0.075;
+	public static double ki = 0.9; //TODO: Check on KI. It really helps but needs prolonged testing to ensure it not fully evil
+	public static double kd = 0.0075;
 
 	// Integral acts only within this many degrees of the goal; Infinity disables the check.
 	public static double iZone = Double.POSITIVE_INFINITY;

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.aaravlabs.control.controller.PIDController;
 import com.aaravlabs.control.controller.ProfiledPIDController;
 import com.aaravlabs.control.controller.SimpleMotorFeedforward;
 import com.aaravlabs.control.trajectory.TrapezoidProfile;
@@ -64,6 +65,8 @@ public class Turret extends Node {
 	private volatile double disabledAngle;
 
 	private final ProfiledPIDController profiledPid;
+
+	private final PIDController pidController;
 	private final SimpleMotorFeedforward feedforward;
 	private double constraintsV = -1.0;
 	private double constraintsA = -1.0;
@@ -144,6 +147,7 @@ public class Turret extends Node {
 						Math.max(TurretConfig.maxVelocityDegPerSec, MIN_PROFILE_CONSTRAINT),
 						Math.max(TurretConfig.maxAccelerationDegPerSec2, MIN_PROFILE_CONSTRAINT)),
 				LOOP_PERIOD_SEC);
+		this.pidController = new PIDController(0,0,0);
 		this.feedforward = new SimpleMotorFeedforward(0.0, 0.0, 0.0, LOOP_PERIOD_SEC);
 	}
 
@@ -238,7 +242,8 @@ public class Turret extends Node {
 		}
 		refreshController();
 		profiledPid.setGoal(goal);
-		pidVolts = profiledPid.calculate(angle);
+//		pidVolts = profiledPid.calculate(angle);
+		pidVolts = pidController.calculate(angle,goal);
 		errorDeg = profiledPid.getPositionError();
 		staticFrictionVolts = errorDeg > 0.2 ? TurretConfig.ks * Math.signum(pidVolts) : 0;
 //		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
@@ -540,6 +545,8 @@ public class Turret extends Node {
 		profiledPid.setIZone(Math.max(TurretConfig.iZone, 0.0));
 		profiledPid.setIntegratorRange(TurretConfig.integratorMin, TurretConfig.integratorMax);
 		profiledPid.setTolerance(Math.max(TurretConfig.positionToleranceDeg, 0.0));
+
+		pidController.setPID(nonNegative(TurretConfig.kp), nonNegative(TurretConfig.ki), nonNegative(TurretConfig.kd));
 
 		double v = Math.max(TurretConfig.maxVelocityDegPerSec, MIN_PROFILE_CONSTRAINT);
 		double a = Math.max(TurretConfig.maxAccelerationDegPerSec2, MIN_PROFILE_CONSTRAINT);

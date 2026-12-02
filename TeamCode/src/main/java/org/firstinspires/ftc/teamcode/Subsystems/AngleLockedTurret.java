@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
+import com.aaravlabs.control.controller.PIDController;
 import com.aaravlabs.control.controller.ProfiledPIDController;
 import com.aaravlabs.control.controller.SimpleMotorFeedforward;
 import com.aaravlabs.control.trajectory.TrapezoidProfile;
@@ -66,6 +67,8 @@ public class AngleLockedTurret extends Node {
     private volatile double disabledAngle;
 
     private final ProfiledPIDController profiledPid;
+
+    private final PIDController pidController;
     private final SimpleMotorFeedforward feedforward;
     private double constraintsV = -1.0;
     private double constraintsA = -1.0;
@@ -145,6 +148,7 @@ public class AngleLockedTurret extends Node {
                         Math.max(TurretConfig.maxVelocityDegPerSec, MIN_PROFILE_CONSTRAINT),
                         Math.max(TurretConfig.maxAccelerationDegPerSec2, MIN_PROFILE_CONSTRAINT)),
                 LOOP_PERIOD_SEC);
+        this.pidController = new PIDController(0.0,0.0,0.0);
         this.feedforward = new SimpleMotorFeedforward(0.0, 0.0, 0.0, LOOP_PERIOD_SEC);
     }
 
@@ -229,6 +233,7 @@ public class AngleLockedTurret extends Node {
     // from a stale setpoint.
     private double holdPosition(double angle) {
         profiledPid.reset(angle);
+        pidController.reset();
         prevSetpointVel = 0.0;
         ffVolts = 0.0;
         pidVolts = 0.0;
@@ -244,11 +249,13 @@ public class AngleLockedTurret extends Node {
         double goal = selectGoal(aim.angleDeg, angle);
         if (!goalInitialized || !hadTarget) {
             profiledPid.reset(angle);
+            pidController.reset();
             prevSetpointVel = 0.0;
         }
         refreshController();
         profiledPid.setGoal(goal);
-        pidVolts = profiledPid.calculate(angle);
+//        pidVolts = profiledPid.calculate(angle);
+        pidVolts = pidController.calculate(angle,goal);
         TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
         ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
         prevSetpointVel = setpoint.velocity;
@@ -342,7 +349,7 @@ public class AngleLockedTurret extends Node {
 
         double[] cell = cellPosition();
         //Pose pose = follower == null ? null : follower.pose();
-        Pose pose = allianceLetter == 'B' ? new Pose(FieldMap.mirror(fakeFollower().x()),FieldMap.mirror(fakeFollower().y()),fakeFollower().heading()) : fakeFollower();
+        Pose pose = allianceLetter == 'B' ? new Pose(FieldMap.mirror(fakeFollower().x()),fakeFollower().y(),fakeFollower().heading()) : fakeFollower();
         // Apply the turret pivot offset in the robot's local frame. The old code called pose.plus(...) and
         // threw the result away, so offsetX/offsetY were never applied and the aim was off by the pivot.
         pose = pose.compose(new Pose(TurretConfig.offsetX, TurretConfig.offsetY, 0.0));
@@ -548,6 +555,8 @@ public class AngleLockedTurret extends Node {
         profiledPid.setIZone(Math.max(TurretConfig.iZone, 0.0));
         profiledPid.setIntegratorRange(TurretConfig.integratorMin, TurretConfig.integratorMax);
         profiledPid.setTolerance(Math.max(TurretConfig.positionToleranceDeg, 0.0));
+
+        pidController.setPID(nonNegative(TurretConfig.kp), nonNegative(TurretConfig.ki), nonNegative(TurretConfig.kd));
 
         double v = Math.max(TurretConfig.maxVelocityDegPerSec, MIN_PROFILE_CONSTRAINT);
         double a = Math.max(TurretConfig.maxAccelerationDegPerSec2, MIN_PROFILE_CONSTRAINT);

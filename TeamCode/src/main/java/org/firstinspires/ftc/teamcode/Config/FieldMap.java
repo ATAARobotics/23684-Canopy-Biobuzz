@@ -14,8 +14,8 @@ public final class FieldMap {
 	public static final double MIDLINE = 70.5;
 
 	// RED AUDIENCE anchor, exact from the field model.
-	public static final double RED_AUDIENCE_X = 57.35940;
-	public static final double RED_AUDIENCE_Y = 49.66178 - 4;
+	public static final double RED_AUDIENCE_X = 57.331771654; //was 57.35940
+	public static final double RED_AUDIENCE_Y = 50.7944724409; // was 49.66178 - 4
 	public static final double RED_AUDIENCE_Z = 57.21110;
 
 	// One cluster's anchor on the field.
