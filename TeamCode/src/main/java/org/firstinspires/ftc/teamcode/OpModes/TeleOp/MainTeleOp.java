@@ -130,7 +130,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		gate = new Gate(orchestrator, safeMap.device(Servo.class, "gate"));
 		orchestrator.registerNode("gate", gate);
 
-		beambreak = new Beambreak(orchestrator,safeMap.device(DigitalChannel.class, "beambreak"));
+		beambreak = new Beambreak(orchestrator, safeMap.device(DigitalChannel.class, "beambreak"));
 		orchestrator.registerNode("beambreak", beambreak);
 		// Release every override position so teleop starts with the drivers in control. Each
 		// subsystem already defaults to released, so this is defensive, but it keeps init from
@@ -191,7 +191,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 				"Hood",
 				"%.2f",
 				orchestrator.getLatestValue("hood/targetPosition", Double.class).orElse(0.0));
-				orchestrator.getLatestValue("Beambreak/count", Integer.class).orElse(0);
+		orchestrator.getLatestValue("Beambreak/count", Integer.class).orElse(0);
 		vision.publishTelemetry(telemetry);
 
 		turret.publishTelemetry(telemetry);

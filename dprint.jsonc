@@ -1,6 +1,10 @@
 {
   "plugins": [
-    "https://github.com/speakeasy-api/dprint-plugin-java/releases/latest/download/dprint_plugin_java.wasm"
+    "https://github.com/speakeasy-api/dprint-plugin-java/releases/latest/download/dprint_plugin_java.wasm",
+    "npm:@dprint/json@0.26.0",
+    "npm:@dprint/markdown@0.29.1",
+    "npm:dprint-plugin-markup@0.28.0",
+    "npm:dprint-plugin-yaml@0.6.0"
   ],
   "includes": [
     "TeamCode/**/*.java"
