@@ -30,9 +30,15 @@ public class TurretPowerTest extends SafeOpMode {
 		turretServo2 = safeMap.device(CRServo.class, "turretServo2");
 		encoder = safeMap.device(DcMotorEx.class, "intake");
 
-		turretServo1.run((s)-> s.setDirection(TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-		turretServo2.run((s)-> s.setDirection(TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-		encoder.run((m)-> m.setDirection(TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		turretServo1.run(
+				(s) -> s.setDirection(
+						TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		turretServo2.run(
+				(s) -> s.setDirection(
+						TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		encoder.run(
+				(m) -> m.setDirection(
+						TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 	}
 
 	@Override
@@ -52,12 +58,7 @@ public class TurretPowerTest extends SafeOpMode {
 
 		telemetry.addData("Turret", "power %+.2f   angle %+.1f deg clockwise", power, angleDeg);
 		telemetry.addData("Encoder", "%d counts from zero", ticks - zeroTicks);
-		telemetry.addData(
-				"Encoder Direction",
-				"encoderReversed %s",
-				TurretConfig.encoderReversed
-						? "on"
-						: "off");
+		telemetry.addData("Encoder Direction", "encoderReversed %s", TurretConfig.encoderReversed ? "on" : "off");
 		telemetry.update();
 	}
 

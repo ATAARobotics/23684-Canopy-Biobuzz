@@ -42,7 +42,7 @@ public class Intake extends Node {
 		super(orchestrator);
 		this.intake = intake;
 		this.intakeSet = intake.labels("write/intake").slot("intake/power");
-//		intake.labels("write/intake").run(m -> m.setDirection(DcMotorSimple.Direction.REVERSE));
+		// 		intake.labels("write/intake").run(m -> m.setDirection(DcMotorSimple.Direction.REVERSE));
 	}
 
 	@SubscribedTo(topic = "g2/left_stick_y")
@@ -53,11 +53,11 @@ public class Intake extends Node {
 		apply();
 	}
 
-//	@SubscribedTo(topic = "g2/left_bumper")
-//	public void onBumper(Boolean pressed) {
-//		bumperPressed = Boolean.TRUE.equals(pressed);
-//		apply();
-//	}
+	// 	@SubscribedTo(topic = "g2/left_bumper")
+	// 	public void onBumper(Boolean pressed) {
+	// 		bumperPressed = Boolean.TRUE.equals(pressed);
+	// 		apply();
+	// 	}
 
 	@SubscribedTo(topic = "g2/left_trigger_pressed/rising")
 	public void onLeftTriggerPressed() {

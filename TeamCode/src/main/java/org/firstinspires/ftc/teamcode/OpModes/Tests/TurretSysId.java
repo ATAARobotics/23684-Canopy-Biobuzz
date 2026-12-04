@@ -30,9 +30,15 @@ public class TurretSysId extends SysIdCharacterize {
 		turretServo2 = safeMap.device(CRServo.class, "turretServo2");
 		encoder = safeMap.device(DcMotorEx.class, "intake");
 		// Match Turret: positive power turns the turret clockwise.
-		turretServo1.run((s)-> s.setDirection(TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-		turretServo2.run((s)-> s.setDirection(TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-		encoder.run((m)-> m.setDirection(TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		turretServo1.run(
+				(s) -> s.setDirection(
+						TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		turretServo2.run(
+				(s) -> s.setDirection(
+						TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		encoder.run(
+				(m) -> m.setDirection(
+						TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 	}
 
 	@Override

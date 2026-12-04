@@ -14,8 +14,7 @@ public class FlowerChopper extends Node {
 	private final SafeDevice<Servo> flowerChopper;
 	public static double CLOSED_POSITION = 0.3;
 	public static double OPEN_POSITION = 0.66;
-	private  double position = CLOSED_POSITION;
-
+	private double position = CLOSED_POSITION;
 
 	public FlowerChopper(Orchestrator orchestrator, SafeDevice<Servo> flowerChopper) {
 		super(orchestrator);
@@ -27,13 +26,14 @@ public class FlowerChopper extends Node {
 	@SubscribedTo(topic = "g2/left_bumper/rising")
 	public void flowerIntake() {
 		synchronized (FlowerChopper.class) {
-			position =  position == OPEN_POSITION  ? CLOSED_POSITION : OPEN_POSITION;
+			position = position == OPEN_POSITION ? CLOSED_POSITION : OPEN_POSITION;
 		}
 		flowerChopper.raw().setPosition(position);
 		orchestrator.publish("flowerChopper/position", position);
 	}
+
 	@OnHardwareThread
-	public void startPos(){
+	public void startPos() {
 		flowerChopper.raw().setPosition(CLOSED_POSITION);
 	}
 }

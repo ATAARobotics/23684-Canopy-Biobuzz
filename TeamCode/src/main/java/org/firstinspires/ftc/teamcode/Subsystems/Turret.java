@@ -136,9 +136,15 @@ public class Turret extends Node {
 		this.inputPrefix = inputPrefix;
 		this.allianceLetter = allianceLetter;
 
-        this.turretServo1.run((s)-> s.setDirection(TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-        this.turretServo2.run((s)-> s.setDirection(TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-		this.encoderMotor.run((m)-> m.setDirection(TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		this.turretServo1.run(
+				(s) -> s.setDirection(
+						TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		this.turretServo2.run(
+				(s) -> s.setDirection(
+						TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		this.encoderMotor.run(
+				(m) -> m.setDirection(
+						TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 
 		this.profiledPid = new ProfiledPIDController(
 				0.0,
@@ -148,7 +154,7 @@ public class Turret extends Node {
 						Math.max(TurretConfig.maxVelocityDegPerSec, MIN_PROFILE_CONSTRAINT),
 						Math.max(TurretConfig.maxAccelerationDegPerSec2, MIN_PROFILE_CONSTRAINT)),
 				LOOP_PERIOD_SEC);
-		this.pidController = new PIDController(0,0,0);
+		this.pidController = new PIDController(0, 0, 0);
 		this.feedforward = new SimpleMotorFeedforward(0.0, 0.0, 0.0, LOOP_PERIOD_SEC);
 	}
 
@@ -243,15 +249,15 @@ public class Turret extends Node {
 		}
 		refreshController();
 		profiledPid.setGoal(goal);
-//		pidVolts = profiledPid.calculate(angle);
-		pidVolts = pidController.calculate(angle,goal);
+		// 		pidVolts = profiledPid.calculate(angle);
+		pidVolts = pidController.calculate(angle, goal);
 		errorDeg = profiledPid.getPositionError();
 		staticFrictionVolts = errorDeg > 0.2 ? TurretConfig.ks * Math.signum(pidVolts) : 0;
-//		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
-//		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
-//		prevSetpointVel = setpoint.velocity;
-//		setpointDeg = setpoint.position;
-//		setpointVelDegPerSec = setpoint.velocity;
+		// 		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
+		// 		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
+		// 		prevSetpointVel = setpoint.velocity;
+		// 		setpointDeg = setpoint.position;
+		// 		setpointVelDegPerSec = setpoint.velocity;
 		return goal;
 	}
 
@@ -309,7 +315,7 @@ public class Turret extends Node {
 		orchestrator.publish("turret/offsetLateralCm", lateralOffsetCm);
 		orchestrator.publish("turret/atLimit", atLimit);
 		orchestrator.publish("turret/enabled", enabled);
-		orchestrator.publish("turret/Range",dist);
+		orchestrator.publish("turret/Range", dist);
 	}
 
 	// ── aiming ────────────────────────────────────────────────────────────────────

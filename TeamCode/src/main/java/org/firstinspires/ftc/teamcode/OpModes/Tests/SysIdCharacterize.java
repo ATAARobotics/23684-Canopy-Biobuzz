@@ -220,15 +220,14 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		}
 		joinedTelemetry.update();
 
-		orchestrator.log(
-				String.format(
-						Locale.US,
-						"sysid %s: ks=%.4f kv=%.6f ka=%.6f (%d samples)",
-						mechanismName(),
-						ks,
-						kv,
-						ka,
-						samples.size()));
+		orchestrator.log(String.format(
+				Locale.US,
+				"sysid %s: ks=%.4f kv=%.6f ka=%.6f (%d samples)",
+				mechanismName(),
+				ks,
+				kv,
+				ka,
+				samples.size()));
 	}
 
 	/**
@@ -270,14 +269,8 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 
 	/** Solve the symmetric 3×3 normal equations with Gaussian elimination + partial pivoting. */
 	private static double[] solve3(
-			double a00, double a01, double a02,
-			double a11, double a12, double a22,
-			double b0, double b1, double b2) {
-		double[][] m = {
-			{a00, a01, a02, b0},
-			{a01, a11, a12, b1},
-			{a02, a12, a22, b2},
-		};
+			double a00, double a01, double a02, double a11, double a12, double a22, double b0, double b1, double b2) {
+		double[][] m = {{a00, a01, a02, b0}, {a01, a11, a12, b1}, {a02, a12, a22, b2}};
 		for (int col = 0; col < 3; col++) {
 			int pivot = col;
 			for (int r = col + 1; r < 3; r++) {

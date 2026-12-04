@@ -149,7 +149,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		gate = new Gate(orchestrator, safeMap.device(Servo.class, "gate"));
 		orchestrator.registerNode("gate", gate);
 
-		flowerChopper = new FlowerChopper(orchestrator,safeMap.device(Servo.class,"flowerChopper"));
+		flowerChopper = new FlowerChopper(orchestrator, safeMap.device(Servo.class, "flowerChopper"));
 		orchestrator.registerNode("flowerChoper", flowerChopper);
 
 		// Release every override position so teleop starts with the drivers in control. Each
@@ -217,7 +217,11 @@ public abstract class MainTeleOp extends SafeOpMode {
 				"%.2f",
 				orchestrator.getLatestValue("hood/targetPosition", Double.class).orElse(0.0));
 
-		telemetry.addData("FlowerChoper", orchestrator.getLatestValue("flowerChopper/position",Double.class).orElse(0.0));
+		telemetry.addData(
+				"FlowerChoper",
+				orchestrator
+						.getLatestValue("flowerChopper/position", Double.class)
+						.orElse(0.0));
 		vision.publishTelemetry(telemetry);
 
 		if (turret != null) {

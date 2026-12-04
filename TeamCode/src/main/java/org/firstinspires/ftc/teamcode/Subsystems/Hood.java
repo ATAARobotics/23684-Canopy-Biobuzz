@@ -24,13 +24,16 @@ public class Hood extends Node {
 	}
 
 	@RunPeriodically
-	public void updateAngle(){
-		boolean matchGate = orchestrator.getLatestValue(MatchGate.HELD_TOPIC, Boolean.class).orElse(false);
-		if(!matchGate){
-			double dist = orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
-			moveTo(0.00287039*(dist) -0.117595);
+	public void updateAngle() {
+		boolean matchGate =
+				orchestrator.getLatestValue(MatchGate.HELD_TOPIC, Boolean.class).orElse(false);
+		if (!matchGate) {
+			double dist =
+					orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
+			moveTo(0.00287039 * (dist) - 0.117595);
 		}
 	}
+
 	@OnHardwareThread
 	@SubscribedTo(topic = "g2/dpad_up/rising")
 	public void increaseAngle() {

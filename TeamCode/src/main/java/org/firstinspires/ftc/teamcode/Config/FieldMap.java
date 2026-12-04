@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.Config;
 
 import com.aaravlabs.safepedropathing.math.Pose;
 import com.bylazar.configurables.annotations.Configurable;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -19,8 +18,8 @@ public final class FieldMap {
 	public static final double MIDLINE = 70.5;
 
 	// RED AUDIENCE anchor, exact from the field model.
-	public static double RED_AUDIENCE_X = 57.331771654; //was 57.35940
-	public static double RED_AUDIENCE_Y = 50.7944724409 + 2 ; // was 49.66178 - 4
+	public static double RED_AUDIENCE_X = 57.331771654; // was 57.35940
+	public static double RED_AUDIENCE_Y = 50.7944724409 + 2; // was 49.66178 - 4
 	public static double RED_AUDIENCE_Z = 57.21110;
 
 	// One cluster's anchor on the field.
@@ -60,7 +59,7 @@ public final class FieldMap {
 			new Cluster("BLUE SCORING", "BS", mirror(RED_AUDIENCE_X), mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z));
 
 	public static final List<Cluster> RCLUSTERS = Arrays.asList(
-			new Cluster("RED AUDIENCE", "RA", RED_AUDIENCE_X -2 , RED_AUDIENCE_Y, RED_AUDIENCE_Z),
+			new Cluster("RED AUDIENCE", "RA", RED_AUDIENCE_X - 2, RED_AUDIENCE_Y, RED_AUDIENCE_Z),
 			new Cluster("RED SCORING", "RS", RED_AUDIENCE_X - 2, mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z),
 			new Cluster("BLUE AUDIENCE", "BA", mirror(RED_AUDIENCE_X - 2), RED_AUDIENCE_Y, RED_AUDIENCE_Z),
 			new Cluster("BLUE SCORING", "BS", mirror(RED_AUDIENCE_X - 2), mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z));
@@ -84,19 +83,19 @@ public final class FieldMap {
 	public static Cluster forCell(boolean blue, boolean scoring, Pose pose) {
 		String name = (blue ? "BLUE " : "RED ") + (scoring ? "SCORING" : "AUDIENCE");
 
-		if(pose.x() > 46.88){
+		if (pose.x() > 46.88) {
 			for (Cluster cluster : LCLUSTERS) {
 				if (cluster.name.equals(name)) {
 					return cluster;
 				}
 			}
-		}else  if (pose.x() < 46.88 && pose.x() > 70.89){
+		} else if (pose.x() < 46.88 && pose.x() > 70.89) {
 			for (Cluster cluster : CLUSTERS) {
 				if (cluster.name.equals(name)) {
 					return cluster;
 				}
 			}
-		}else if (pose.x() < 70.89){
+		} else if (pose.x() < 70.89) {
 			for (Cluster cluster : RCLUSTERS) {
 				if (cluster.name.equals(name)) {
 					return cluster;
