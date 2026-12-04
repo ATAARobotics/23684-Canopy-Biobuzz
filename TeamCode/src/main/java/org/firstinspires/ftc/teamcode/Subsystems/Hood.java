@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 import com.aaravlabs.synapse.Node;
 import com.aaravlabs.synapse.Orchestrator;
 import com.aaravlabs.synapse.annotation.OnHardwareThread;
+import com.aaravlabs.synapse.annotation.RunPeriodically;
 import com.aaravlabs.synapse.annotation.SubscribedTo;
 import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -22,6 +23,14 @@ public class Hood extends Node {
 		orchestrator.getOrCreateTopic("hood/targetPosition", Double.class);
 	}
 
+	@RunPeriodically
+	public void updateAngle(){
+		boolean matchGate = orchestrator.getLatestValue(MatchGate.HELD_TOPIC, Boolean.class).orElse(false);
+		if(!matchGate){
+			double dist = orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
+			moveTo(0.00287039*(dist) -0.117595);
+		}
+	}
 	@OnHardwareThread
 	@SubscribedTo(topic = "g2/dpad_up/rising")
 	public void increaseAngle() {

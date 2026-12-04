@@ -139,8 +139,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		// so nothing moves before the match timer starts.
 		orchestrator.subscribe(MatchGate.HELD_TOPIC, Boolean.class, held -> {
 			if (Boolean.FALSE.equals(held)) {
-				double dist = orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
-				hood.moveTo(0.00287039*(dist) -0.117595);
+				flowerChopper.startPos();
 			}
 		});
 
@@ -171,9 +170,6 @@ public abstract class MainTeleOp extends SafeOpMode {
 
 	@Override
 	protected void onSafeLoop() {
-		double dist = orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
-		hood.moveTo(0.00287039*(dist) -0.117595);
-		shooterNode.AUTO_RPM_TARGET = 3.13403*(dist)+2821.40668;
 		telemetry.addData(
 				"Writes", orchestrator.hardware().isRestricted("write") ? "HELD, press share to release" : "GO");
 		telemetry.addData(

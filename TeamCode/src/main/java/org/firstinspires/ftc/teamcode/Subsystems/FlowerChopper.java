@@ -16,7 +16,6 @@ public class FlowerChopper extends Node {
 	public static double OPEN_POSITION = 0.66;
 	private  double position = CLOSED_POSITION;
 
-	boolean isFlowerButtonPressed = false;
 
 	public FlowerChopper(Orchestrator orchestrator, SafeDevice<Servo> flowerChopper) {
 		super(orchestrator);
@@ -32,5 +31,9 @@ public class FlowerChopper extends Node {
 		}
 		flowerChopper.raw().setPosition(position);
 		orchestrator.publish("flowerChopper/position", position);
+	}
+	@OnHardwareThread
+	public void startPos(){
+		flowerChopper.raw().setPosition(CLOSED_POSITION);
 	}
 }

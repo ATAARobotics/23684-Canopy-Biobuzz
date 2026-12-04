@@ -59,6 +59,9 @@ public class Shooter extends Node {
 			refreshController();
 		}
 
+		double dist = orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
+		AUTO_RPM_TARGET = 3.13403*(dist)+2821.40668;
+
 		targetRPM =
 				orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0);
 		currentRPM = shooter.raw().getVelocity() * RPM_CONVERSION; // rotations per minute
