@@ -32,6 +32,8 @@ public class Shooter extends Node {
 	public static final double RPM_CONVERSION = 60.0 / TICKS_PER_REVOLUTION;
 	public static double RPM_TARGET = 3100.0;
 
+	public double AUTO_RPM_TARGET = 3100.0;
+
 	public Shooter(Orchestrator orchestrator, SafeDevice<DcMotorEx> shooter, String inputPrefix) {
 		this(orchestrator, shooter, inputPrefix, false);
 	}
@@ -98,7 +100,7 @@ public class Shooter extends Node {
 	@SubscribedTo(topic = "g2/right_trigger_pressed/rising")
 	public void g2RightBumperRising() {
 		if ("g2".equals(inputPrefix)) {
-			orchestrator.publish("shooter/targetRPM", RPM_TARGET);
+			orchestrator.publish("shooter/targetRPM", AUTO_RPM_TARGET);
 		}
 	}
 

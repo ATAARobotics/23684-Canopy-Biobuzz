@@ -116,6 +116,7 @@ public class Turret extends Node {
 	private volatile int encoderTicks;
 	private volatile String source = SOURCE_OFF;
 	private volatile String targetName = "—";
+	private volatile double dist;
 
 	public Turret(
 			Orchestrator orchestrator,
@@ -308,6 +309,7 @@ public class Turret extends Node {
 		orchestrator.publish("turret/offsetLateralCm", lateralOffsetCm);
 		orchestrator.publish("turret/atLimit", atLimit);
 		orchestrator.publish("turret/enabled", enabled);
+		orchestrator.publish("turret/Range",dist);
 	}
 
 	// ── aiming ────────────────────────────────────────────────────────────────────
@@ -350,6 +352,7 @@ public class Turret extends Node {
 			// absolute turret angle. The current angle must not be added.
 			double bearing = wrapDeg(Math.toDegrees(pose.heading() - Math.atan2(dy, dx)));
 			double rangeCm = Math.hypot(dx, dy) * 2.54;
+			dist = rangeCm;
 			return new Aim(
 					bearing + aimOffsetDeg + lateralShift(rangeCm),
 					SOURCE_LOCALIZATION,
@@ -681,7 +684,7 @@ public class Turret extends Node {
 				enabled
 						? "ON"
 						: "OFF");
-		telemetry.addData("Feild half", fieldHalf());
+		telemetry.addData("Cell Distance", dist);
 	}
 
 	/** Extra detail, only shown when TurretConfig.verboseTelemetry is on. */

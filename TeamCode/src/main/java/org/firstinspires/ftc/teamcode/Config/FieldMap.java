@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.Config;
 
+import com.aaravlabs.safepedropathing.math.Pose;
+import com.bylazar.configurables.annotations.Configurable;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -8,15 +11,17 @@ import java.util.Locale;
 // above the floor. Distances ignore Z, so only X/Y move the numbers. RED AUDIENCE is exact from the field
 // model and the other three are its mirrors across the center line at 70.5 in. Every anchor is for upright
 // tags. Upside-down variants are not covered yet.
+
+@Configurable
 public final class FieldMap {
 
 	// Mirror axis: the field's center line, in Pedro inches.
 	public static final double MIDLINE = 70.5;
 
 	// RED AUDIENCE anchor, exact from the field model.
-	public static final double RED_AUDIENCE_X = 57.331771654; //was 57.35940
-	public static final double RED_AUDIENCE_Y = 50.7944724409; // was 49.66178 - 4
-	public static final double RED_AUDIENCE_Z = 57.21110;
+	public static double RED_AUDIENCE_X = 57.331771654; //was 57.35940
+	public static double RED_AUDIENCE_Y = 50.7944724409 + 2 ; // was 49.66178 - 4
+	public static double RED_AUDIENCE_Z = 57.21110;
 
 	// One cluster's anchor on the field.
 	public static final class Cluster {
@@ -42,11 +47,23 @@ public final class FieldMap {
 	}
 
 	// All four clusters: RED AUDIENCE mirrored across the center lines gives the other three.
+
+	public static final List<Cluster> LCLUSTERS = Arrays.asList(
+			new Cluster("RED AUDIENCE", "RA", RED_AUDIENCE_X + 2, RED_AUDIENCE_Y, RED_AUDIENCE_Z),
+			new Cluster("RED SCORING", "RS", RED_AUDIENCE_X + 2, mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z),
+			new Cluster("BLUE AUDIENCE", "BA", mirror(RED_AUDIENCE_X + 2), RED_AUDIENCE_Y, RED_AUDIENCE_Z),
+			new Cluster("BLUE SCORING", "BS", mirror(RED_AUDIENCE_X + 2), mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z));
 	public static final List<Cluster> CLUSTERS = Arrays.asList(
 			new Cluster("RED AUDIENCE", "RA", RED_AUDIENCE_X, RED_AUDIENCE_Y, RED_AUDIENCE_Z),
 			new Cluster("RED SCORING", "RS", RED_AUDIENCE_X, mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z),
 			new Cluster("BLUE AUDIENCE", "BA", mirror(RED_AUDIENCE_X), RED_AUDIENCE_Y, RED_AUDIENCE_Z),
 			new Cluster("BLUE SCORING", "BS", mirror(RED_AUDIENCE_X), mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z));
+
+	public static final List<Cluster> RCLUSTERS = Arrays.asList(
+			new Cluster("RED AUDIENCE", "RA", RED_AUDIENCE_X -2 , RED_AUDIENCE_Y, RED_AUDIENCE_Z),
+			new Cluster("RED SCORING", "RS", RED_AUDIENCE_X - 2, mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z),
+			new Cluster("BLUE AUDIENCE", "BA", mirror(RED_AUDIENCE_X - 2), RED_AUDIENCE_Y, RED_AUDIENCE_Z),
+			new Cluster("BLUE SCORING", "BS", mirror(RED_AUDIENCE_X - 2), mirror(RED_AUDIENCE_Y), RED_AUDIENCE_Z));
 
 	// Mirrors one coordinate across the field center line.
 	public static double mirror(double coordinate) {
@@ -59,6 +76,31 @@ public final class FieldMap {
 		for (Cluster cluster : CLUSTERS) {
 			if (cluster.name.equals(name)) {
 				return cluster;
+			}
+		}
+		throw new IllegalArgumentException("Unknown cell: " + name);
+	}
+
+	public static Cluster forCell(boolean blue, boolean scoring, Pose pose) {
+		String name = (blue ? "BLUE " : "RED ") + (scoring ? "SCORING" : "AUDIENCE");
+
+		if(pose.x() > 46.88){
+			for (Cluster cluster : LCLUSTERS) {
+				if (cluster.name.equals(name)) {
+					return cluster;
+				}
+			}
+		}else  if (pose.x() < 46.88 && pose.x() > 70.89){
+			for (Cluster cluster : CLUSTERS) {
+				if (cluster.name.equals(name)) {
+					return cluster;
+				}
+			}
+		}else if (pose.x() < 70.89){
+			for (Cluster cluster : RCLUSTERS) {
+				if (cluster.name.equals(name)) {
+					return cluster;
+				}
 			}
 		}
 		throw new IllegalArgumentException("Unknown cell: " + name);
