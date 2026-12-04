@@ -8,8 +8,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
 
 /**
- * Raw turret power test: g2 left stick up = +power, down = -power, nothing else. Start with the
- * turret facing straight ahead since that first reading becomes 0 degrees for everything.
+ * Raw turret power test: g2 left stick up = +power, down = -power, nothing else. The angle reads
+ * TurretConfig.startAngleDeg at power-on (0 = facing straight ahead), matching the main turret.
  */
 @TeleOp(name = "Turret Power Test", group = "Tests")
 public class TurretPowerTest extends SafeOpMode {
@@ -53,8 +53,9 @@ public class TurretPowerTest extends SafeOpMode {
 			zeroCaptured = true;
 		}
 		// Push the stick up: the angle must read positive and follow the turret's real motion. A
-		// backwards sign means positive feedback in MainTeleOp
-		double angleDeg = (ticks - zeroTicks) / TurretConfig.countsPerTurretDegree();
+		// backwards sign means positive feedback in MainTeleOp. startAngleDeg shifts the zero so the
+		// turret can be started at, say, 90° and still read 90°.
+		double angleDeg = (ticks - zeroTicks) / TurretConfig.countsPerTurretDegree() + TurretConfig.startAngleDeg;
 
 		telemetry.addData("Turret", "power %+.2f   angle %+.1f deg clockwise", power, angleDeg);
 		telemetry.addData("Encoder", "%d counts from zero", ticks - zeroTicks);
