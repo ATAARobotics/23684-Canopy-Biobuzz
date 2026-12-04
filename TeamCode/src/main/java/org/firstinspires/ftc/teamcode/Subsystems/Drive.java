@@ -71,16 +71,15 @@ public class Drive extends Node {
 				.getLatestValue("g1/left_stick_y", Float.class)
 				.map(Float::doubleValue)
 				.orElse(0.0);
-		double x = orchestrator
-				.getLatestValue("g1/left_stick_x", Float.class)
-				.map(Float::doubleValue)
-				.orElse(0.0);
-		double r = orchestrator
-				.getLatestValue("g1/right_stick_x", Float.class)
-				.map(Float::doubleValue)
-				.orElse(0.0) * TURN_SCALE;
+		double x;
+		double r;
 
 		if (fieldCentric) {
+			// Strafe comes from the right stick X.
+			x = orchestrator
+					.getLatestValue("g1/right_stick_x", Float.class)
+					.map(Float::doubleValue)
+					.orElse(0.0);
 			// Rotation comes from the triggers: right minus left, each with a deadzone.
 			double leftTrigger = deadzone(orchestrator
 					.getLatestValue("g1/left_trigger", Float.class)
@@ -100,7 +99,15 @@ public class Drive extends Node {
 			x = rotX * STRAFE_SCALE;
 			y = rotY;
 		} else {
-			x *= STRAFE_SCALE;
+			// Original controls: left stick X strafes, right stick X rotates.
+			x = orchestrator
+					.getLatestValue("g1/left_stick_x", Float.class)
+					.map(Float::doubleValue)
+					.orElse(0.0) * STRAFE_SCALE;
+			r = orchestrator
+					.getLatestValue("g1/right_stick_x", Float.class)
+					.map(Float::doubleValue)
+					.orElse(0.0) * TURN_SCALE;
 		}
 
 		double pFL = y + x + r;
