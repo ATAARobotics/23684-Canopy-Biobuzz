@@ -3,17 +3,27 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 import com.aaravlabs.synapse.Node;
 import com.aaravlabs.synapse.Orchestrator;
 import com.aaravlabs.synapse.annotation.RunPeriodically;
+import com.aaravlabs.synapse.annotation.SubscribedTo;
 import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public class Drive extends Node {
+
+	// Counteracts imperfect strafing.
+	private static final double STRAFE_SCALE = 1.1;
+	// Scales rotation (right stick X) down.
+	private static final double TURN_SCALE = 0.7;
 
 	private final SafeDevice<DcMotorEx> fl;
 	private final SafeDevice<DcMotorEx> fr;
 	private final SafeDevice<DcMotorEx> bl;
 	private final SafeDevice<DcMotorEx> br;
+
+	// Written from @SubscribedTo callbacks, read from the hardware loop on another thread. volatile
+	// guarantees the loop always sees the latest published values.
+	private volatile double headingRad = 0.0;
+	private volatile boolean fieldCentric = true;
 
 	public Drive(
 			Orchestrator orchestrator,
@@ -39,6 +49,20 @@ public class Drive extends Node {
 		br.labels("write/drive").run(m -> m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE));
 	}
 
+	/** g1 X: toggle between field-centric and robot-centric driving. */
+	@SubscribedTo(topic = "g1/x/rising")
+	public void toggleFieldCentric() {
+		fieldCentric = !fieldCentric;
+	}
+
+	/** Caches the follower's heading (CCW-positive radians) instead of polling it in the loop. */
+	@SubscribedTo(topic = "robot/pose/headingRad")
+	public void robotHeading(Double headingRad) {
+		if (headingRad != null) {
+			this.headingRad = headingRad;
+		}
+	}
+
 	@RunPeriodically(hz = 50, hardware = true)
 	public void drive() {
 		double y = -orchestrator
@@ -48,11 +72,23 @@ public class Drive extends Node {
 		double x = orchestrator
 				.getLatestValue("g1/left_stick_x", Float.class)
 				.map(Float::doubleValue)
-				.orElse(0.0) * 1.1;
+				.orElse(0.0);
 		double r = orchestrator
 				.getLatestValue("g1/right_stick_x", Float.class)
 				.map(Float::doubleValue)
-				.orElse(0.0) * 0.7;
+				.orElse(0.0) * TURN_SCALE;
+
+		if (fieldCentric) {
+			// Rotate the movement vector counter to the robot's heading so the stick is field-relative.
+			double cos = Math.cos(-headingRad);
+			double sin = Math.sin(-headingRad);
+			double rotX = x * cos - y * sin;
+			double rotY = x * sin + y * cos;
+			x = rotX * STRAFE_SCALE;
+			y = rotY;
+		} else {
+			x *= STRAFE_SCALE;
+		}
 
 		double pFL = y + x + r;
 		double pFR = y - x - r;
@@ -69,5 +105,6 @@ public class Drive extends Node {
 		orchestrator.publish("drive/power/fr", pFR / max);
 		orchestrator.publish("drive/power/bl", pBL / max);
 		orchestrator.publish("drive/power/br", pBR / max);
+		orchestrator.publish("drive/fieldCentric", fieldCentric);
 	}
 }

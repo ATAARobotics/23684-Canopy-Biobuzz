@@ -189,6 +189,14 @@ public abstract class MainTeleOp extends SafeOpMode {
 				"%.2f",
 				orchestrator.getLatestValue("drive/power/br", Double.class).orElse(0.0));
 		telemetry.addData(
+				"Drive",
+				Boolean.TRUE.equals(
+						orchestrator
+								.getLatestValue("drive/fieldCentric", Boolean.class)
+								.orElse(false))
+						? "FIELD (g1/x)"
+						: "ROBOT (g1/x)");
+		telemetry.addData(
 				"Intake",
 				"%.2f",
 				orchestrator.getLatestValue("intake/power", Double.class).orElse(0.0));
