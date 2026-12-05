@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.Utils.Team;
 // TeleOp for the blue alliance. Shares all logic with MainTeleOp. Only the
 // team and starting pose differ from RedTeleOp.
 @TeleOp(name = "Blue TeleOp", group = "TeleOp")
-public class BlueTeleOp extends TurretTuning.MainTeleOp {
+public class BlueTeleOp extends MainTeleOp {
 
 	@Override
 	protected Team getTeam() {

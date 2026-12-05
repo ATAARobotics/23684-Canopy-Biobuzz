@@ -6,22 +6,22 @@ import com.aaravlabs.synapse.annotation.RunPeriodically;
 import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 
-public class Beambreak extends Node {
+public class BeamBrake extends Node {
 
-    // Declare the beam break sensor
-    private SafeDevice <DigitalChannel> Beambreak;
+    // Declare the beam brake sensor
+    private SafeDevice <DigitalChannel> beamBrake;
 
     // Counter and state variables
     private int objectCount = 0;
     private boolean previousState = true; // True means unbroken (default)
-    public Beambreak(Orchestrator orchestrator, SafeDevice <DigitalChannel> Beambreak) {
+    public BeamBrake(Orchestrator orchestrator, SafeDevice <DigitalChannel> beamBrake) {
         // Initialize the sensor from the hardware map
-        // "beam_break" must match the name configured on the Driver Station
+        // "beamBrake" must match the name configured on the Driver Station
         super(orchestrator);
-        this.Beambreak = Beambreak;
+        this.beamBrake = beamBrake;
 
         // Set the digital channel mode to INPUT to read data
-        Beambreak.run(b -> b.setMode(DigitalChannel.Mode.INPUT));
+        beamBrake.run(b -> b.setMode(DigitalChannel.Mode.INPUT));
     }
 
 
@@ -29,7 +29,7 @@ public class Beambreak extends Node {
     public void count() {
         // Read current sensor state:
         // true = beam unbroken, false = beam broken (object present)
-        boolean currentState = Beambreak.raw().getState();
+        boolean currentState = beamBrake.raw().getState();
         boolean intakeRunningIn = orchestrator.getLatestValue("intake/power",Double.class).orElse(0.0) == Intake.BUMPER_POWER;
         boolean atRPM = orchestrator.getLatestValue("shooter/atRPM",Boolean.class).orElse(false);
 
@@ -44,8 +44,7 @@ public class Beambreak extends Node {
 
         // Update the previous state for the next loop iteration
         previousState = currentState;
-        orchestrator.publish("beamBreak/Game Object Count", objectCount);
+        orchestrator.publish("beamBrake/Game Object Count", objectCount);
 
     }
 }
-

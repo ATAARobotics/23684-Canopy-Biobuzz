@@ -25,7 +25,7 @@ public class RGBIndicatior extends Node {
     @RunPeriodically
     private void Update(){
         if(!autoMode){
-            int elementCount = orchestrator.getLatestValue("beamBreak/Game Object Count",Integer.class).orElse(0);
+            int elementCount = orchestrator.getLatestValue("beamBrake/Game Object Count",Integer.class).orElse(0);
             if(elementCount == 0){
                 positionRight = 0.277;
                 positionLeft = 0.277;
