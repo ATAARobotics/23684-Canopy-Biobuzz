@@ -17,8 +17,27 @@ public class Poses {
 
 	public static Pose finalPose = new Pose(0, 0, 0);
 
+	// True once an auto routine has recorded a final pose. An explicit flag rather than a
+	// (0, 0, 0) sentinel, so a genuine origin pose is still recognised as "set".
+	private static boolean finalPoseSet = false;
+
 	public static boolean hasFinalPose() {
-		return finalPose.x() != 0.0 || finalPose.y() != 0.0 || finalPose.heading() != 0.0;
+		return finalPoseSet;
+	}
+
+	/** Records the robot's final auto pose so the following TeleOp can start from it. */
+	public static void setFinalPose(Pose pose) {
+		finalPose = pose;
+		finalPoseSet = true;
+	}
+
+	/**
+	 * Clears the recorded final pose. Call at the start of an auto routine so a stale pose from a
+	 * previous match (these statics outlive a single OpMode) is not reused by the following TeleOp.
+	 */
+	public static void clearFinalPose() {
+		finalPose = new Pose(0, 0, 0);
+		finalPoseSet = false;
 	}
 
 	private static final PoseFactory DEGREES = PoseFactory.degrees();

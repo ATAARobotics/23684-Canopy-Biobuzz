@@ -190,6 +190,10 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 	protected List<State> buildStates() {
 
+		// A previous match's final pose must not leak into this run; it is re-recorded as the
+		// route drives and read by the TeleOp that follows.
+		Poses.clearFinalPose();
+
 		follower = Constants.create(safeMap);
 		poses = Poses.onSide(follower, getTeam());
 		Pose lastPath = getStartingPose();

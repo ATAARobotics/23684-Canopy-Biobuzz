@@ -61,6 +61,6 @@ public final class AutoContext {
 		telemetry.addData("Velocity", follower.tangentialVelocity());
 		telemetry.addData("Predicted Velocity", Constants.foresightConfig.velocityConstraint.get());
 		telemetry.addData("Distance to end", follower.distanceToEndpoint());
-		Poses.finalPose = follower.pose();
+		Poses.setFinalPose(follower.pose());
 	}
 }

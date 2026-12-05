@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 import com.aaravlabs.autonomy.AbstractState;
 import com.aaravlabs.safepedropathing.math.Pose;
 import com.aaravlabs.safepedropathing.paths.Path;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
 
 /**
  * Drives to a pose: builds a path from {@link AutoContext#lastPose()}, follows it, then advances the
@@ -65,6 +66,10 @@ public final class FollowPathState extends AbstractState {
 	public void stop() {
 		ctx.advanceTo(path.endPose());
 		ctx.follower().stop();
+		// Record the exact final pose here; the last loop sample can lag the settled endpoint by a
+		// tick. Using the follower's actual pose (not path.endPose()) keeps this correct even if the
+		// routine is stopped mid-path.
+		Poses.setFinalPose(ctx.follower().pose());
 	}
 
 	@Override

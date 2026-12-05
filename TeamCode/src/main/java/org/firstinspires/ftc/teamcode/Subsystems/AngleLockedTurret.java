@@ -70,9 +70,13 @@ public class AngleLockedTurret extends Node {
 	// Bench override: face this absolute angle instead of a cell.
 	private volatile Double manualGoal;
 
-	// Zero is captured on the first tick, when the turret faces straight ahead at init.
-	private boolean zeroCaptured;
-	private int zeroTicks;
+	// Zero is captured once per power session, not per OpMode, so it persists across the
+	// auto -> teleop switch (each OpMode builds a new AngleLockedTurret). The intake encoder
+	// backing this is not power-cycled between OpModes, so its count carries over; a power
+	// cycle resets both the encoder and these statics together. Re-zeroing per OpMode would
+	// make the turret read startAngleDeg at teleop init regardless of where auto left it.
+	private static boolean zeroCaptured;
+	private static int zeroTicks;
 
 	// Whether the previous tick had a target. Re-acquiring one re-seeds the profile.
 	private boolean hadTarget;
