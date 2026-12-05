@@ -232,7 +232,7 @@ public class Turret extends Node {
 		// is disabled, so its internal error (what getPositionError() returns) is never updated and reads 0.
 		// Report the real position error against the goal instead.
 		errorDeg = goal - angle;
-		staticFrictionVolts = errorDeg > 0.2 ? TurretConfig.ks * Math.signum(pidVolts) : 0;
+		staticFrictionVolts = TurretConfig.ks * Math.signum(pidVolts);
 		// 		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
 		// 		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
 		// 		prevSetpointVel = setpoint.velocity;

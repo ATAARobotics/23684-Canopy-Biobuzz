@@ -5,16 +5,18 @@ import com.aaravlabs.autonomy.WaitState;
 import java.util.Arrays;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;
+import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
 /** A full shoot: spin up and fire, feed one through the elevator, then spin the shooter back down. */
 public final class ShootingSub extends Submachine {
 
-	public ShootingSub(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, Elevator elevator) {
+	public ShootingSub(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, Intake intake, Elevator elevator) {
 		super(
 				"Shooter",
 				Arrays.asList(
 						new ShootState(ctx, gate, shooterKicker, "shootingSub"),
+						new PowerOverrideState(ctx, "RunIntake", () -> intake.setPowerOverride(0.0), "intake/power", true),
 						new PowerOverrideState(
 								ctx, "RunTransferState", () -> elevator.setPowerOverride(1.0), "elevator/power", false),
 						new WaitState(0.2),

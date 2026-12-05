@@ -63,7 +63,7 @@ public class Shooter extends Node {
 
 		targetRPM =
 				orchestrator.getLatestValue("shooter/autoTarget", Boolean.class).orElse(false) ?
-						3.13403 * orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0) + 2821.40668 :
+						Math.clamp(3.13403 * orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0) + 2821.406683100, 3100, Double.POSITIVE_INFINITY) :
 						orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0);
 		currentRPM = shooter.raw().getVelocity() * RPM_CONVERSION; // rotations per minute
 		// "At speed" is at or above the tolerance band, not just inside it: the wheel

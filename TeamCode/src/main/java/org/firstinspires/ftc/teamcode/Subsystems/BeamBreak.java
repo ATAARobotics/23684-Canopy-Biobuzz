@@ -6,7 +6,7 @@ import com.aaravlabs.synapse.annotation.RunPeriodically;
 import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 
-public class BeamBrake extends Node {
+public class BeamBreak extends Node {
 
 	// Declare the beam brake sensor
 	private SafeDevice<DigitalChannel> beamBrake;
@@ -15,7 +15,7 @@ public class BeamBrake extends Node {
 	private int objectCount = 0;
 	private boolean previousState = true; // True means unbroken (default)
 
-	public BeamBrake(Orchestrator orchestrator, SafeDevice<DigitalChannel> beamBrake) {
+	public BeamBreak(Orchestrator orchestrator, SafeDevice<DigitalChannel> beamBrake) {
 		// Initialize the sensor from the hardware map
 		// "beamBrake" must match the name configured on the Driver Station
 		super(orchestrator);
