@@ -17,6 +17,6 @@ public abstract class ScoringSideAuto extends MainAuto {
 	public void setRoute() {
 		addStep(15);
 		addStep(AutoStates.shootPreload);
-		addStep(AutoStates.parkScoring);
+		addStep(AutoStates.parkScoringPreLoadOnly);
 	}
 }

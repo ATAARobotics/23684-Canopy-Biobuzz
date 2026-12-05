@@ -30,7 +30,7 @@ public class Poses {
 	public final Pose audienceFlowerLeave;
 	public final Pose toGarden;
 	public final Pose pickupGarden;
-	public final Pose thenShoot;
+	public final Pose thenShootScoring;
 	public final Pose audiencePark;
 	public final Pose audienceParkControl;
 
@@ -78,20 +78,20 @@ public class Poses {
 	private Poses(Follower follower, boolean mirrored) {
 		this.mirrored = mirrored;
 
-		startAudience = pose(55, 9, 90);
-		audienceLeave = pose(55, 18, 90);
+		startAudience = pose(61.69, 6.45, 270);
+		audienceLeave = pose(61.69, 18, 270);
 		audienceFlowerIntake = pose(12.7, 47.5, 180);
 		audienceFlowerLeave = pose(29.5, 30, 180);
-		toGarden = pose(23.5, 9.5, 180);
-		pickupGarden = pose(7.5, 9.8, 180);
-		thenShoot = pose(30, 30, 41.9168);
+		toGarden = pose(8.16, 15.71, 270);
+		pickupGarden = pose(8.16, 6.75, 270);
+		thenShootScoring = pose(30, 30, 41.9168);
 		audiencePark = pose(10, 97.34, 106.4792);
 		audienceParkControl = pose(3, 38.9097, 0);
 
-		startScoring = pose(60.3538, 133.5359, 270);
-		scoringLeave = pose(60.3538, 116.909, 270);
+		startScoring = pose(61.69, 134.65, 90);
+		scoringLeave = pose(60.3538, 116.909, 90);
 		scoringFlowerIntake = pose(46.2697, 127.238, 90);
-		scoringFlowerLeave = pose(51.357346875, 106.5348046875, 90);
+		scoringFlowerLeave = pose(51.357346875, 113.5348046875, 90);
 		scoringPark = pose(11.3745, 121.5171, 90);
 		scoringParkControl1 = pose(52.0623, 99.3749, 0);
 		scoringParkControl2 = pose(32.0284, 126.9064, 0);

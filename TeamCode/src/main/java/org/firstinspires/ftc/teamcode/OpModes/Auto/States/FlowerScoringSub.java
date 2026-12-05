@@ -5,14 +5,19 @@ import com.aaravlabs.autonomy.WaitState;
 import com.aaravlabs.safepedropathing.api.Paths;
 import java.util.Arrays;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState.EndStrategy;
+import org.firstinspires.ftc.teamcode.Subsystems.FlowerChopper;
+import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 
 /** Drive to the scoring-half flower, pause to let the intake grab it, then leave. */
 public final class FlowerScoringSub extends Submachine {
 
-	public FlowerScoringSub(AutoContext ctx) {
+	public FlowerScoringSub(AutoContext ctx, FlowerChopper flowerChopper, Intake intake) {
 		super(
 				"Flower",
 				Arrays.asList(
+						new FlowerChoperDownState(ctx,flowerChopper),
+						new WaitState(0.3),
+						new PowerOverrideState(ctx, "RunIntake", () -> intake.setPowerOverride(1.0), "intake/power", false),
 						new FollowPathState(
 								ctx,
 								"ToScoringFlowerState",
@@ -28,6 +33,9 @@ public final class FlowerScoringSub extends Submachine {
 								"LeaveScoringFlowerState",
 								EndStrategy.NOT_FOLLOWING,
 								start -> Paths.line(start, ctx.poses().scoringFlowerLeave)
-										.constant(Math.toRadians(90)))));
+										.constant(Math.toRadians(90))),
+				new FlowerChoperUpState(ctx,flowerChopper),
+				new PowerOverrideState(ctx, "RunIntake", () -> intake.setPowerOverride(0.0), "intake/power", true)
+				));
 	}
 }

@@ -25,7 +25,7 @@ public class TurretConfig {
 	// Angle the turret reads at power-on, degrees clockwise from straight ahead. 0 = facing forward.
 	// Set this to the physical starting angle (e.g. 90) so the turret reports/holds its real position at
 	// init instead of being forced to 0. The first-tick zero is still captured relative to this offset.
-	public static double startAngleDeg = 0.0;
+	public static double startAngleDeg = 90.0;
 
 	// Gear tooth counts; the encoder gear shares the servo pinion, so these must match the hardware.
 	public static double turretGearTeeth = 150.0;
@@ -62,7 +62,7 @@ public class TurretConfig {
 	// ── PID (volts) ───────────────────────────────────────────────────────────────
 
 	public static double kp = 0.075;
-	public static double ki = 0.9; // TODO: Check on KI. It really helps but needs prolonged testing to ensure it not fully evil
+	public static double ki = 0.075; //TODO: Check on KI. It really helps but needs prolonged testing to ensure it not fully evil
 	public static double kd = 0.0075;
 
 	// Integral acts only within this many degrees of the goal; Infinity disables the check.

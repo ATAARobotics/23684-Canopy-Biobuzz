@@ -23,10 +23,12 @@ import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GardenSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.ShootingSub;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
+import org.firstinspires.ftc.teamcode.Subsystems.FlowerChopper;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;
 import org.firstinspires.ftc.teamcode.Subsystems.Hood;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.MatchGate;
+import org.firstinspires.ftc.teamcode.Subsystems.RGBIndicatior;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
@@ -54,6 +56,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		goToGardenShooting,
 		pickFromFlowerAudience,
 		pickFromFlowerScoring,
+		parkScoringPreLoadOnly,
 		parkScoring,
 		parkAudience,
 		shoot
@@ -70,8 +73,11 @@ public abstract class MainAuto extends StateMachineOpMode {
 	private BulkCache bulkCache;
 	private Shooter shooter;
 	private ShooterKicker shooterKicker;
+	private RGBIndicatior rgbIndicatior;
 	private Hood hood;
 	private Turret turret;
+
+	private FlowerChopper flowerChopper;
 
 	Elevator elevator;
 
@@ -102,7 +108,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 						ctx,
 						"LeaveScoringState",
 						EndStrategy.AT_PARAMETRIC_END,
-						start -> Paths.line(start, ctx.poses().scoringLeave).constant(start));
+						start -> Paths.line(start, ctx.poses().scoringFlowerLeave).constant(start));
 			case leaveAudience:
 				return new FollowPathState(
 						ctx,
@@ -123,16 +129,25 @@ public abstract class MainAuto extends StateMachineOpMode {
 				return flowerScoringSub();
 			case pickFromFlowerAudience:
 				return flowerAudienceSub();
-			case parkScoring:
+			case parkScoringPreLoadOnly:
 				return new FollowPathState(
 						ctx,
-						"ParkScoringState",
+						"PreloadParkScoringState",
 						EndStrategy.SETTLED,
 						start -> Paths.curve(
 								start,
 								ctx.poses().scoringParkControl1,
 								ctx.poses().scoringParkControl2,
 								ctx.poses().scoringPark)
+								.constant(start));
+			case parkScoring:
+				return new FollowPathState(
+						ctx,
+						"ParkScoringState",
+						EndStrategy.SETTLED,
+						start -> Paths.line(
+										start,
+										ctx.poses().scoringPark)
 								.constant(start));
 			case parkAudience:
 				return new FollowPathState(
@@ -156,7 +171,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine flowerScoringSub() {
-		return new FlowerScoringSub(ctx);
+		return new FlowerScoringSub(ctx, flowerChopper,intakeNode);
 	}
 
 	private Submachine flowerAudienceSub() {
@@ -232,6 +247,14 @@ public abstract class MainAuto extends StateMachineOpMode {
 				"g2",
 				allianceLetter);
 		orchestrator.registerNode("turret", turret);
+
+		flowerChopper = new FlowerChopper(orchestrator,safeMap.device(Servo.class,"flowerChopper"));
+		orchestrator.registerNode("flowerChopper", flowerChopper);
+
+		rgbIndicatior = new RGBIndicatior(orchestrator, safeMap.device(Servo.class,"rgbLeft"),safeMap.device(Servo.class,"rgbRight"));
+		orchestrator.registerNode("RGBIndicator", rgbIndicatior);
+		rgbIndicatior.autoMode = true;
+
 
 		setRoute();
 
