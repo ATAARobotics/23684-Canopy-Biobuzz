@@ -44,11 +44,6 @@ public class Turret extends Node {
 	private static final int BATTERY_REFRESH_TICKS = 25;
 	// Number of |error| samples behind the settle reading on the tuning screen.
 	private static final int SETTLE_WINDOW_SAMPLES = 25;
-	// While the turret is disabled (x), the owning gamepad's left stick X spins it directly. Full stick
-	// (1.0) commands this fraction of power; centred (0.0) commands none.
-	private static final double MANUAL_TURN_SCALE = 0.5;
-	// Left stick X magnitude below this counts as centred, so drift doesn't creep the turret while disabled.
-	private static final double MANUAL_TURN_DEADZONE = 0.05;
 
 	private final SafeDevice<CRServo> turretServo1;
 	private final SafeDevice<CRServo> turretServo2;
@@ -56,7 +51,7 @@ public class Turret extends Node {
 	private final SafeHardwareMap safeMap;
 	// Null on the tuner: the tuning OpMode has no odometry.
 	private final Follower follower;
-	// Gamepad that owns the aim offset and the enabled toggle: "g2".
+	// Gamepad that owns the aim offset: "g2".
 	private final String inputPrefix;
 	// Alliance this turret aims for: 'B' or 'R'. Comes from the running OpMode's Team (getTeam().allianceLetter()),
 	// so BlueTeleOp aims at the blue cell instead of a stale config default.
@@ -72,13 +67,9 @@ public class Turret extends Node {
 
 	// Driver-set during a run. Instance state, not Panels statics, which outlive a match.
 	private volatile double aimOffsetDeg;
-	private volatile boolean enabled = true;
 
 	// Bench override: face this absolute angle instead of a cell.
 	private volatile Double manualGoal;
-
-	// Owning gamepad's left stick X (-1..1), read to spin the turret while it is disabled.
-	private volatile double manualTurnInput;
 
 	// Zero is captured on the first tick, when the turret faces straight ahead at init.
 	private boolean zeroCaptured;
@@ -170,35 +161,19 @@ public class Turret extends Node {
 		refreshBattery();
 		double commandedVolts = ffVolts + pidVolts + staticFrictionVolts;
 
-		double power;
 		atLimit = false;
-		if (enabled) {
-			power = hasTarget ? toPower(commandedVolts) : 0.0;
+		double power = hasTarget ? toPower(commandedVolts) : 0.0;
 
-			// Test the commanded volts, not the servo power. toPower() applies TurretConfig.powerSign, so positive
-			// volts raise the angle under either sign. The power sign only agrees with the volts when powerSign is
-			// +1. Inverted, this check would cut the volts that back the turret off a limit, and it would latch at
-			// the travel end.
-			if (angle >= TurretConfig.maxAngleDeg - LIMIT_EPS_DEG && commandedVolts > 0.0) {
-				power = 0.0;
-				atLimit = true;
-			} else if (angle <= TurretConfig.minAngleDeg + LIMIT_EPS_DEG && commandedVolts < 0.0) {
-				power = 0.0;
-				atLimit = true;
-			}
-		} else {
-			// Disabled: the left stick X spins the turret directly (full stick → MANUAL_TURN_SCALE). Still honour
-			// the travel limits, using the direction the commanded power actually drives the angle:
-			// power * powerSign > 0 raises it (positive volts raise the angle, volts = power · battery / powerSign).
-			power = MANUAL_TURN_SCALE * manualTurnInput;
-			double angleDirection = power;
-			if (angle >= TurretConfig.maxAngleDeg - LIMIT_EPS_DEG && angleDirection > 0.0) {
-				power = 0.0;
-				atLimit = true;
-			} else if (angle <= TurretConfig.minAngleDeg + LIMIT_EPS_DEG && angleDirection < 0.0) {
-				power = 0.0;
-				atLimit = true;
-			}
+		// Test the commanded volts, not the servo power. toPower() applies TurretConfig.powerSign, so positive
+		// volts raise the angle under either sign. The power sign only agrees with the volts when powerSign is
+		// +1. Inverted, this check would cut the volts that back the turret off a limit, and it would latch at
+		// the travel end.
+		if (angle >= TurretConfig.maxAngleDeg - LIMIT_EPS_DEG && commandedVolts > 0.0) {
+			power = 0.0;
+			atLimit = true;
+		} else if (angle <= TurretConfig.minAngleDeg + LIMIT_EPS_DEG && commandedVolts < 0.0) {
+			power = 0.0;
+			atLimit = true;
 		}
 		boolean held = orchestrator.hardware().isRestricted("write");
 
@@ -293,7 +268,7 @@ public class Turret extends Node {
 	private void publish(double angle, double goal, Aim aim, double servoPower) {
 		boolean hasTarget = aim != null;
 
-		source = hasTarget && enabled ? aim.source : SOURCE_OFF;
+		source = hasTarget ? aim.source : SOURCE_OFF;
 		targetName = hasTarget ? aim.targetName : "—";
 		angleDeg = angle;
 		aimDeg = hasTarget ? aim.angleDeg : angle;
@@ -310,7 +285,6 @@ public class Turret extends Node {
 		orchestrator.publish("turret/targetName", targetName);
 		orchestrator.publish("turret/offsetAimDeg", aimOffsetDeg);
 		orchestrator.publish("turret/atLimit", atLimit);
-		orchestrator.publish("turret/enabled", enabled);
 		orchestrator.publish("turret/Range", dist);
 	}
 
@@ -408,9 +382,7 @@ public class Turret extends Node {
 	}
 
 	// ── gamepad ───────────────────────────────────────────────────────────────────
-	// Dpad left/right trims the aim angle by 1°, y zeroes the aim offset, and x toggles the turret. While the
-	// turret is disabled, the left stick X spins it directly. Re-enabling with x always snaps back to
-	// tracking, exactly as if the turret had never been disabled.
+	// Dpad left/right trims the aim angle by 1°, y zeroes the aim offset.
 
 	@SubscribedTo(topic = "g2/dpad_left/rising")
 	public void g2DpadLeft() {
@@ -437,26 +409,6 @@ public class Turret extends Node {
 	@SubscribedTo(topic = RESET_OFFSETS_TOPIC)
 	public void resetOffsets() {
 		aimOffsetDeg = 0.0;
-	}
-
-	@SubscribedTo(topic = "g2/x/rising")
-	public void g2ToggleEnabled() {
-		if ("g2".equals(inputPrefix)) {
-			toggleEnabled();
-		}
-	}
-
-	private void toggleEnabled() {
-		enabled = !enabled;
-	}
-
-	@SubscribedTo(topic = "g2/left_stick_x")
-	public void g2LeftStickX(Float stickX) {
-		if ("g2".equals(inputPrefix)) {
-			double raw = stickX != null ? stickX : 0.0;
-			// Deadzone: ignore tiny deflections so stick drift doesn't spin the disabled turret.
-			manualTurnInput = Math.abs(raw) < MANUAL_TURN_DEADZONE ? 0.0 : raw;
-		}
 	}
 
 	// 1° per press.
@@ -584,25 +536,18 @@ public class Turret extends Node {
 		return aimOffsetDeg;
 	}
 
-	public boolean isEnabled() {
-		return enabled;
-	}
-
 	/** Primary driver-station line. The extra detail goes in publishVerboseTelemetry. */
 	public void publishTelemetry(Telemetry telemetry) {
 		telemetry.addData(
 				"Turret",
-				"%s → %s   aim %.1f°  goal %.1f°  err %+.1f°  pow %+.2f   offs %+.1f°   V-%s",
+				"%s → %s   aim %.1f°  goal %.1f°  err %+.1f°  pow %+.2f   offs %+.1f°",
 				source,
 				targetName,
 				aimDeg,
 				goalDeg,
 				errorDeg,
 				power,
-				aimOffsetDeg,
-				enabled
-						? "ON"
-						: "OFF");
+				aimOffsetDeg);
 		telemetry.addData("Cell Distance", dist);
 	}
 

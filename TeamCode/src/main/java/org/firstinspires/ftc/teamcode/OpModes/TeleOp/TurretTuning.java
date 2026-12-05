@@ -33,7 +33,7 @@ public class TurretTuning extends SafeOpMode {
 	// function in TeleOp.
 	//
 	// Gamepad 1 (g2 topic namespace): dpad left/right steps the aim offset by 1°, y zeroes the aim offset,
-	// x toggles always-face, a pauses with the turret at base, and b jumps to base.
+	// and a pauses/resumes the cycle with the turret held at base.
 	//
 	// All gains at zero leave the turret still. The gain echo line shows what is loaded. Tune ks to break
 	// static friction, kv for a smooth sweep, then ka only when movement during acceleration is poor. Use kp
@@ -180,13 +180,6 @@ public class TurretTuning extends SafeOpMode {
 		public void toggleCycle() {
 			running = !running;
 			lastFlipNanos = System.nanoTime();
-		}
-
-		@SubscribedTo(topic = "g2/b/rising")
-		public void baseNow() {
-			running = false;
-			atTarget = false;
-			turret.setManualGoal(TurretConfig.cycleBaseDeg);
 		}
 
 		boolean isRunning() {
