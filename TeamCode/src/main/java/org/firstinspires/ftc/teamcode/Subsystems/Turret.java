@@ -228,7 +228,10 @@ public class Turret extends Node {
 		profiledPid.setGoal(goal);
 		// 		pidVolts = profiledPid.calculate(angle);
 		pidVolts = pidController.calculate(angle, goal);
-		errorDeg = profiledPid.getPositionError();
+		// The PID that actually drives the turret is pidController, not profiledPid. profiledPid.calculate()
+		// is disabled, so its internal error (what getPositionError() returns) is never updated and reads 0.
+		// Report the real position error against the goal instead.
+		errorDeg = goal - angle;
 		staticFrictionVolts = errorDeg > 0.2 ? TurretConfig.ks * Math.signum(pidVolts) : 0;
 		// 		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
 		// 		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);

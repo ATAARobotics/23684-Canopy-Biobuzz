@@ -15,9 +15,10 @@ public final class FlowerScoringSub extends Submachine {
 		super(
 				"Flower",
 				Arrays.asList(
-						new FlowerChoperDownState(ctx,flowerChopper),
+						new FlowerChoperDownState(ctx, flowerChopper),
 						new WaitState(0.3),
-						new PowerOverrideState(ctx, "RunIntake", () -> intake.setPowerOverride(1.0), "intake/power", false),
+						new PowerOverrideState(
+								ctx, "RunIntake", () -> intake.setPowerOverride(1.0), "intake/power", false),
 						new FollowPathState(
 								ctx,
 								"ToScoringFlowerState",
@@ -34,8 +35,8 @@ public final class FlowerScoringSub extends Submachine {
 								EndStrategy.NOT_FOLLOWING,
 								start -> Paths.line(start, ctx.poses().scoringFlowerLeave)
 										.constant(Math.toRadians(90))),
-				new FlowerChoperUpState(ctx,flowerChopper),
-				new PowerOverrideState(ctx, "RunIntake", () -> intake.setPowerOverride(0.0), "intake/power", true)
-				));
+						new FlowerChoperUpState(ctx, flowerChopper),
+						new PowerOverrideState(
+								ctx, "RunIntake", () -> intake.setPowerOverride(0.0), "intake/power", true)));
 	}
 }

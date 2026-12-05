@@ -145,10 +145,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 						ctx,
 						"ParkScoringState",
 						EndStrategy.SETTLED,
-						start -> Paths.line(
-										start,
-										ctx.poses().scoringPark)
-								.constant(start));
+						start -> Paths.line(start, ctx.poses().scoringPark).constant(start));
 			case parkAudience:
 				return new FollowPathState(
 						ctx,
@@ -171,7 +168,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine flowerScoringSub() {
-		return new FlowerScoringSub(ctx, flowerChopper,intakeNode);
+		return new FlowerScoringSub(ctx, flowerChopper, intakeNode);
 	}
 
 	private Submachine flowerAudienceSub() {
@@ -252,13 +249,13 @@ public abstract class MainAuto extends StateMachineOpMode {
 				allianceLetter);
 		orchestrator.registerNode("turret", turret);
 
-		flowerChopper = new FlowerChopper(orchestrator,safeMap.device(Servo.class,"flowerChopper"));
+		flowerChopper = new FlowerChopper(orchestrator, safeMap.device(Servo.class, "flowerChopper"));
 		orchestrator.registerNode("flowerChopper", flowerChopper);
 
-		rgbIndicatior = new RGBIndicatior(orchestrator, safeMap.device(Servo.class,"rgbLeft"),safeMap.device(Servo.class,"rgbRight"));
+		rgbIndicatior = new RGBIndicatior(
+				orchestrator, safeMap.device(Servo.class, "rgbLeft"), safeMap.device(Servo.class, "rgbRight"));
 		orchestrator.registerNode("RGBIndicator", rgbIndicatior);
 		rgbIndicatior.autoMode = true;
-
 
 		setRoute();
 

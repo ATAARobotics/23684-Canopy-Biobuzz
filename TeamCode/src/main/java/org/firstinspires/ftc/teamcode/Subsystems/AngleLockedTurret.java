@@ -226,14 +226,19 @@ public class AngleLockedTurret extends Node {
 		}
 		refreshController();
 		profiledPid.setGoal(goal);
-		//        pidVolts = profiledPid.calculate(angle);
+		// Advance the trapezoid profile one tick. profiledPid's own output is unused (pidController drives
+		// the turret), but calculate() is what advances the internal setpoint that getSetpoint() reports and
+		// that backs the feedforward. Without this the setpoint stays frozen at the reset angle.
+		profiledPid.calculate(angle);
 		pidVolts = pidController.calculate(angle, goal);
 		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
 		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
 		prevSetpointVel = setpoint.velocity;
 		setpointDeg = setpoint.position;
 		setpointVelDegPerSec = setpoint.velocity;
-		errorDeg = profiledPid.getPositionError();
+		// The PID that actually drives the turret is pidController, not profiledPid, so report the real
+		// position error against the goal rather than profiledPid's internal (unused) PID error.
+		errorDeg = goal - angle;
 		return goal;
 	}
 
