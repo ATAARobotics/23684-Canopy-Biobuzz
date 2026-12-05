@@ -49,8 +49,8 @@ public class Drive extends Node {
 		br.labels("write/drive").run(m -> m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE));
 	}
 
-	/** g1 X: toggle between field-centric and robot-centric driving. */
-	@SubscribedTo(topic = "g1/x/rising")
+	/** g1 left bumper: toggle between field-centric and robot-centric driving. */
+	@SubscribedTo(topic = "g1/left_bumper/rising")
 	public void toggleFieldCentric() {
 		fieldCentric = !fieldCentric;
 	}

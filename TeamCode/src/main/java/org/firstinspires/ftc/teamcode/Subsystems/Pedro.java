@@ -17,8 +17,8 @@ public class Pedro extends Node {
 	private final Follower follower;
 	// Pose the g2 A button restores, or null when this node was built without one.
 	private final Pose resetPose;
-	// Field poses the g1 reset restores, already mirrored for blue, one per dpad direction:
-	// audience (right), scoring (left), flower (down), parking (up). Any may be null to unbind it.
+	// Field poses the g1 reset restores, already mirrored for blue, one per face button:
+	// audience (B), scoring (X), flower (A), parking (Y). Any may be null to unbind it.
 	private final Pose audienceResetPose;
 	private final Pose scoringResetPose;
 	private final Pose flowerResetPose;
@@ -38,10 +38,10 @@ public class Pedro extends Node {
 
 	/**
 	 * @param resetPose         pose that g2 A restores, or null to leave the button unbound
-	 * @param audienceResetPose g1 dpad right pose, or null to unbind it
-	 * @param scoringResetPose  g1 dpad left pose, or null to unbind it
-	 * @param flowerResetPose   g1 dpad down pose, or null to unbind it
-	 * @param parkingResetPose  g1 dpad up pose, or null to unbind it
+	 * @param audienceResetPose g1 B pose, or null to unbind it
+	 * @param scoringResetPose  g1 X pose, or null to unbind it
+	 * @param flowerResetPose   g1 A pose, or null to unbind it
+	 * @param parkingResetPose  g1 Y pose, or null to unbind it
 	 */
 	public Pedro(
 			Orchestrator orchestrator,
@@ -69,26 +69,26 @@ public class Pedro extends Node {
 		}
 	}
 
-	/** g1 dpad right: put the robot back at the audience pose. */
-	@SubscribedTo(topic = "g1/dpad_right/rising")
+	/** g1 B: put the robot back at the audience pose. */
+	@SubscribedTo(topic = "g1/b/rising")
 	public void g1ResetAudience() {
 		resetTo(audienceResetPose);
 	}
 
-	/** g1 dpad left: put the robot back at the scoring pose. */
-	@SubscribedTo(topic = "g1/dpad_left/rising")
+	/** g1 X: put the robot back at the scoring pose. */
+	@SubscribedTo(topic = "g1/x/rising")
 	public void g1ResetScoring() {
 		resetTo(scoringResetPose);
 	}
 
-	/** g1 dpad down: put the robot back at the flower pose. */
-	@SubscribedTo(topic = "g1/dpad_down/rising")
+	/** g1 A: put the robot back at the flower pose. */
+	@SubscribedTo(topic = "g1/a/rising")
 	public void g1ResetFlower() {
 		resetTo(flowerResetPose);
 	}
 
-	/** g1 dpad up: put the robot back at the parking pose. */
-	@SubscribedTo(topic = "g1/dpad_up/rising")
+	/** g1 Y: put the robot back at the parking pose. */
+	@SubscribedTo(topic = "g1/y/rising")
 	public void g1ResetParking() {
 		resetTo(parkingResetPose);
 	}
