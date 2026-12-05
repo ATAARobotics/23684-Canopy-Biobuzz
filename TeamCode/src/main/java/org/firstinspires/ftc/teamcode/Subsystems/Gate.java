@@ -72,27 +72,27 @@ public class Gate extends Node {
 	// Republished every tick, so act when the at-RPM state flips or while it is still inside the
 	// grace period. While overridden, just track it.
 
-//	@SubscribedTo(topic = "shooter/atRPM")
-//	public void onAtRpm(Boolean atRpm) {
-//		boolean atTarget = Boolean.TRUE.equals(atRpm);
-//		synchronized (stateLock) {
-//			boolean changed = atTarget != lastAtRpm;
-//			lastAtRpm = atTarget;
-//			// The bumper and the auto override both pin the Gate; Shooter updates are ignored while
-//			// either holds it.
-//			if (overridden || powerOverride != null) {
-//				return;
-//			}
-//			if (!changed) {
-//				// Still at RPM: open the moment the grace period elapses.
-//				if (atTarget && atRpmSinceNanos != 0 && isHolding(nanos())) {
-//					sync();
-//				}
-//				return;
-//			}
-//			sync();
-//		}
-//	}
+	@SubscribedTo(topic = "shooter/atRPM")
+	public void onAtRpm(Boolean atRpm) {
+		boolean atTarget = Boolean.TRUE.equals(atRpm);
+		synchronized (stateLock) {
+			boolean changed = atTarget != lastAtRpm;
+			lastAtRpm = atTarget;
+			// The bumper and the auto override both pin the Gate; Shooter updates are ignored while
+			// either holds it.
+			if (overridden || powerOverride != null) {
+				return;
+			}
+			if (!changed) {
+				// Still at RPM: open the moment the grace period elapses.
+				if (atTarget && atRpmSinceNanos != 0 && isHolding(nanos())) {
+					sync();
+				}
+				return;
+			}
+			sync();
+		}
+	}
 
 	/** Applies the current override/at-RPM state. Callers must hold {@code stateLock}. */
 	private void sync() {
