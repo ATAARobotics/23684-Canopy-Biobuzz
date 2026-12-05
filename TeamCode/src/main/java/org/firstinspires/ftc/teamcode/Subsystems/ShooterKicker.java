@@ -15,6 +15,7 @@ public class ShooterKicker extends Node {
 	private final SafeDevice<DcMotorEx> shooterKicker;
 	public static double KICKER_POWER = 0.8;
 	public static double STOP_POWER = 0.0;
+	public static double MIN_RPM = 400.0;
 
 	// Set by auto (or any other caller) to drive the kicker directly. While non-null it wins over
 	// the Shooter's target RPM, until clearPowerOverride() hands control back.
@@ -22,7 +23,7 @@ public class ShooterKicker extends Node {
 
 	// Last target RPM seen, so releasing an override can re-apply the RPM-driven power straight
 	// away instead of waiting for the next Shooter tick.
-	private volatile Double lastTargetRPM;
+	private volatile Double lastCurrentRPM;
 
 	public ShooterKicker(Orchestrator orchestrator, SafeDevice<DcMotorEx> shooterKicker) {
 		super(orchestrator);
@@ -36,17 +37,17 @@ public class ShooterKicker extends Node {
 	}
 
 	@OnHardwareThread
-	@SubscribedTo(topic = "shooter/targetRPM")
-	public void onTargetRPM(Double targetRPM) {
-		lastTargetRPM = targetRPM;
+	@SubscribedTo(topic = "shooter/currentRPM")
+	public void onTargetRPM(Double currentRPM) {
+		lastCurrentRPM = currentRPM;
 		if (powerOverride != null) {
 			return;
 		}
-		apply(powerFor(targetRPM));
+		apply(powerFor(currentRPM));
 	}
 
-	private static double powerFor(Double targetRPM) {
-		return targetRPM != null && targetRPM > Shooter.MIN_RPM ? KICKER_POWER : STOP_POWER;
+	private static double powerFor(Double currentRPM) {
+		return currentRPM != null && currentRPM > MIN_RPM ? KICKER_POWER : STOP_POWER;
 	}
 
 	private void apply(double power) {
@@ -68,7 +69,7 @@ public class ShooterKicker extends Node {
 		if (power != null) {
 			apply(power);
 		} else {
-			apply(powerFor(lastTargetRPM));
+			apply(powerFor(lastCurrentRPM));
 		}
 	}
 
