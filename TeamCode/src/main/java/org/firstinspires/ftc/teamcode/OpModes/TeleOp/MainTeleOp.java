@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
+import org.firstinspires.ftc.teamcode.Config.FieldMap;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
 import org.firstinspires.ftc.teamcode.Subsystems.AngleLockedTurret;
 import org.firstinspires.ftc.teamcode.Subsystems.BeamBrake;
@@ -92,7 +93,16 @@ public abstract class MainTeleOp extends SafeOpMode {
         GamepadAdaptor.attach(orchestrator, gamepad1, "g1");
         GamepadAdaptor.attach(orchestrator, gamepad2, "g2");
 
-        pedro = new Pedro(orchestrator, safeMap, getStartingPose());
+        // g1 reset poses (audience/scoring/flower/parking), mirrored across both axes and heading for blue.
+        boolean blue = getTeam().isBlue();
+        pedro = new Pedro(
+                orchestrator,
+                safeMap,
+                getStartingPose(),
+                blue ? Poses.mirror(FieldMap.RESET_AUDIENCE) : FieldMap.RESET_AUDIENCE,
+                blue ? Poses.mirror(FieldMap.RESET_SCORING) : FieldMap.RESET_SCORING,
+                blue ? Poses.mirror(FieldMap.RESET_FLOWER) : FieldMap.RESET_FLOWER,
+                blue ? Poses.mirror(FieldMap.RESET_PARKING) : FieldMap.RESET_PARKING);
         pedro.setStartPose(Poses.hasFinalPose() ? Poses.finalPose : getStartingPose());
 
         orchestrator.registerNode("pedro", pedro);

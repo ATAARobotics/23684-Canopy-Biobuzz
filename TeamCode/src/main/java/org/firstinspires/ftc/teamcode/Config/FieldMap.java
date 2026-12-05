@@ -17,6 +17,13 @@ public final class FieldMap {
 	// Mirror axis: the field's center line, in Pedro inches.
 	public static final double MIDLINE = 70.5;
 
+	// Poses the g1 reset restores, one per dpad direction (Pedro inches, heading CCW-positive radians).
+	// The caller mirrors each across both axes and heading (Poses.mirror) for the blue alliance.
+	public static final Pose RESET_AUDIENCE = new Pose(8.7007874, 6.37795276, Math.toRadians(90)); // g1 dpad right
+	public static final Pose RESET_SCORING = new Pose(8.58267717, 134.622047, Math.toRadians(270)); // g1 dpad left
+	public static final Pose RESET_FLOWER = new Pose(6.37795276, 36.023622, 0.0); // g1 dpad down
+	public static final Pose RESET_PARKING = new Pose(6.37795276, 107.929134, 0.0); // g1 dpad up
+
 	// RED AUDIENCE anchor, exact from the field model.
 	public static double RED_AUDIENCE_X = 57.331771654; // was 57.35940
 	public static double RED_AUDIENCE_Y = 50.7944724409 + 2; // was 49.66178 - 4

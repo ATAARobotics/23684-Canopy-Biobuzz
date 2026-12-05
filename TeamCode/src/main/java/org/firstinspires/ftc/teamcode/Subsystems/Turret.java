@@ -33,6 +33,9 @@ public class Turret extends Node {
 	public static final String SOURCE_MANUAL = "MANUAL";
 	public static final String SOURCE_OFF = "OFF";
 
+	// Topic published by the g1 reset (dpad) to clear the driver's manual aim/lateral offsets.
+	public static final String RESET_OFFSETS_TOPIC = "turret/resetOffsets";
+
 	private static final double LOOP_PERIOD_SEC = 0.00833333333;
 	private static final double MIN_PROFILE_CONSTRAINT = 1e-3;
 	// Stop pushing once the turret is this close to a limit.
@@ -490,6 +493,13 @@ public class Turret extends Node {
 			aimOffsetDeg = 0.0;
 			lateralOffsetCm = 0.0;
 		}
+	}
+
+	/** Clears the manual aim/lateral corrections. Fired when the robot resets to a field pose. */
+	@SubscribedTo(topic = RESET_OFFSETS_TOPIC)
+	public void resetOffsets() {
+		aimOffsetDeg = 0.0;
+		lateralOffsetCm = 0.0;
 	}
 
 	@SubscribedTo(topic = "g1/x/rising")

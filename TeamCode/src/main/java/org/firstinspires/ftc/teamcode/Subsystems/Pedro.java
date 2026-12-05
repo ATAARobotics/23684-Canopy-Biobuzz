@@ -17,6 +17,12 @@ public class Pedro extends Node {
 	private final Follower follower;
 	// Pose the g2 A button restores, or null when this node was built without one.
 	private final Pose resetPose;
+	// Field poses the g1 reset restores, already mirrored for blue, one per dpad direction:
+	// audience (right), scoring (left), flower (down), parking (up). Any may be null to unbind it.
+	private final Pose audienceResetPose;
+	private final Pose scoringResetPose;
+	private final Pose flowerResetPose;
+	private final Pose parkingResetPose;
 	private volatile Pose pose;
 
 	public Pedro(Orchestrator orchestrator, SafeHardwareMap safeMap) {
@@ -27,9 +33,31 @@ public class Pedro extends Node {
 	 * @param resetPose pose that g2 A restores, or null to leave the button unbound
 	 */
 	public Pedro(Orchestrator orchestrator, SafeHardwareMap safeMap, Pose resetPose) {
+		this(orchestrator, safeMap, resetPose, null, null, null, null);
+	}
+
+	/**
+	 * @param resetPose         pose that g2 A restores, or null to leave the button unbound
+	 * @param audienceResetPose g1 dpad right pose, or null to unbind it
+	 * @param scoringResetPose  g1 dpad left pose, or null to unbind it
+	 * @param flowerResetPose   g1 dpad down pose, or null to unbind it
+	 * @param parkingResetPose  g1 dpad up pose, or null to unbind it
+	 */
+	public Pedro(
+			Orchestrator orchestrator,
+			SafeHardwareMap safeMap,
+			Pose resetPose,
+			Pose audienceResetPose,
+			Pose scoringResetPose,
+			Pose flowerResetPose,
+			Pose parkingResetPose) {
 		super(orchestrator);
 		this.follower = Constants.create(safeMap);
 		this.resetPose = resetPose;
+		this.audienceResetPose = audienceResetPose;
+		this.scoringResetPose = scoringResetPose;
+		this.flowerResetPose = flowerResetPose;
+		this.parkingResetPose = parkingResetPose;
 		this.pose = follower.pose();
 	}
 
@@ -38,6 +66,50 @@ public class Pedro extends Node {
 	public void g2ResetPose() {
 		if (resetPose != null) {
 			setStartPose(resetPose);
+		}
+	}
+
+	/** g1 dpad right: put the robot back at the audience pose. */
+	@SubscribedTo(topic = "g1/dpad_right/rising")
+	public void g1ResetAudience() {
+		resetTo(audienceResetPose);
+	}
+
+	/** g1 dpad left: put the robot back at the scoring pose. */
+	@SubscribedTo(topic = "g1/dpad_left/rising")
+	public void g1ResetScoring() {
+		resetTo(scoringResetPose);
+	}
+
+	/** g1 dpad down: put the robot back at the flower pose. */
+	@SubscribedTo(topic = "g1/dpad_down/rising")
+	public void g1ResetFlower() {
+		resetTo(flowerResetPose);
+	}
+
+	/** g1 dpad up: put the robot back at the parking pose. */
+	@SubscribedTo(topic = "g1/dpad_up/rising")
+	public void g1ResetParking() {
+		resetTo(parkingResetPose);
+	}
+
+	/**
+	 * Put the robot back at a field pose and clear the turret's manual aim/lateral corrections. The
+	 * caller supplies the pose already mirrored for the blue alliance.
+	 *
+	 * <p>The Pinpoint's internal IMU calibrates its "zero offset" so it can accurately track the robot
+	 * heading. It is critical that the robot be stationary when this zero offset measurement is taken; a
+	 * "bad" zero offset makes the estimated heading drift while the robot is stationary. The calibration
+	 * takes approximately 0.25 seconds. The Pinpoint captures a zero offset when it first receives power,
+	 * but it can also be manually triggered through the I²C interface.
+	 *
+	 * <p>Source: GoBILDA Pinpoint user guide,
+	 * <a href="https://www.gobilda.com/content/user_manuals/3110-0002-0001%20User%20Guide.pdf">3110-0002-0001 User Guide</a>.
+	 */
+	private void resetTo(Pose fieldPose) {
+		if (fieldPose != null) {
+			setStartPose(fieldPose);
+			orchestrator.publish(Turret.RESET_OFFSETS_TOPIC, true);
 		}
 	}
 

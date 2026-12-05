@@ -497,6 +497,13 @@ public class AngleLockedTurret extends Node {
 		}
 	}
 
+	/** Clears the manual aim/lateral corrections. Fired when the robot resets to a field pose. */
+	@SubscribedTo(topic = Turret.RESET_OFFSETS_TOPIC)
+	public void resetOffsets() {
+		aimOffsetDeg = 0.0;
+		lateralOffsetCm = 0.0;
+	}
+
 	@SubscribedTo(topic = "g1/x/rising")
 	public void g1ToggleEnabled() {
 		if ("g1".equals(inputPrefix)) {
