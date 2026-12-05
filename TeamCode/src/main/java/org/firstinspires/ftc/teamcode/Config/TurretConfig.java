@@ -48,7 +48,7 @@ public class TurretConfig {
 
 	// ── Feedforward (volts, degrees, seconds) ─────────────────────────────────────
 
-	public static double ks = 0;
+	public static double ks = 0.98;
 	public static double kv = 0;
 	public static double ka = 0;
 
@@ -61,9 +61,9 @@ public class TurretConfig {
 
 	// ── PID (volts) ───────────────────────────────────────────────────────────────
 
-	public static double kp = 0.075;
-	public static double ki = 0.075; // TODO: Check on KI. It really helps but needs prolonged testing to ensure it not fully evil
-	public static double kd = 0.0075;
+	public static double kp = 0.055;
+	public static double ki = 0.006; // TODO: Check on KI. It really helps but needs prolonged testing to ensure it not fully evil
+	public static double kd = 0.0045;
 
 	// Integral acts only within this many degrees of the goal; Infinity disables the check.
 	public static double iZone = Double.POSITIVE_INFINITY;
