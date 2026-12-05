@@ -14,8 +14,6 @@ public class Drive extends Node {
 	private static final double STRAFE_SCALE = 1.1;
 	// Scales rotation (right stick X) down.
 	private static final double TURN_SCALE = 0.7;
-	// Trigger readings below this are treated as zero for field-centric rotation.
-	private static final double TRIGGER_DEADZONE = 0.05;
 
 	private final SafeDevice<DcMotorEx> fl;
 	private final SafeDevice<DcMotorEx> fr;
@@ -71,26 +69,17 @@ public class Drive extends Node {
 				.getLatestValue("g1/left_stick_y", Float.class)
 				.map(Float::doubleValue)
 				.orElse(0.0);
-		double x;
-		double r;
+		// Left stick X strafes, right stick X rotates (same mapping in both modes).
+		double x = orchestrator
+				.getLatestValue("g1/left_stick_x", Float.class)
+				.map(Float::doubleValue)
+				.orElse(0.0) * STRAFE_SCALE;
+		double r = orchestrator
+				.getLatestValue("g1/right_stick_x", Float.class)
+				.map(Float::doubleValue)
+				.orElse(0.0) * TURN_SCALE;
 
 		if (fieldCentric) {
-			// Strafe comes from the right stick X.
-			x = orchestrator
-					.getLatestValue("g1/right_stick_x", Float.class)
-					.map(Float::doubleValue)
-					.orElse(0.0);
-			// Rotation comes from the triggers: right minus left, each with a deadzone.
-			double leftTrigger = deadzone(orchestrator
-					.getLatestValue("g1/left_trigger", Float.class)
-					.map(Float::doubleValue)
-					.orElse(0.0));
-			double rightTrigger = deadzone(orchestrator
-					.getLatestValue("g1/right_trigger", Float.class)
-					.map(Float::doubleValue)
-					.orElse(0.0));
-			r = -leftTrigger + rightTrigger;
-
 			// Rotate the movement vector counter to the robot's heading so the stick is field-relative.
 			double cos = Math.cos(-headingRad);
 			double sin = Math.sin(-headingRad);
@@ -98,16 +87,6 @@ public class Drive extends Node {
 			double rotY = x * sin + y * cos;
 			x = rotX * STRAFE_SCALE;
 			y = rotY;
-		} else {
-			// Original controls: left stick X strafes, right stick X rotates.
-			x = orchestrator
-					.getLatestValue("g1/left_stick_x", Float.class)
-					.map(Float::doubleValue)
-					.orElse(0.0) * STRAFE_SCALE;
-			r = orchestrator
-					.getLatestValue("g1/right_stick_x", Float.class)
-					.map(Float::doubleValue)
-					.orElse(0.0) * TURN_SCALE;
 		}
 
 		double pFL = y + x + r;
@@ -126,9 +105,5 @@ public class Drive extends Node {
 		orchestrator.publish("drive/power/bl", pBL / max);
 		orchestrator.publish("drive/power/br", pBR / max);
 		orchestrator.publish("drive/fieldCentric", fieldCentric);
-	}
-
-	private static double deadzone(double value) {
-		return Math.abs(value) < TRIGGER_DEADZONE ? 0.0 : value;
 	}
 }
