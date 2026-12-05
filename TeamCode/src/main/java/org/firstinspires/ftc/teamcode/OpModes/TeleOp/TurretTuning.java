@@ -32,9 +32,8 @@ public class TurretTuning extends SafeOpMode {
 	// increase clockwise (otherwise flip encoderReversed). These three are required for the shooter to
 	// function in TeleOp.
 	//
-	// Gamepad 1: dpad left/right steps the aim offset in degrees and dpad up/down steps the lateral offset in cm,
-	// 1.0 per press or 0.1 with left bumper held, y zeroes both, x toggles always-face, a pauses with the
-	// turret at base, and b jumps to base.
+	// Gamepad 1 (g2 topic namespace): dpad left/right steps the aim offset by 1°, y zeroes the aim offset,
+	// x toggles always-face, a pauses with the turret at base, and b jumps to base.
 	//
 	// All gains at zero leave the turret still. The gain echo line shows what is loaded. Tune ks to break
 	// static friction, kv for a smooth sweep, then ka only when movement during acceleration is poor. Use kp
@@ -49,7 +48,7 @@ public class TurretTuning extends SafeOpMode {
 
 	@Override
 	protected void onSafeInit() {
-		GamepadAdaptor.attach(orchestrator, gamepad1, "g1");
+		GamepadAdaptor.attach(orchestrator, gamepad1, "g2");
 
 		joinedTelemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
 
@@ -62,7 +61,7 @@ public class TurretTuning extends SafeOpMode {
 				safeMap.device(CRServo.class, "turretServo2"),
 				safeMap.device(DcMotorEx.class, "intake"),
 				null,
-				"g1",
+				"g2",
 				Team.RED.allianceLetter());
 		orchestrator.registerNode("turret", turret);
 
@@ -131,13 +130,7 @@ public class TurretTuning extends SafeOpMode {
 						"peak err %.1f°  settle err %.1f°",
 						turret.getLastCyclePeakErrorDeg(),
 						turret.getLastCycleSettleErrorDeg()));
-		joinedTelemetry.addData(
-				"  offsets",
-				String.format(
-						Locale.US,
-						"aim %+.1f°  lateral %+.1f cm",
-						turret.getAimOffsetDeg(),
-						turret.getLateralOffsetCm()));
+		joinedTelemetry.addData("  offsets", String.format(Locale.US, "aim %+.1f°", turret.getAimOffsetDeg()));
 		joinedTelemetry.addData(
 				"  gains",
 				String.format(
@@ -183,13 +176,13 @@ public class TurretTuning extends SafeOpMode {
 			turret.setManualGoal(atTarget ? TurretConfig.cycleTargetDeg : base);
 		}
 
-		@SubscribedTo(topic = "g1/a/rising")
+		@SubscribedTo(topic = "g2/a/rising")
 		public void toggleCycle() {
 			running = !running;
 			lastFlipNanos = System.nanoTime();
 		}
 
-		@SubscribedTo(topic = "g1/b/rising")
+		@SubscribedTo(topic = "g2/b/rising")
 		public void baseNow() {
 			running = false;
 			atTarget = false;
