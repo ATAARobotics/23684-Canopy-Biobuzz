@@ -33,7 +33,7 @@ public class Turret extends Node {
 	public static final String SOURCE_MANUAL = "MANUAL";
 	public static final String SOURCE_OFF = "OFF";
 
-	// Topic published by the g1 reset (dpad) to clear the driver's manual aim/lateral offsets.
+	// Topic published by the g1 reset (dpad) to clear the driver's manual aim offset.
 	public static final String RESET_OFFSETS_TOPIC = "turret/resetOffsets";
 
 	private static final double LOOP_PERIOD_SEC = 0.00833333333;
@@ -49,8 +49,6 @@ public class Turret extends Node {
 	private static final double MANUAL_TURN_SCALE = 0.5;
 	// Left stick X magnitude below this counts as centred, so drift doesn't creep the turret while disabled.
 	private static final double MANUAL_TURN_DEADZONE = 0.05;
-	// Only treat the turret as manually moved if it turned this many degrees while disabled.
-	private static final double MANUAL_MOVE_DEADZONE_DEG = 2.0;
 
 	private final SafeDevice<CRServo> turretServo1;
 	private final SafeDevice<CRServo> turretServo2;
@@ -58,14 +56,11 @@ public class Turret extends Node {
 	private final SafeHardwareMap safeMap;
 	// Null on the tuner: the tuning OpMode has no odometry.
 	private final Follower follower;
-	// Gamepad that owns the offsets and the enabled toggle: "g1" or "g2".
+	// Gamepad that owns the aim offset and the enabled toggle: "g2".
 	private final String inputPrefix;
 	// Alliance this turret aims for: 'B' or 'R'. Comes from the running OpMode's Team (getTeam().allianceLetter()),
 	// so BlueTeleOp aims at the blue cell instead of a stale config default.
 	private final char allianceLetter;
-
-	// Angle when the turret was disabled; compared on re-enable to detect manual movement.
-	private volatile double disabledAngle;
 
 	private final ProfiledPIDController profiledPid;
 
@@ -77,7 +72,6 @@ public class Turret extends Node {
 
 	// Driver-set during a run. Instance state, not Panels statics, which outlive a match.
 	private volatile double aimOffsetDeg;
-	private volatile double lateralOffsetCm;
 	private volatile boolean enabled = true;
 
 	// Bench override: face this absolute angle instead of a cell.
@@ -315,7 +309,6 @@ public class Turret extends Node {
 		orchestrator.publish("turret/source", source);
 		orchestrator.publish("turret/targetName", targetName);
 		orchestrator.publish("turret/offsetAimDeg", aimOffsetDeg);
-		orchestrator.publish("turret/offsetLateralCm", lateralOffsetCm);
 		orchestrator.publish("turret/atLimit", atLimit);
 		orchestrator.publish("turret/enabled", enabled);
 		orchestrator.publish("turret/Range", dist);
@@ -342,8 +335,7 @@ public class Turret extends Node {
 	private Aim computeAim() {
 		Double manual = manualGoal;
 		if (manual != null) {
-			// The bench override is an absolute angle, so the lateral offset has no range to scale against.
-			// Only the aim offset applies.
+			// The bench override is an absolute angle; only the aim offset applies.
 			return new Aim(manual + aimOffsetDeg, SOURCE_MANUAL, String.format(Locale.US, "MANUAL(%.1f)", manual));
 		}
 
@@ -363,20 +355,11 @@ public class Turret extends Node {
 			double rangeCm = Math.hypot(dx, dy) * 2.54;
 			dist = rangeCm;
 			return new Aim(
-					bearing + aimOffsetDeg + lateralShift(rangeCm),
+					bearing + aimOffsetDeg,
 					SOURCE_LOCALIZATION,
 					String.format(Locale.US, "CELL(%.1f, %.1f)", cell[0], cell[1]));
 		}
 		return null;
-	}
-
-	// Extra angle for a shooter that sits off the turret axis: the lateral offset seen from the target's range.
-	// Positive moves the aim right of the target.
-	private double lateralShift(double rangeCm) {
-		if (rangeCm <= 1e-6) {
-			return 0.0;
-		}
-		return Math.toDegrees(Math.atan2(lateralOffsetCm, rangeCm));
 	}
 
 	// "SCORING" or "AUDIENCE" for the half of the field the robot is on, or null if unknown.
@@ -425,65 +408,21 @@ public class Turret extends Node {
 	}
 
 	// ── gamepad ───────────────────────────────────────────────────────────────────
-	// Dpad left/right trims the aim angle, y zeroes the offsets, and x toggles the turret. While the turret
-	// is disabled, the left stick X spins it directly. There are two handlers per button because each gamepad
-	// has its own topic prefix. The guard picks ours.
-
-	@SubscribedTo(topic = "g1/dpad_left/rising")
-	public void g1DpadLeft() {
-		if ("g1".equals(inputPrefix)) {
-			nudgeAim(-1.0);
-		}
-	}
+	// Dpad left/right trims the aim angle by 1°, y zeroes the aim offset, and x toggles the turret. While the
+	// turret is disabled, the left stick X spins it directly. Re-enabling with x always snaps back to
+	// tracking, exactly as if the turret had never been disabled.
 
 	@SubscribedTo(topic = "g2/dpad_left/rising")
 	public void g2DpadLeft() {
 		if ("g2".equals(inputPrefix)) {
-			nudgeAim(-0.5);
-		}
-	}
-
-	@SubscribedTo(topic = "g1/dpad_right/rising")
-	public void g1DpadRight() {
-		if ("g1".equals(inputPrefix)) {
-			nudgeAim(1.0);
+			nudgeAim(-1.0);
 		}
 	}
 
 	@SubscribedTo(topic = "g2/dpad_right/rising")
 	public void g2DpadRight() {
 		if ("g2".equals(inputPrefix)) {
-			nudgeAim(0.5);
-		}
-	}
-
-	// One degree per press, or a tenth of a degree while the left bumper is held.
-	private double stepSize() {
-		boolean bumper = orchestrator
-				.getLatestValue(inputPrefix + "/left_bumper", Boolean.class)
-				.orElse(false);
-		return bumper ? 0.1 : 1.0;
-	}
-
-	@SubscribedTo(topic = "g1/dpad_up/rising")
-	public void g1DpadUp() {
-		if ("g1".equals(inputPrefix)) {
-			nudgeLateral(1.0);
-		}
-	}
-
-	@SubscribedTo(topic = "g1/dpad_down/rising")
-	public void g1DpadDown() {
-		if ("g1".equals(inputPrefix)) {
-			nudgeLateral(-1.0);
-		}
-	}
-
-	@SubscribedTo(topic = "g1/y/rising")
-	public void g1ZeroOffsets() {
-		if ("g1".equals(inputPrefix)) {
-			aimOffsetDeg = 0.0;
-			lateralOffsetCm = 0.0;
+			nudgeAim(1.0);
 		}
 	}
 
@@ -491,22 +430,13 @@ public class Turret extends Node {
 	public void g2ZeroOffsets() {
 		if ("g2".equals(inputPrefix)) {
 			aimOffsetDeg = 0.0;
-			lateralOffsetCm = 0.0;
 		}
 	}
 
-	/** Clears the manual aim/lateral corrections. Fired when the robot resets to a field pose. */
+	/** Clears the manual aim correction. Fired when the robot resets to a field pose. */
 	@SubscribedTo(topic = RESET_OFFSETS_TOPIC)
 	public void resetOffsets() {
 		aimOffsetDeg = 0.0;
-		lateralOffsetCm = 0.0;
-	}
-
-	@SubscribedTo(topic = "g1/x/rising")
-	public void g1ToggleEnabled() {
-		if ("g1".equals(inputPrefix)) {
-			toggleEnabled();
-		}
 	}
 
 	@SubscribedTo(topic = "g2/x/rising")
@@ -516,27 +446,8 @@ public class Turret extends Node {
 		}
 	}
 
-	@SubscribedTo(topic = "g2/b/rising")
-	public void g2B() {
-		if ("g2".equals(inputPrefix) && !enabled) {
-			// Re-enable. If the turret was turned by hand past the deadzone, shift the aim so it holds where it
-			// was left instead of snapping back. Use the target, not the disable-time angle: the robot keeps
-			// moving while disabled, so the target drifts away from where the turret was parked.
-			double moved = wrapDeg(angleDeg - disabledAngle);
-			if (Math.abs(moved) > MANUAL_MOVE_DEADZONE_DEG) {
-				aimOffsetDeg += wrapDeg(angleDeg - aimDeg);
-			}
-			enabled = true;
-		}
-	}
-
 	private void toggleEnabled() {
-		if (enabled) {
-			disabledAngle = angleDeg;
-			enabled = false;
-		} else {
-			enabled = true;
-		}
+		enabled = !enabled;
 	}
 
 	@SubscribedTo(topic = "g2/left_stick_x")
@@ -548,12 +459,9 @@ public class Turret extends Node {
 		}
 	}
 
+	// 1° per press.
 	private void nudgeAim(double direction) {
-		aimOffsetDeg += direction * stepSize();
-	}
-
-	private void nudgeLateral(double direction) {
-		lateralOffsetCm += direction * stepSize();
+		aimOffsetDeg += direction;
 	}
 
 	// ── helpers ───────────────────────────────────────────────────────────────────
@@ -676,10 +584,6 @@ public class Turret extends Node {
 		return aimOffsetDeg;
 	}
 
-	public double getLateralOffsetCm() {
-		return lateralOffsetCm;
-	}
-
 	public boolean isEnabled() {
 		return enabled;
 	}
@@ -688,7 +592,7 @@ public class Turret extends Node {
 	public void publishTelemetry(Telemetry telemetry) {
 		telemetry.addData(
 				"Turret",
-				"%s → %s   aim %.1f°  goal %.1f°  err %+.1f°  pow %+.2f   offs %+.1f°/%+.1fcm   V-%s",
+				"%s → %s   aim %.1f°  goal %.1f°  err %+.1f°  pow %+.2f   offs %+.1f°   V-%s",
 				source,
 				targetName,
 				aimDeg,
@@ -696,7 +600,6 @@ public class Turret extends Node {
 				errorDeg,
 				power,
 				aimOffsetDeg,
-				lateralOffsetCm,
 				enabled
 						? "ON"
 						: "OFF");
