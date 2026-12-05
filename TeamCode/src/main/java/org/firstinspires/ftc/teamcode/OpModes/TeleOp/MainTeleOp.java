@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.Config.FieldMap;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
 import org.firstinspires.ftc.teamcode.Subsystems.AngleLockedTurret;
-import org.firstinspires.ftc.teamcode.Subsystems.BeamBrake;
+import org.firstinspires.ftc.teamcode.Subsystems.BeamBreak;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
@@ -174,7 +174,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		flowerChopper = new FlowerChopper(orchestrator, safeMap.device(Servo.class, "flowerChopper"));
 		orchestrator.registerNode("flowerChoper", flowerChopper);
 		orchestrator.registerNode(
-				"beamBrake", new BeamBrake(orchestrator, safeMap.device(DigitalChannel.class, "beamBrake")));
+				"beamBreak", new BeamBreak(orchestrator, safeMap.device(DigitalChannel.class, "beamBreak")));
 
 		rgbIndicatior = new RGBIndicatior(
 				orchestrator, safeMap.device(Servo.class, "rgbLeft"), safeMap.device(Servo.class, "rgbRight"));
@@ -254,7 +254,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		telemetry.addData(
 				"pollen Count -> ",
 				orchestrator
-						.getLatestValue("beamBrake/Game Object Count", Integer.class)
+						.getLatestValue("beamBreak/Game Object Count", Integer.class)
 						.orElse(0));
 		vision.publishTelemetry(telemetry);
 

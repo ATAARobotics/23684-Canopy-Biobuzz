@@ -11,8 +11,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 @Configurable
 public class FlowerChopper extends Node {
 	private final SafeDevice<Servo> flowerChopper;
-	public static double CLOSED_POSITION = 0.3;
-	public static double OPEN_POSITION = 0.66;
+	public static double CLOSED_POSITION = 0.4;
+	public static double OPEN_POSITION = 0.76;
 	private double position = CLOSED_POSITION;
 
 	public FlowerChopper(Orchestrator orchestrator, SafeDevice<Servo> flowerChopper) {
@@ -33,6 +33,6 @@ public class FlowerChopper extends Node {
 
 	@OnHardwareThread
 	public void SetPosition(double pos) {
-		flowerChopper.raw().setPosition(CLOSED_POSITION);
+		flowerChopper.raw().setPosition(pos);
 	}
 }

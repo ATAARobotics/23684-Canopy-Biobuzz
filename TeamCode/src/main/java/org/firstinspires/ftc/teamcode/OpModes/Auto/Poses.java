@@ -109,7 +109,7 @@ public class Poses {
 
 		startScoring = pose(61.69, 134.65, 90);
 		scoringLeave = pose(60.3538, 116.909, 90);
-		scoringFlowerIntake = pose(46.2697, 127.238, 90);
+		scoringFlowerIntake = pose(50.2697, 127.50, 90);
 		scoringFlowerLeave = pose(51.357346875, 113.5348046875, 90);
 		scoringPark = pose(11.3745, 121.5171, 90);
 		scoringParkControl1 = pose(52.0623, 99.3749, 0);

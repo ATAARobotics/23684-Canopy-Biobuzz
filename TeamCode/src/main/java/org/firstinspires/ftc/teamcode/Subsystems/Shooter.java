@@ -60,7 +60,7 @@ public class Shooter extends Node {
 		}
 
 		double dist = orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
-		AUTO_RPM_TARGET = 3.13403 * (dist) + 2821.40668;
+		AUTO_RPM_TARGET = Math.clamp( 3.13403 * (dist) + 2821.40668, 3100, Double.POSITIVE_INFINITY);
 
 		targetRPM =
 				orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0);
