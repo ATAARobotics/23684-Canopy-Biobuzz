@@ -16,7 +16,8 @@ public final class ShootingSub extends Submachine {
 				"Shooter",
 				Arrays.asList(
 						new ShootState(ctx, gate, shooterKicker, "shootingSub"),
-						new PowerOverrideState(ctx, "RunIntake", () -> intake.setPowerOverride(0.0), "intake/power", true),
+						new PowerOverrideState(
+								ctx, "RunIntake", () -> intake.setPowerOverride(0.0), "intake/power", true),
 						new PowerOverrideState(
 								ctx, "RunTransferState", () -> elevator.setPowerOverride(1.0), "elevator/power", false),
 						new WaitState(0.2),

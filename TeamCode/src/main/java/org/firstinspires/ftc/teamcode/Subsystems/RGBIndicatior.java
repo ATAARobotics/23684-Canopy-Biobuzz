@@ -12,6 +12,13 @@ public class RGBIndicatior extends Node {
 
 	public boolean autoMode = true;
 
+	// Servo positions (0.0–1.0) for the two flash colors. TUNE THESE to match the indicator hardware:
+	// redPosition is shown while the turret is stuck at a limit, blackPosition blinks in between.
+	public double redPosition = 0.0;
+	public double blackPosition = 1.0;
+	// Flash frequency in Hz (full red→black→red cycles per second) while blocked.
+	public double flashHz = 2.0;
+
 	private double positionRight;
 	private double positionLeft;
 
@@ -25,7 +32,16 @@ public class RGBIndicatior extends Node {
 
 	@RunPeriodically
 	private void Update() {
-		if (!autoMode) {
+		// When the turret is pinned at a travel limit and cannot reach its target, flash red/black.
+		boolean blocked = orchestrator
+				.getLatestValue("turret/blockedAtLimit", Boolean.class)
+				.orElse(false);
+		if (blocked) {
+			double seconds = System.nanoTime() / 1_000_000_000.0;
+			boolean redPhase = ((int) Math.floor(seconds * 2 * flashHz)) % 2 == 0;
+			positionLeft = redPhase ? redPosition : blackPosition;
+			positionRight = redPhase ? redPosition : blackPosition;
+		} else if (!autoMode) {
 			int elementCount = orchestrator
 					.getLatestValue("beamBrake/Game Object Count", Integer.class)
 					.orElse(0);

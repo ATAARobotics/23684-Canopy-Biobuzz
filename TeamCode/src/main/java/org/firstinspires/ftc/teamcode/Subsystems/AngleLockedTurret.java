@@ -39,6 +39,9 @@ public class AngleLockedTurret extends Node {
 	private static final double MIN_PROFILE_CONSTRAINT = 1e-3;
 	// Stop pushing once the turret is this close to a limit.
 	private static final double LIMIT_EPS_DEG = 0.5;
+	// How close to a limit the turret must be, in degrees, to count as "blocked" when the target sits
+	// outside the travel range and cannot be reached.
+	private static final double LIMIT_BLOCK_BAND_DEG = 3.0;
 	// 25 ticks is 0.5 s at 50 Hz. The voltage read is the slow part.
 	private static final int BATTERY_REFRESH_TICKS = 25;
 	// Number of |error| samples behind the settle reading on the tuning screen.
@@ -103,6 +106,10 @@ public class AngleLockedTurret extends Node {
 	private volatile double pidVolts;
 	private volatile double power;
 	private volatile boolean atLimit;
+	// True when the target sits outside the travel range and the turret is pinned against a limit.
+	private volatile boolean blockedAtLimit;
+	// Whether the current aim has a copy inside the travel range; refreshed each tick in track().
+	private boolean goalReachable = true;
 	private volatile int encoderTicks;
 	private volatile String source = SOURCE_OFF;
 	private volatile String targetName = "—";
@@ -178,6 +185,12 @@ public class AngleLockedTurret extends Node {
 			power = 0.0;
 			atLimit = true;
 		}
+		// Blocked: the driver wants an angle the mechanics cannot reach, and the turret is sitting at the
+		// end of its travel trying to get there.
+		blockedAtLimit = hasTarget
+				&& !goalReachable
+				&& (angle >= TurretConfig.maxAngleDeg - LIMIT_BLOCK_BAND_DEG
+						|| angle <= TurretConfig.minAngleDeg + LIMIT_BLOCK_BAND_DEG);
 		boolean held = orchestrator.hardware().isRestricted("write");
 
 		if (!held) {
@@ -218,6 +231,7 @@ public class AngleLockedTurret extends Node {
 	// Pick the goal inside the travel range, then advance the trapezoid profile and the PID by one tick.
 	// Re-seed from the measurement on the first tick and whenever a target is re-acquired.
 	private double track(double angle, Aim aim) {
+		goalReachable = isReachable(aim.angleDeg);
 		double goal = selectGoal(aim.angleDeg, angle);
 		if (!goalInitialized || !hadTarget) {
 			profiledPid.reset(angle);
@@ -294,6 +308,7 @@ public class AngleLockedTurret extends Node {
 		orchestrator.publish("turret/targetName", targetName);
 		orchestrator.publish("turret/offsetAimDeg", aimOffsetDeg);
 		orchestrator.publish("turret/atLimit", atLimit);
+		orchestrator.publish("turret/blockedAtLimit", blockedAtLimit);
 	}
 
 	// ── aiming ────────────────────────────────────────────────────────────────────
@@ -389,6 +404,19 @@ public class AngleLockedTurret extends Node {
 			}
 		}
 		return best;
+	}
+
+	// True if the wanted angle, plus or minus whole turns, lands inside the travel range.
+	private static boolean isReachable(double angleWanted) {
+		double min = TurretConfig.minAngleDeg;
+		double max = TurretConfig.maxAngleDeg;
+		for (int k = -2; k <= 2; k++) {
+			double candidate = angleWanted + 360.0 * k;
+			if (candidate >= min && candidate <= max) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// ── gamepad ───────────────────────────────────────────────────────────────────
@@ -526,6 +554,11 @@ public class AngleLockedTurret extends Node {
 		return power;
 	}
 
+	/** True when the target is outside the travel range and the turret is stuck at a limit. */
+	public boolean isBlockedAtLimit() {
+		return blockedAtLimit;
+	}
+
 	public double getBatteryVoltage() {
 		return batteryVoltage;
 	}
@@ -571,9 +604,9 @@ public class AngleLockedTurret extends Node {
 				setpointDeg,
 				setpointVelDegPerSec,
 				batteryVoltage,
-				atLimit
-						? "  AT LIMIT"
-						: "");
+				blockedAtLimit
+						? "  BLOCKED AT LIMIT"
+						: atLimit ? "  AT LIMIT" : "");
 		if (follower != null) {
 			Pose pose = follower.pose();
 			if (pose != null) {

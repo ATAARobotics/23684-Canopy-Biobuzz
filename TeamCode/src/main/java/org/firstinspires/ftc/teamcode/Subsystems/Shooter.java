@@ -61,10 +61,12 @@ public class Shooter extends Node {
 			refreshController();
 		}
 
-		targetRPM =
-				orchestrator.getLatestValue("shooter/autoTarget", Boolean.class).orElse(false) ?
-						Math.clamp(3.13403 * orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0) + 2821.406683100, 3100, Double.POSITIVE_INFINITY) :
-						orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0);
+		targetRPM = orchestrator.getLatestValue("shooter/autoTarget", Boolean.class).orElse(false)
+				? Math.clamp(
+						3.13403 * orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0) + 2821.406683100,
+						3100,
+						Double.POSITIVE_INFINITY)
+				: orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0);
 		currentRPM = shooter.raw().getVelocity() * RPM_CONVERSION; // rotations per minute
 		// "At speed" is at or above the tolerance band, not just inside it: the wheel
 		// overshoots on the way up and can still be above target when the setpoint drops.
