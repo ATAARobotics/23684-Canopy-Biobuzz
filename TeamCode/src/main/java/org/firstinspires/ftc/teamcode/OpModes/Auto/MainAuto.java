@@ -152,7 +152,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 						"ParkAudienceState",
 						EndStrategy.SETTLED,
 						start -> Paths.curve(start, ctx.poses().audienceParkControl, ctx.poses().audiencePark)
-								.constant(start));
+								.linear(start,ctx.poses().audiencePark));
 			case shoot:
 				return shootingSub();
 		}
@@ -160,7 +160,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine shootingSub() {
-		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, elevator);
+		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, elevator,flowerChopper);
 	}
 
 	private Submachine gardenSub(boolean shooting) {

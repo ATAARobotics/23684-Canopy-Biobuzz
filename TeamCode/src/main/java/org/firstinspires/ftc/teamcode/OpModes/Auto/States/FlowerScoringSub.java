@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Gate;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 /** Drive to the scoring-half flower, pause to let the intake grab it, then leave. */
 public final class FlowerScoringSub extends Submachine {
@@ -36,12 +37,13 @@ public final class FlowerScoringSub extends Submachine {
 								start -> start.y() > 72
 										? Paths.line(start, ctx.poses().scoringFlowerIntake)
 												.constant(Math.toRadians(90))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.4))
 										: Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().scoringFlowerIntake)
 												.linear(start, ctx.poses().scoringFlowerIntake),
 								0.3),
 						new WaitState(2.5),
 						new ShootState(ctx, gate, shooterKicker, "flowerShoot"),
-						new ShootingSub(ctx, gate, shooterKicker, intake, elevator),
+						new ShootingSub(ctx, gate, shooterKicker, intake, elevator,flowerChopper),
 						new FollowPathState(
 								ctx,
 								"LeaveScoringFlowerState",

@@ -23,7 +23,7 @@ public class Drive extends Node {
 	// Written from @SubscribedTo callbacks, read from the hardware loop on another thread. volatile
 	// guarantees the loop always sees the latest published values.
 	private volatile double headingRad = 0.0;
-	private volatile boolean fieldCentric = true;
+	private volatile boolean fieldCentric = false;
 
 	public Drive(
 			Orchestrator orchestrator,

@@ -34,6 +34,8 @@ public final class FollowPathState extends AbstractState {
 	private final PathFactory pathFactory;
 	private final double timeoutSeconds;
 
+	private final double speed;
+
 	private Path path;
 
 	public FollowPathState(AutoContext ctx, String stateName, EndStrategy strategy, PathFactory pathFactory) {
@@ -47,6 +49,17 @@ public final class FollowPathState extends AbstractState {
 		this.strategy = strategy;
 		this.pathFactory = pathFactory;
 		this.timeoutSeconds = timeoutSeconds;
+		this.speed = 1;
+	}
+
+	public FollowPathState(
+			AutoContext ctx, String stateName, EndStrategy strategy, PathFactory pathFactory, double timeoutSeconds, double speed) {
+		this.ctx = ctx;
+		this.stateName = stateName;
+		this.strategy = strategy;
+		this.pathFactory = pathFactory;
+		this.timeoutSeconds = timeoutSeconds;
+		this.speed = speed;
 	}
 
 	@Override
