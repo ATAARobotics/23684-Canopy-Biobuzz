@@ -31,6 +31,7 @@ public class Shooter extends Node {
 	public static double TICKS_PER_REVOLUTION = 28.0;
 	public static final double RPM_CONVERSION = 60.0 / TICKS_PER_REVOLUTION;
 	public static double RPM_TARGET = 3100.0;
+	public boolean AUTO_TARGET = false;
 
 	public double AUTO_RPM_TARGET = 3100.0;
 
@@ -50,6 +51,7 @@ public class Shooter extends Node {
 		orchestrator.getOrCreateTopic("shooter/currentRPM", Double.class);
 		orchestrator.getOrCreateTopic("shooter/targetRPM", Double.class);
 		orchestrator.getOrCreateTopic("shooter/atRPM", Boolean.class);
+		orchestrator.getOrCreateTopic("shooter/autoTarget", Boolean.class);
 		orchestrator.publish("shooter/targetRPM", 0.0);
 	}
 
@@ -59,11 +61,10 @@ public class Shooter extends Node {
 			refreshController();
 		}
 
-		double dist = orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
-		AUTO_RPM_TARGET = 3.13403 * (dist) + 2821.40668;
-
 		targetRPM =
-				orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0);
+				orchestrator.getLatestValue("shooter/autoTarget", Boolean.class).orElse(false) ?
+						3.13403 * orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0) + 2821.40668 :
+						orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0);
 		currentRPM = shooter.raw().getVelocity() * RPM_CONVERSION; // rotations per minute
 		// "At speed" is at or above the tolerance band, not just inside it: the wheel
 		// overshoots on the way up and can still be above target when the setpoint drops.
@@ -103,14 +104,14 @@ public class Shooter extends Node {
 	@SubscribedTo(topic = "g2/right_trigger_pressed/rising")
 	public void g2RightBumperRising() {
 		if ("g2".equals(inputPrefix)) {
-			orchestrator.publish("shooter/targetRPM", AUTO_RPM_TARGET);
+			orchestrator.publish("shooter/autoTarget", true);
 		}
 	}
 
 	@SubscribedTo(topic = "g2/right_trigger_pressed/falling")
 	public void g2RightBumperFalling() {
 		if ("g2".equals(inputPrefix)) {
-			orchestrator.publish("shooter/targetRPM", 0.0);
+			orchestrator.publish("shooter/autoTarget", false);
 		}
 	}
 }
