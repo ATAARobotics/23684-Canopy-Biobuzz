@@ -10,7 +10,7 @@ public abstract class GardenAuto extends MainAuto {
 
     @Override
     protected Pose getStartingPose() {
-        return poses.parkingZoneAlliancePush;
+        return poses.pickupGarden;
     }
 
     @Override
