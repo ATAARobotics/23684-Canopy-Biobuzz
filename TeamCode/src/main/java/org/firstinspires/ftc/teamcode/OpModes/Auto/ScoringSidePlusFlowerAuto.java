@@ -6,7 +6,7 @@ public abstract class ScoringSidePlusFlowerAuto extends MainAuto {
 
 	@Override
 	protected Pose getStartingPose() {
-		return poses.startScoring;
+		return poses.startScoringIntakeBack;
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
+import com.aaravlabs.autonomy.HoldState;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
 import com.aaravlabs.safepedropathing.api.Paths;
@@ -30,6 +31,8 @@ public final class FlowerScoringSub extends Submachine {
 						new WaitState(0.3),
 						new PowerOverrideState(
 								ctx, "RunIntake", () -> intake.setPowerOverride(1.0), "intake/power", false),
+						new PowerOverrideState(
+								ctx, "RunTransferState", () -> elevator.setPowerOverride(1.0), "elevator/power", false),
 						new FollowPathState(
 								ctx,
 								"ToScoringFlowerState",
@@ -37,12 +40,12 @@ public final class FlowerScoringSub extends Submachine {
 								start -> start.y() > 72
 										? Paths.line(start, ctx.poses().scoringFlowerIntake)
 												.constant(Math.toRadians(90))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.4))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.2))
 										: Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().scoringFlowerIntake)
 												.linear(start, ctx.poses().scoringFlowerIntake),
 								0.3),
 						new WaitState(2.5),
-						new ShootState(ctx, gate, shooterKicker, "flowerShoot"),
+//						new ShootState(ctx, gate, shooterKicker, "flowerShoot"),
 						new ShootingSub(ctx, gate, shooterKicker, intake, elevator,flowerChopper),
 						new FollowPathState(
 								ctx,
