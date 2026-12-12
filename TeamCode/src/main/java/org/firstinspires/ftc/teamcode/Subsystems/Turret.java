@@ -152,10 +152,6 @@ public class Turret extends Node {
 	// Whether the current aim has a copy inside the travel range; refreshed each tick in track().
 	private boolean goalReachable = true;
 	private volatile int encoderTicks;
-	// Why vision aiming did / did not produce an aim on the last tick, and what the last camera
-	// fix did. Published so a dead vision mode can be told apart from a dead toggle on the spot.
-	private volatile String visionDiag = "OFF";
-	private volatile String visionFixDiag = "—";
 	private volatile String source = SOURCE_OFF;
 	private volatile String targetName = "—";
 	private volatile double dist;
@@ -324,8 +320,6 @@ public class Turret extends Node {
 		orchestrator.publish("turret/blockedAtLimit", blockedAtLimit);
 		orchestrator.publish("turret/visionAiming", visionMode != VisionMode.OFF);
 		orchestrator.publish("turret/visionMode", visionMode.name());
-		orchestrator.publish("turret/visionDiag", visionDiag);
-		orchestrator.publish("turret/visionFixDiag", visionFixDiag);
 		orchestrator.publish("turret/Range", dist);
 		// The camera rides on the turret, so vision yaw (CCW-positive) is the negated turret angle
 		// (CW-positive) plus the mount offset. This overrides the vision yaw topics every tick.
@@ -385,8 +379,12 @@ public class Turret extends Node {
 			if (visionAim != null) {
 				return visionAim;
 			}
-		} else {
-			visionDiag = vision == null ? "NO_VISION" : "OFF";
+			if (!TurretConfig.visionFallbackToLocalization) {
+				// Vision is on but has no fresh fix: aim at nothing (hold still) instead of
+				// falling back to odometry. Only applies when a vision subsystem exists;
+				// Auto/Tuner pass null and always localize.
+				return null;
+			}
 		}
 		if (cell != null && pose != null) {
 			double dx = cell[0] - pose.x();
@@ -407,7 +405,6 @@ public class Turret extends Node {
 	private Aim visionAim(Pose pose) {
 		ClusterTarget cluster = bestCluster();
 		if (cluster == null) {
-			visionDiag = "NO_CLUSTER targets=" + vision.getTargets().size() + " half=" + fieldHalf();
 			return null;
 		}
 		if (cluster.acquisitionNanos != lastProcessedAcquisitionNanos) {
@@ -426,10 +423,8 @@ public class Turret extends Node {
 	// Bias mode: aim at the anchor from the odometry pose corrected by the learned offset.
 	private Aim biasAim(Pose pose) {
 		if (lastFixNanos == 0 || System.nanoTime() - lastFixNanos > TurretConfig.visionFixTimeoutMs * 1_000_000.0) {
-			visionDiag = lastFixNanos == 0 ? "BIAS_NO_FIX" : "BIAS_TIMEOUT";
 			return null;
 		}
-		visionDiag = "BIAS_OK";
 		double dx = anchorX - (pose.x() + biasX);
 		double dy = anchorY - (pose.y() + biasY);
 		double bearing = wrapDeg(Math.toDegrees(pose.heading() - Math.atan2(dy, dx)));
@@ -441,15 +436,11 @@ public class Turret extends Node {
 	// Odometry X/Y never enter, so a constant heading error cancels (it shifts both the measured
 	// azimuth and the current heading by the same amount).
 	private Aim directAim(Pose pose) {
-		if (!azimuthInitialized || lastDirectFixNanos == 0) {
-			visionDiag = "DIRECT_NO_FIX";
+		if (!azimuthInitialized
+				|| lastDirectFixNanos == 0
+				|| System.nanoTime() - lastDirectFixNanos > TurretConfig.visionFixTimeoutMs * 1_000_000.0) {
 			return null;
 		}
-		if (System.nanoTime() - lastDirectFixNanos > TurretConfig.visionFixTimeoutMs * 1_000_000.0) {
-			visionDiag = "DIRECT_TIMEOUT";
-			return null;
-		}
-		visionDiag = "DIRECT_OK";
 		double bearing = wrapDeg(Math.toDegrees(pose.heading()) - filteredAzimuthDeg);
 		dist = lastDirectRangeIn * 2.54;
 		return new Aim(bearing + aimOffsetDeg, SOURCE_VISION_DIRECT, azimuthClusterName);
@@ -458,12 +449,10 @@ public class Turret extends Node {
 	private void processFix(ClusterTarget cluster) {
 		// A frame acquired before the last pose reset can only pair with pre-reset samples; drop it.
 		if (cluster.acquisitionNanos < visionResetNanos) {
-			visionFixDiag = "DROPPED_PRERESET";
 			return;
 		}
 		int idx = nearestSample(cluster.acquisitionNanos);
 		if (idx < 0) {
-			visionFixDiag = "NO_SAMPLE";
 			return;
 		}
 		if (visionMode == VisionMode.DIRECT_TAG) {
@@ -511,7 +500,6 @@ public class Turret extends Node {
 			// of agreeing rejects re-seeds the bias instead.
 			biasRejectStreak++;
 			if (biasRejectStreak < Math.max(1, TurretConfig.visionBiasMaxConsecutiveRejects)) {
-				visionFixDiag = "BIAS_GATE_REJECT_" + biasRejectStreak;
 				return;
 			}
 			biasX = measX;
@@ -531,7 +519,6 @@ public class Turret extends Node {
 			double measStd = Math.max(TurretConfig.visionBiasMeasStdIn, 0.0) + Math.max(TurretConfig.visionBiasMeasRangeScale, 0.0) * rangeIn;
 			double measVar = measStd * measStd;
 			if (measVar <= 0.0) {
-				visionFixDiag = "BIAS_NO_MEAS_VAR";
 				return;
 			}
 			double gainX = biasVarX / (biasVarX + measVar);
@@ -546,7 +533,6 @@ public class Turret extends Node {
 		anchorName = anchor.name;
 		lastFixAcquisitionNanos = cluster.acquisitionNanos;
 		lastFixNanos = System.nanoTime();
-		visionFixDiag = reinitialized ? "BIAS_RESEEDED" : "BIAS_FIX_OK";
 	}
 
 	// The tag is fixed, so its field azimuth only moves as the robot translates. Filter that one
@@ -568,7 +554,6 @@ public class Turret extends Node {
 		if (Math.abs(delta) > TurretConfig.visionDirectGateDeg) {
 			azimuthRejectStreak++;
 			if (azimuthRejectStreak < Math.max(1, TurretConfig.visionDirectMaxConsecutiveRejects)) {
-				visionFixDiag = "DIRECT_GATE_REJECT_" + azimuthRejectStreak;
 				return;
 			}
 			filteredAzimuthDeg = phiMeas;
@@ -588,7 +573,6 @@ public class Turret extends Node {
 		double measStdDeg = Math.toDegrees(Math.atan2(measStdIn, rangeIn));
 		double measVar = measStdDeg * measStdDeg;
 		if (measVar <= 0.0) {
-			visionFixDiag = "DIRECT_NO_MEAS_VAR";
 			return;
 		}
 		double gain = azimuthVarDeg2 / (azimuthVarDeg2 + measVar);
@@ -601,7 +585,6 @@ public class Turret extends Node {
 		lastDirectAcquisitionNanos = cluster.acquisitionNanos;
 		lastDirectFixNanos = System.nanoTime();
 		lastDirectRangeIn = cluster.resolved.horizontalDistance;
-		visionFixDiag = "DIRECT_FIX_OK";
 	}
 
 	// Throw away everything vision learned from the old pose: bias, direct azimuth, and the sample
@@ -919,7 +902,6 @@ public class Turret extends Node {
 
 	/** Extra detail, only shown when TurretConfig.verboseTelemetry is on. */
 	public void publishVerboseTelemetry(Telemetry telemetry) {
-		telemetry.addData("Vision mode", "%s  diag %s  fix %s", visionMode, visionDiag, visionFixDiag);
 		telemetry.addData(
 				"Turret ctrl",
 				"pid %+.2fV  friction %+.2fV  battery %.1fV%s",

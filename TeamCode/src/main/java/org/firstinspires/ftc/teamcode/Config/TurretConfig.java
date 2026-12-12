@@ -68,8 +68,12 @@ public class TurretConfig {
 
 	public static int visionDirectMaxConsecutiveRejects = 10;
 
-	// Shared by both vision modes: with no accepted fix this long, fall back to localization aim.
+	// Shared by both vision modes: with no accepted fix this long, the fix counts as lost.
 	public static double visionFixTimeoutMs = 500.0;
+
+	// When a vision mode is on but has no fresh fix: true falls back to localization aim, false
+	// aims at nothing (the turret holds still) until a fix returns.
+	public static boolean visionFallbackToLocalization = false;
 
 	// True when the encoder counts backwards as the turret turns clockwise; flips the measured angle sign.
 	public static boolean encoderReversed = true;
