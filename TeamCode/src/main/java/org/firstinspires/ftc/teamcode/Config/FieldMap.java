@@ -19,10 +19,11 @@ public final class FieldMap {
 
 	// Poses the g1 reset restores, one per face button (Pedro inches, heading CCW-positive radians).
 	// The caller mirrors each across both axes and heading (Poses.mirror) for the blue alliance.
-	public static final Pose RESET_AUDIENCE = new Pose(8.7007874, 6.37795276, Math.toRadians(90)); // g1 B
-	public static final Pose RESET_SCORING = new Pose(8.58267717, 134.622047, Math.toRadians(270)); // g1 X
-	public static final Pose RESET_FLOWER = new Pose(6.37795276, 36.023622, 0.0); // g1 A
-	public static final Pose RESET_PARKING = new Pose(6.37795276, 107.929134, 0.0); // g1 Y
+
+	// 	public static final Pose RESET_AUDIENCE = new Pose(8.7007874, 6.37795276, Math.toRadians(90)); // g1 B, now not used
+	public static final Pose RESET_FLOWER_LEFT = new Pose(35.75, 134.5, Math.toRadians(270.0)); // g1 X
+	public static final Pose RESET_FLOWER_RIGHT = new Pose(6.5, 58.75, Math.toRadians(0.0)); // g1 A, now B
+	public static final Pose RESET_PARKING = new Pose(8.875, 134.5, Math.toRadians(270.0)); // g1 Y, now A
 
 	// RED AUDIENCE anchor, exact from the field model.
 	public static double RED_AUDIENCE_X = 57.331771654; // was 57.35940

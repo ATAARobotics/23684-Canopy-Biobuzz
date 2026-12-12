@@ -18,11 +18,10 @@ public class Pedro extends Node {
 	// Pose the g2 A button restores, or null when this node was built without one.
 	private final Pose resetPose;
 	// Field poses the g1 reset restores, already mirrored for blue, one per face button:
-	// audience (B), scoring (X), flower (A), parking (Y). Any may be null to unbind it.
-	private final Pose audienceResetPose;
-	private final Pose scoringResetPose;
-	private final Pose flowerResetPose;
-	private final Pose parkingResetPose;
+	// flower on the right (B), flower on the left (X), parking (A), not used (Y). Any may be null to unbind it.
+	private final Pose rightFlowerReset;
+	private final Pose leftFlowerReset;
+	private final Pose parkingReset;
 	private volatile Pose pose;
 
 	public Pedro(Orchestrator orchestrator, SafeHardwareMap safeMap) {
@@ -33,31 +32,28 @@ public class Pedro extends Node {
 	 * @param resetPose pose that g2 A restores, or null to leave the button unbound
 	 */
 	public Pedro(Orchestrator orchestrator, SafeHardwareMap safeMap, Pose resetPose) {
-		this(orchestrator, safeMap, resetPose, null, null, null, null);
+		this(orchestrator, safeMap, resetPose, null, null, null);
 	}
 
 	/**
 	 * @param resetPose         pose that g2 A restores, or null to leave the button unbound
-	 * @param audienceResetPose g1 B pose, or null to unbind it
-	 * @param scoringResetPose  g1 X pose, or null to unbind it
-	 * @param flowerResetPose   g1 A pose, or null to unbind it
-	 * @param parkingResetPose  g1 Y pose, or null to unbind it
+	 * @param rightFlowerReset g1 B pose, or null to unbind it
+	 * @param leftFlowerReset  g1 X pose, or null to unbind it
+	 * @param parkingReset   g1 A pose, or null to unbind it
 	 */
 	public Pedro(
 			Orchestrator orchestrator,
 			SafeHardwareMap safeMap,
 			Pose resetPose,
-			Pose audienceResetPose,
-			Pose scoringResetPose,
-			Pose flowerResetPose,
-			Pose parkingResetPose) {
+			Pose rightFlowerReset,
+			Pose leftFlowerReset,
+			Pose parkingReset) {
 		super(orchestrator);
 		this.follower = Constants.create(safeMap);
 		this.resetPose = resetPose;
-		this.audienceResetPose = audienceResetPose;
-		this.scoringResetPose = scoringResetPose;
-		this.flowerResetPose = flowerResetPose;
-		this.parkingResetPose = parkingResetPose;
+		this.rightFlowerReset = rightFlowerReset;
+		this.leftFlowerReset = leftFlowerReset;
+		this.parkingReset = parkingReset;
 		this.pose = follower.pose();
 	}
 
@@ -69,28 +65,22 @@ public class Pedro extends Node {
 		}
 	}
 
-	/** g1 B: put the robot back at the audience pose. */
-	@SubscribedTo(topic = "g1/b/rising")
+	/** g1 B: put the robot back at the parking/alliance loading zone pose. */
+	@SubscribedTo(topic = "g1/a/rising")
 	public void g1ResetAudience() {
-		resetTo(audienceResetPose);
+		resetTo(rightFlowerReset);
 	}
 
-	/** g1 X: put the robot back at the scoring pose. */
+	/** g1 X: put the robot back at the left flower pose. */
 	@SubscribedTo(topic = "g1/x/rising")
 	public void g1ResetScoring() {
-		resetTo(scoringResetPose);
+		resetTo(leftFlowerReset);
 	}
 
-	/** g1 A: put the robot back at the flower pose. */
-	@SubscribedTo(topic = "g1/a/rising")
+	/** g1 A: put the robot back at the right flower. */
+	@SubscribedTo(topic = "g1/b/rising")
 	public void g1ResetFlower() {
-		resetTo(flowerResetPose);
-	}
-
-	/** g1 Y: put the robot back at the parking pose. */
-	@SubscribedTo(topic = "g1/y/rising")
-	public void g1ResetParking() {
-		resetTo(parkingResetPose);
+		resetTo(parkingReset);
 	}
 
 	/**

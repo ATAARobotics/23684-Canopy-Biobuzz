@@ -99,17 +99,14 @@ public abstract class MainTeleOp extends SafeOpMode {
 				safeMap,
 				getStartingPose(),
 				blue
-						? Poses.mirror(FieldMap.RESET_AUDIENCE)
-						: FieldMap.RESET_AUDIENCE,
-				blue
-						? Poses.mirror(FieldMap.RESET_SCORING)
-						: FieldMap.RESET_SCORING,
-				blue
-						? Poses.mirror(FieldMap.RESET_FLOWER)
-						: FieldMap.RESET_FLOWER,
-				blue
 						? Poses.mirror(FieldMap.RESET_PARKING)
-						: FieldMap.RESET_PARKING);
+						: FieldMap.RESET_PARKING,
+				blue
+						? Poses.mirror(FieldMap.RESET_FLOWER_LEFT)
+						: FieldMap.RESET_FLOWER_LEFT,
+				blue
+						? Poses.mirror(FieldMap.RESET_FLOWER_RIGHT)
+						: FieldMap.RESET_FLOWER_RIGHT);
 		pedro.setStartPose(Poses.hasFinalPose() ? Poses.finalPose : getStartingPose());
 
 		orchestrator.registerNode("pedro", pedro);
