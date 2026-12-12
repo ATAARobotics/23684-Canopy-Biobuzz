@@ -221,7 +221,7 @@ public final class ClusterTarget {
 				Locale.US,
 				"  raw xyz %6.1f %6.1f %6.1f  pry %5.1f %6.1f %6.1f  age %3.0fms%n"
 						+ "  raw rbe %6.1f %6.1f %6.1f%n"
-						+ "  mine    %6.1f %6.1f %6.1f",
+						+ "  resolved    %6.1f %6.1f %6.1f",
 				rawX,
 				rawY,
 				rawZ,
