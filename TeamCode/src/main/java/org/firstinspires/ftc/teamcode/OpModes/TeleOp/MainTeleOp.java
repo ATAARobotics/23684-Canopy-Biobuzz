@@ -234,8 +234,9 @@ public abstract class MainTeleOp extends SafeOpMode {
 				orchestrator.getLatestValue("elevator/power", Double.class).orElse(0.0));
 		telemetry.addData(
 				"Shooter RPM",
-				"%.0f, autoTarget %s",
+				"%.0f / target %.0f, autoTarget %s",
 				orchestrator.getLatestValue("shooter/currentRPM", Double.class).orElse(0.0),
+				orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0),
 				orchestrator.getLatestValue("shooter/autoTarget", Boolean.class).orElse(false)
 						? "ON"
 						: "OFF");

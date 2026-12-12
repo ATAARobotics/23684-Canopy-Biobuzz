@@ -11,7 +11,7 @@ public final class ShooterStopState extends AbstractState {
 	private final Gate gate;
 	private final ShooterKicker shooterKicker;
 
-	private double speed = 0;
+	private double targetRPM = 0;
 
 	public ShooterStopState(AutoContext ctx, Gate gate, ShooterKicker shooterKicker) {
 		this.ctx = ctx;
@@ -24,13 +24,14 @@ public final class ShooterStopState extends AbstractState {
 		gate.setPowerOverride(false);
 		gate.clearPowerOverride();
 //		shooterKicker.clearPowerOverride();
-		setEndCondition(() -> Math.abs(speed) == 0);
+		setEndCondition(() -> Math.abs(targetRPM) == 0);
 	}
 
 	@Override
 	public void loop() {
 		ctx.orchestrator().publish("shooter/autoTarget", false);
-		speed = ctx.orchestrator()
+		ctx.orchestrator().publish("shooter/requestedRPM", 0.0);
+		targetRPM = ctx.orchestrator()
 				.getLatestValue("shooter/targetRPM", Double.class)
 				.orElse(0.0);
 	}

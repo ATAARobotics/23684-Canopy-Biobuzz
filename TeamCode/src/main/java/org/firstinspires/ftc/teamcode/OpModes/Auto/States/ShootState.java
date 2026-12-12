@@ -5,7 +5,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Gate;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
-/** Spins the shooter up to {@link Shooter#RPM_TARGET}, waits for it to settle, then drops the target. */
+/** Spins the shooter up to {@link Shooter#DEFAULT_REQUESTED_RPM}, waits for it to settle, then drops the target. */
 public final class ShootState extends AbstractState {
 
 	private static final double SHOOT_SETTLE_SECONDS = 0.25;
@@ -53,7 +53,9 @@ public final class ShootState extends AbstractState {
 				.addData(
 						stateName,
 						"target %.0f   current %.0f   atRPM %s   settled %s",
-						Shooter.RPM_TARGET,
+						ctx.orchestrator()
+								.getLatestValue("shooter/targetRPM", Double.class)
+								.orElse(0.0),
 						ctx.orchestrator()
 								.getLatestValue("shooter/currentRPM", Double.class)
 								.orElse(0.0),
