@@ -35,26 +35,52 @@ public class TurretConfig {
 	public static double offsetX = -1.1023622;
 	public static double offsetY = -0.62992126;
 
-	public static boolean servo1Reversed = false;
-	public static boolean servo2Reversed = false;
+	public static boolean servoReversed = false;
+
+	// Camera yaw relative to the turret, degrees CLOCKWISE-positive (the turret's convention), so the
+	// sign is opposite to VisionCameraPose yaw (+ = left). The turret publishes
+	// -(turretAngle + cameraMountYawDeg) to vision/setCameraYaw every tick, which overrides the
+	// vision/nudgeCameraYaw and vision/setCameraYaw subscribers while the turret runs; calibrate
+	// camera yaw here, not on the vision topics.
+	public static double cameraMountYawDeg = 0.0;
+
+	// Bias-mode vision aiming (g2/X): a Kalman filter on the odometry X/Y offset, in inches.
+	public static double visionBiasInitVarIn2 = 100.0;
+
+	public static double visionBiasProcessVarPerSec = 0.5;
+
+	public static double visionBiasMeasStdIn = 2.0;
+
+	public static double visionBiasMeasRangeScale = 0.02;
+
+	public static double visionBiasGateIn = 18.0;
+
+	// Fixes rejected in a row before the bias re-seeds itself instead of locking vision out.
+	public static int visionBiasMaxConsecutiveRejects = 10;
+
+	// Direct-tag vision aiming (g2/B): a Kalman filter on the tag's field azimuth, in degrees.
+	// The process variance is what lets the azimuth follow the robot as it translates.
+	public static double visionDirectInitVarDeg2 = 100.0;
+
+	public static double visionDirectProcessVarPerSec = 30.0;
+
+	public static double visionDirectGateDeg = 30.0;
+
+	public static int visionDirectMaxConsecutiveRejects = 10;
+
+	// Shared by both vision modes: with no accepted fix this long, fall back to localization aim.
+	public static double visionFixTimeoutMs = 500.0;
 
 	// True when the encoder counts backwards as the turret turns clockwise; flips the measured angle sign.
 	public static boolean encoderReversed = true;
 
-	// Selects which turret subsystem MainTeleOp runs. false (default) = Turret, aiming from the real
-	// follower/odometry (same as MainAuto). true = AngleLockedTurret, the angle-locked band-aid that aims
-	// from a faked fixed position per half. Read once at init, so set it before the OpMode starts.
-	public static boolean useAngleLockedTurret = false;
+	public static boolean angleLocked = false;
 
-	// ── Feedforward (volts, degrees, seconds) ─────────────────────────────────────
+	public static double angleLockedAudienceDeg = 90.0;
+
+	public static double angleLockedScoringDeg = 180.0;
 
 	public static double ks = 0.98;
-	public static double kv = 0;
-	public static double ka = 0;
-
-	// Trapezoid profile limits, degrees/s and degrees/s².
-	public static double maxVelocityDegPerSec = 400;
-	public static double maxAccelerationDegPerSec2 = 4000.0;
 
 	// Fallback when the battery voltage read fails.
 	public static double nominalVoltage = 12.0;
@@ -64,16 +90,6 @@ public class TurretConfig {
 	public static double kp = 0.055;
 	public static double ki = 0.006; // TODO: Check on KI. It really helps but needs prolonged testing to ensure it not fully evil
 	public static double kd = 0.0045;
-
-	// Integral acts only within this many degrees of the goal; Infinity disables the check.
-	public static double iZone = Double.POSITIVE_INFINITY;
-
-	// Bounds on what the integral term alone may contribute, in volts.
-	public static double integratorMin = -1.0;
-	public static double integratorMax = 1.0;
-
-	// How close counts as on target, degrees.
-	public static double positionToleranceDeg = 1.0;
 
 	// ── Telemetry ─────────────────────────────────────────────────────────────────
 

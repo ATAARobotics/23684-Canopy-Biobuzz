@@ -9,15 +9,13 @@ import org.firstinspires.ftc.teamcode.Config.TurretConfig;
 
 /**
  * SysId characterization for the turret. Velocity is reported in deg/s (clockwise-positive) to match
- * {@link TurretConfig#countsPerTurretDegree()}, so the fitted ks/kv drop straight into
- * {@link TurretConfig#ks}/{@link TurretConfig#kv}. The turret is a position system, so ka is usually not
- * worth keeping. Start with the turret free to rotate and clear of its travel limits, on a fresh battery.
+ * {@link TurretConfig#countsPerTurretDegree()}, so the fitted ks drops straight into
+ * {@link TurretConfig#ks}. Start with the turret free to rotate and clear of its travel limits, on a fresh battery.
  */
 @TeleOp(name = "Turret SysId", group = "Tests")
 public class TurretSysId extends SysIdCharacterize {
 
 	private SafeDevice<CRServo> turretServo1;
-	private SafeDevice<CRServo> turretServo2;
 	private SafeDevice<DcMotorEx> encoder;
 
 	private int lastTicks;
@@ -27,15 +25,10 @@ public class TurretSysId extends SysIdCharacterize {
 	@Override
 	protected void setup() {
 		turretServo1 = safeMap.device(CRServo.class, "turretServo1");
-		turretServo2 = safeMap.device(CRServo.class, "turretServo2");
 		encoder = safeMap.device(DcMotorEx.class, "intake");
 		// Match Turret: positive power turns the turret clockwise.
 		turretServo1.run(
-				(s) -> s.setDirection(
-						TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-		turretServo2.run(
-				(s) -> s.setDirection(
-						TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+				(s) -> s.setDirection(TurretConfig.servoReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 		encoder.run(
 				(m) -> m.setDirection(
 						TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
@@ -49,7 +42,6 @@ public class TurretSysId extends SysIdCharacterize {
 	@Override
 	protected void applyPower(double power) {
 		turretServo1.run(m -> m.setPower(power));
-		turretServo2.run(m -> m.setPower(power));
 	}
 
 	@Override
@@ -81,7 +73,6 @@ public class TurretSysId extends SysIdCharacterize {
 	@Override
 	protected void cutPower() {
 		turretServo1.run(m -> m.setPower(0.0));
-		turretServo2.run(m -> m.setPower(0.0));
 	}
 
 	private int readTicks() {

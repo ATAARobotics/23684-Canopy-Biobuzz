@@ -17,7 +17,6 @@ public class TurretPowerTest extends SafeOpMode {
 	private static final double DEADZONE = 0.05;
 
 	private SafeDevice<CRServo> turretServo1;
-	private SafeDevice<CRServo> turretServo2;
 	private SafeDevice<DcMotorEx> encoder;
 
 	private boolean zeroCaptured;
@@ -27,15 +26,10 @@ public class TurretPowerTest extends SafeOpMode {
 	@Override
 	protected void onSafeInit() {
 		turretServo1 = safeMap.device(CRServo.class, "turretServo1");
-		turretServo2 = safeMap.device(CRServo.class, "turretServo2");
 		encoder = safeMap.device(DcMotorEx.class, "intake");
 
 		turretServo1.run(
-				(s) -> s.setDirection(
-						TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-		turretServo2.run(
-				(s) -> s.setDirection(
-						TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+				(s) -> s.setDirection(TurretConfig.servoReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 		encoder.run(
 				(m) -> m.setDirection(
 						TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
@@ -45,7 +39,6 @@ public class TurretPowerTest extends SafeOpMode {
 	protected void onSafeLoop() {
 		double power = deadzone(-gamepad2.left_stick_y);
 		turretServo1.run(m -> m.setPower(power));
-		turretServo2.run(m -> m.setPower(power));
 
 		ticks = readTicks();
 		if (!zeroCaptured) {

@@ -242,9 +242,9 @@ public abstract class MainAuto extends StateMachineOpMode {
 				orchestrator,
 				safeMap,
 				safeMap.device(CRServo.class, "turretServo1"),
-				safeMap.device(CRServo.class, "turretServo2"),
 				intake,
 				follower,
+				null,
 				"g2",
 				allianceLetter);
 		orchestrator.registerNode("turret", turret);

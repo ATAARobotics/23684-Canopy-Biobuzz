@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.aaravlabs.control.controller.PIDController;
-import com.aaravlabs.control.controller.ProfiledPIDController;
-import com.aaravlabs.control.controller.SimpleMotorFeedforward;
-import com.aaravlabs.control.trajectory.TrapezoidProfile;
 import com.aaravlabs.safepedropathing.follower.Follower;
 import com.aaravlabs.safepedropathing.math.Pose;
 import com.aaravlabs.synapse.Node;
@@ -20,24 +17,36 @@ import java.util.Locale;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Config.FieldMap;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.AprilTagVision;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.ClusterTarget;
 
 /**
- * Aims the turret at our alliance's HIVE cell from the cell's field position and the robot pose. A manual goal
- * overrides it. Angles grow clockwise from straight ahead.
+ * Aims the turret at our alliance's HIVE cell from the cell's field position and the robot pose, or from AprilTag
+ * vision when a vision mode is on (g2/X bias, g2/B direct-tag). A manual goal overrides all of it. Angles grow
+ * clockwise from straight ahead.
  */
 
 @Configurable
 public class Turret extends Node {
 
 	public static final String SOURCE_LOCALIZATION = "LOCALIZATION";
+	public static final String SOURCE_VISION_BIAS = "VISION_BIAS";
+	public static final String SOURCE_VISION_DIRECT = "VISION_DIRECT";
+	public static final String SOURCE_ANGLE_LOCKED = "ANGLE_LOCKED";
 	public static final String SOURCE_MANUAL = "MANUAL";
 	public static final String SOURCE_OFF = "OFF";
 
-	// Topic published by the g1 reset (dpad) to clear the driver's manual aim offset.
+	// Topic published by the pose resets (g1 dpad, g2/A) to clear the driver's manual aim offset and
+	// everything vision has learned from the old pose.
 	public static final String RESET_OFFSETS_TOPIC = "turret/resetOffsets";
 
-	private static final double LOOP_PERIOD_SEC = 0.00833333333;
-	private static final double MIN_PROFILE_CONSTRAINT = 1e-3;
+	/** How vision aiming (if any) corrects the turret. Starts OFF (plain localization). */
+	public enum VisionMode {
+		OFF,
+		BIAS,
+		DIRECT_TAG
+	}
+
 	// Stop pushing once the turret is this close to a limit.
 	private static final double LIMIT_EPS_DEG = 0.5;
 	// How close to a limit the turret must be, in degrees, to count as "blocked" when the target sits
@@ -48,28 +57,60 @@ public class Turret extends Node {
 	// Number of |error| samples behind the settle reading on the tuning screen.
 	private static final int SETTLE_WINDOW_SAMPLES = 25;
 
-	private final SafeDevice<CRServo> turretServo1;
-	private final SafeDevice<CRServo> turretServo2;
+	private final SafeDevice<CRServo> turretServo;
 	private final SafeDevice<DcMotorEx> encoderMotor;
 	private final SafeHardwareMap safeMap;
 	// Null on the tuner: the tuning OpMode has no odometry.
 	private final Follower follower;
+	private final AprilTagVision vision;
 	// Gamepad that owns the aim offset: "g2".
 	private final String inputPrefix;
 	// Alliance this turret aims for: 'B' or 'R'. Comes from the running OpMode's Team (getTeam().allianceLetter()),
 	// so BlueTeleOp aims at the blue cell instead of a stale config default.
 	private final char allianceLetter;
 
-	private final ProfiledPIDController profiledPid;
-
 	private final PIDController pidController;
-	private final SimpleMotorFeedforward feedforward;
-	private double constraintsV = -1.0;
-	private double constraintsA = -1.0;
-	private double prevSetpointVel;
 
 	// Driver-set during a run. Instance state, not Panels statics, which outlive a match.
 	private volatile double aimOffsetDeg;
+	private volatile VisionMode visionMode = VisionMode.OFF;
+
+	private static final int SAMPLE_RING_SIZE = 128;
+
+	private final long[] sampleNanos = new long[SAMPLE_RING_SIZE];
+	private final double[] sampleX = new double[SAMPLE_RING_SIZE];
+	private final double[] sampleY = new double[SAMPLE_RING_SIZE];
+	private final double[] sampleHeadingDeg = new double[SAMPLE_RING_SIZE];
+	private final double[] sampleTurretDeg = new double[SAMPLE_RING_SIZE];
+	private int sampleHead;
+	private int sampleCount;
+
+	private long lastProcessedAcquisitionNanos = -1;
+	private long lastFixNanos;
+	private long lastFixAcquisitionNanos;
+	private double biasX;
+	private double biasY;
+	private double biasVarX;
+	private double biasVarY;
+	private boolean biasInitialized;
+	private int biasRejectStreak;
+	private double anchorX;
+	private double anchorY;
+	private String anchorName = "—";
+
+	// Direct-tag mode state: the filtered field azimuth of the tag, in degrees CCW from +X.
+	private double filteredAzimuthDeg;
+	private double azimuthVarDeg2;
+	private boolean azimuthInitialized;
+	private String azimuthClusterName;
+	private int azimuthRejectStreak;
+	private long lastDirectFixNanos;
+	private long lastDirectAcquisitionNanos;
+	private double lastDirectRangeIn;
+
+	// Set by resetOffsets (any thread); the control loop clears the vision state on its own thread.
+	private volatile long visionResetNanos = Long.MIN_VALUE;
+	private volatile boolean visionResetPending;
 
 	// Bench override: face this absolute angle instead of a cell.
 	private volatile Double manualGoal;
@@ -83,7 +124,7 @@ public class Turret extends Node {
 	private static boolean zeroCaptured;
 	private static int zeroTicks;
 
-	// Whether the previous tick had a target. Re-acquiring one re-seeds the profile.
+	// Whether the previous tick had a target. Re-acquiring one re-seeds the PID.
 	private boolean hadTarget;
 
 	private int batteryTick;
@@ -103,9 +144,6 @@ public class Turret extends Node {
 	private volatile double goalDeg;
 	private volatile double errorDeg;
 	private volatile double staticFrictionVolts;
-	private volatile double setpointDeg;
-	private volatile double setpointVelDegPerSec;
-	private volatile double ffVolts = 0;
 	private volatile double pidVolts;
 	private volatile double power;
 	private volatile boolean atLimit;
@@ -121,47 +159,35 @@ public class Turret extends Node {
 	public Turret(
 			Orchestrator orchestrator,
 			SafeHardwareMap safeMap,
-			SafeDevice<CRServo> turretServo1,
-			SafeDevice<CRServo> turretServo2,
+			SafeDevice<CRServo> turretServo,
 			SafeDevice<DcMotorEx> encoderMotor,
 			Follower follower,
+			AprilTagVision vision,
 			String inputPrefix,
 			char allianceLetter) {
 		super(orchestrator);
 		this.safeMap = safeMap;
-		this.turretServo1 = turretServo1;
-		this.turretServo2 = turretServo2;
+		this.turretServo = turretServo;
 		this.encoderMotor = encoderMotor;
 		this.follower = follower;
+		this.vision = vision;
 		this.inputPrefix = inputPrefix;
 		this.allianceLetter = allianceLetter;
 
-		this.turretServo1.run(
-				(s) -> s.setDirection(
-						TurretConfig.servo1Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
-		this.turretServo2.run(
-				(s) -> s.setDirection(
-						TurretConfig.servo2Reversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
+		this.turretServo.run(
+				(s) -> s.setDirection(TurretConfig.servoReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 		this.encoderMotor.run(
 				(m) -> m.setDirection(
 						TurretConfig.encoderReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD));
 
-		this.profiledPid = new ProfiledPIDController(
-				0.0,
-				0.0,
-				0.0,
-				new TrapezoidProfile.Constraints(
-						Math.max(TurretConfig.maxVelocityDegPerSec, MIN_PROFILE_CONSTRAINT),
-						Math.max(TurretConfig.maxAccelerationDegPerSec2, MIN_PROFILE_CONSTRAINT)),
-				LOOP_PERIOD_SEC);
 		this.pidController = new PIDController(0, 0, 0);
-		this.feedforward = new SimpleMotorFeedforward(0.0, 0.0, 0.0, LOOP_PERIOD_SEC);
 	}
 
 	@RunPeriodically(hz = 120, hardware = true)
 	public void controlLoop() {
 		double angle = measureAngle();
 
+		recordSample(angle);
 		Aim aim = computeAim();
 		boolean hasTarget = aim != null;
 		double goal = hasTarget ? track(angle, aim) : holdPosition(angle);
@@ -171,15 +197,15 @@ public class Turret extends Node {
 		}
 
 		refreshBattery();
-		double commandedVolts = ffVolts + pidVolts + staticFrictionVolts;
+		double commandedVolts = pidVolts + staticFrictionVolts;
 
 		atLimit = false;
 		double power = hasTarget ? toPower(commandedVolts) : 0.0;
 
-		// Test the commanded volts, not the servo power. toPower() applies TurretConfig.powerSign, so positive
-		// volts raise the angle under either sign. The power sign only agrees with the volts when powerSign is
-		// +1. Inverted, this check would cut the volts that back the turret off a limit, and it would latch at
-		// the travel end.
+		// Test the commanded volts, not the servo power: servo direction is applied at init
+		// (TurretConfig.servoReversed), so positive volts raise the measured angle either way.
+		// Testing power instead would cut the volts that back the turret off a limit when the
+		// servo is reversed, latching it at the travel end.
 		if (angle >= TurretConfig.maxAngleDeg - LIMIT_EPS_DEG && commandedVolts > 0.0) {
 			power = 0.0;
 			atLimit = true;
@@ -196,8 +222,7 @@ public class Turret extends Node {
 		boolean held = orchestrator.hardware().isRestricted("write");
 
 		if (!held) {
-			turretServo1.raw().setPower(power);
-			turretServo2.raw().setPower(0);
+			turretServo.raw().setPower(power);
 		}
 
 		publish(angle, goal, aim, power);
@@ -216,42 +241,28 @@ public class Turret extends Node {
 		return encoderTicks / TurretConfig.countsPerTurretDegree() + TurretConfig.startAngleDeg;
 	}
 
-	// Nothing to aim at: hold still and re-seed the profile. Without this, the next target would start
-	// from a stale setpoint.
+	// Nothing to aim at: hold still and reset the PID. Without this, the next target would start
+	// from a stale integrator.
 	private double holdPosition(double angle) {
-		profiledPid.reset(angle);
-		prevSetpointVel = 0.0;
-		ffVolts = 0.0;
+		pidController.reset();
 		pidVolts = 0.0;
-		setpointDeg = angle;
-		setpointVelDegPerSec = 0.0;
+		staticFrictionVolts = 0.0;
 		errorDeg = 0.0;
 		return angle;
 	}
 
-	// Pick the goal inside the travel range, then advance the trapezoid profile and the PID by one tick.
-	// Re-seed from the measurement on the first tick and whenever a target is re-acquired.
+	// Pick the goal inside the travel range, then advance the PID by one tick.
+	// Re-seed (reset) the PID on the first tick and whenever a target is re-acquired.
 	private double track(double angle, Aim aim) {
 		goalReachable = isReachable(aim.angleDeg);
 		double goal = selectGoal(aim.angleDeg, angle);
 		if (!goalInitialized || !hadTarget) {
-			profiledPid.reset(angle);
-			prevSetpointVel = 0.0;
+			pidController.reset();
 		}
 		refreshController();
-		profiledPid.setGoal(goal);
-		// 		pidVolts = profiledPid.calculate(angle);
 		pidVolts = pidController.calculate(angle, goal);
-		// The PID that actually drives the turret is pidController, not profiledPid. profiledPid.calculate()
-		// is disabled, so its internal error (what getPositionError() returns) is never updated and reads 0.
-		// Report the real position error against the goal instead.
 		errorDeg = goal - angle;
 		staticFrictionVolts = TurretConfig.ks * Math.signum(pidVolts);
-		// 		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
-		// 		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
-		// 		prevSetpointVel = setpoint.velocity;
-		// 		setpointDeg = setpoint.position;
-		// 		setpointVelDegPerSec = setpoint.velocity;
 		return goal;
 	}
 
@@ -300,7 +311,6 @@ public class Turret extends Node {
 		orchestrator.publish("turret/angle", angle);
 		orchestrator.publish("turret/goal", goal);
 		orchestrator.publish("turret/error", errorDeg);
-		orchestrator.publish("turret/ffVolts", ffVolts);
 		orchestrator.publish("turret/pidVolts", pidVolts);
 		orchestrator.publish("turret/power", servoPower);
 		orchestrator.publish("turret/source", source);
@@ -308,7 +318,12 @@ public class Turret extends Node {
 		orchestrator.publish("turret/offsetAimDeg", aimOffsetDeg);
 		orchestrator.publish("turret/atLimit", atLimit);
 		orchestrator.publish("turret/blockedAtLimit", blockedAtLimit);
+		orchestrator.publish("turret/visionAiming", visionMode != VisionMode.OFF);
+		orchestrator.publish("turret/visionMode", visionMode.name());
 		orchestrator.publish("turret/Range", dist);
+		// The camera rides on the turret, so vision yaw (CCW-positive) is the negated turret angle
+		// (CW-positive) plus the mount offset. This overrides the vision yaw topics every tick.
+		orchestrator.publish("vision/setCameraYaw", -(angle + TurretConfig.cameraMountYawDeg));
 	}
 
 	// ── aiming ────────────────────────────────────────────────────────────────────
@@ -330,6 +345,10 @@ public class Turret extends Node {
 
 	// Absolute turret angle to aim at, or null when there is nothing to aim at.
 	private Aim computeAim() {
+		if (visionResetPending) {
+			clearVisionState();
+			visionResetPending = false;
+		}
 		Double manual = manualGoal;
 		if (manual != null) {
 			// The bench override is an absolute angle; only the aim offset applies.
@@ -342,6 +361,24 @@ public class Turret extends Node {
 		// threw the result away (and NPE'd when pose was null), so offsetX/offsetY were never applied.
 		if (pose != null) {
 			pose = pose.compose(new Pose(TurretConfig.offsetX, TurretConfig.offsetY, 0.0));
+		}
+		if (TurretConfig.angleLocked) {
+			String half = fieldHalf();
+			if (half == null) {
+				return null;
+			}
+			if (cell != null && pose != null) {
+				dist = Math.hypot(cell[0] - pose.x(), cell[1] - pose.y()) * 2.54;
+			}
+			double fixed =
+					"SCORING".equals(half) ? TurretConfig.angleLockedScoringDeg : TurretConfig.angleLockedAudienceDeg;
+			return new Aim(fixed + aimOffsetDeg, SOURCE_ANGLE_LOCKED, "ANGLE_LOCKED(" + half + ")");
+		}
+		if (visionMode != VisionMode.OFF && vision != null && pose != null) {
+			Aim visionAim = visionAim(pose);
+			if (visionAim != null) {
+				return visionAim;
+			}
 		}
 		if (cell != null && pose != null) {
 			double dx = cell[0] - pose.x();
@@ -357,6 +394,253 @@ public class Turret extends Node {
 					String.format(Locale.US, "CELL(%.1f, %.1f)", cell[0], cell[1]));
 		}
 		return null;
+	}
+
+	private Aim visionAim(Pose pose) {
+		ClusterTarget cluster = bestCluster();
+		if (cluster == null) {
+			return null;
+		}
+		if (cluster.acquisitionNanos != lastProcessedAcquisitionNanos) {
+			lastProcessedAcquisitionNanos = cluster.acquisitionNanos;
+			processFix(cluster);
+		}
+		if (visionMode == VisionMode.DIRECT_TAG) {
+			return directAim(pose);
+		}
+		if (visionMode == VisionMode.BIAS) {
+			return biasAim(pose);
+		}
+		return null;
+	}
+
+	// Bias mode: aim at the anchor from the odometry pose corrected by the learned offset.
+	private Aim biasAim(Pose pose) {
+		if (lastFixNanos == 0 || System.nanoTime() - lastFixNanos > TurretConfig.visionFixTimeoutMs * 1_000_000.0) {
+			return null;
+		}
+		double dx = anchorX - (pose.x() + biasX);
+		double dy = anchorY - (pose.y() + biasY);
+		double bearing = wrapDeg(Math.toDegrees(pose.heading() - Math.atan2(dy, dx)));
+		dist = Math.hypot(dx, dy) * 2.54;
+		return new Aim(bearing + aimOffsetDeg, SOURCE_VISION_BIAS, anchorName);
+	}
+
+	// Direct-tag mode: aim at the tag from its filtered field azimuth and the current heading only.
+	// Odometry X/Y never enter, so a constant heading error cancels (it shifts both the measured
+	// azimuth and the current heading by the same amount).
+	private Aim directAim(Pose pose) {
+		if (!azimuthInitialized
+				|| lastDirectFixNanos == 0
+				|| System.nanoTime() - lastDirectFixNanos > TurretConfig.visionFixTimeoutMs * 1_000_000.0) {
+			return null;
+		}
+		double bearing = wrapDeg(Math.toDegrees(pose.heading()) - filteredAzimuthDeg);
+		dist = lastDirectRangeIn * 2.54;
+		return new Aim(bearing + aimOffsetDeg, SOURCE_VISION_DIRECT, azimuthClusterName);
+	}
+
+	private void processFix(ClusterTarget cluster) {
+		// A frame acquired before the last pose reset can only pair with pre-reset samples; drop it.
+		if (cluster.acquisitionNanos < visionResetNanos) {
+			return;
+		}
+		int idx = nearestSample(cluster.acquisitionNanos);
+		if (idx < 0) {
+			return;
+		}
+		if (visionMode == VisionMode.DIRECT_TAG) {
+			processDirectFix(cluster, idx);
+		} else if (visionMode == VisionMode.BIAS) {
+			processBiasFix(cluster, idx);
+		}
+	}
+
+	// Target azimuth in the field frame (degrees CCW from +X) at picture time: robot heading then,
+	// minus the turret and camera-mount angles then (both clockwise-positive), plus the
+	// camera-relative bearing to the tag.
+	private double measuredAzimuthDeg(ClusterTarget cluster, int idx) {
+		return wrapDeg(sampleHeadingDeg[idx] - sampleTurretDeg[idx] - TurretConfig.cameraMountYawDeg + levelBearingDeg(cluster));
+	}
+
+	// Left/right angle to the tag in level ground terms, degrees CCW-positive from the camera axis.
+	// cluster.rawBearing is measured in the tilted camera frame, so undo the mount elevation the
+	// same way TargetingMath.resolve does; this pairs consistently with
+	// resolved.horizontalDistance, which is tilt-corrected.
+	private double levelBearingDeg(ClusterTarget cluster) {
+		double elRad = Math.toRadians(vision.getCameraPose().getElevation());
+		double forward = cluster.rawY * Math.cos(elRad) - cluster.rawZ * Math.sin(elRad);
+		return Math.toDegrees(Math.atan2(-cluster.rawX, forward));
+	}
+
+	// One camera fix becomes a measured odometry offset: step back from the known anchor by the
+	// measured range along the measured azimuth, then compare with where odometry thought we were.
+	private void processBiasFix(ClusterTarget cluster, int idx) {
+		double phiDeg = measuredAzimuthDeg(cluster, idx);
+		double phiRad = Math.toRadians(phiDeg);
+		boolean scoring = cluster.name.toUpperCase(Locale.US).contains("SCORING");
+		FieldMap.Cluster anchor = FieldMap.forCell(allianceLetter == 'B', scoring);
+		double rangeIn = cluster.resolved.horizontalDistance;
+		double measX = anchor.x - rangeIn * Math.cos(phiRad) - sampleX[idx];
+		double measY = anchor.y - rangeIn * Math.sin(phiRad) - sampleY[idx];
+		boolean reinitialized = false;
+		if (!biasInitialized) {
+			biasVarX = Math.max(TurretConfig.visionBiasInitVarIn2, 0.0);
+			biasVarY = Math.max(TurretConfig.visionBiasInitVarIn2, 0.0);
+			biasInitialized = true;
+		} else if (Math.hypot(measX - biasX, measY - biasY) > TurretConfig.visionBiasGateIn) {
+			// The gate is an absolute distance, so rejecting never relaxes it: a moved true offset
+			// (pose reset, bad first fix) would lock vision out for the whole OpMode. A long run
+			// of agreeing rejects re-seeds the bias instead.
+			biasRejectStreak++;
+			if (biasRejectStreak < Math.max(1, TurretConfig.visionBiasMaxConsecutiveRejects)) {
+				return;
+			}
+			biasX = measX;
+			biasY = measY;
+			biasVarX = Math.max(TurretConfig.visionBiasInitVarIn2, 0.0);
+			biasVarY = Math.max(TurretConfig.visionBiasInitVarIn2, 0.0);
+			biasRejectStreak = 0;
+			reinitialized = true;
+		}
+		if (!reinitialized) {
+			biasRejectStreak = 0;
+			double dtSec = lastFixAcquisitionNanos == 0
+					? 0.0
+					: Math.max((cluster.acquisitionNanos - lastFixAcquisitionNanos) / 1e9, 0.0);
+			biasVarX += Math.max(TurretConfig.visionBiasProcessVarPerSec, 0.0) * dtSec;
+			biasVarY += Math.max(TurretConfig.visionBiasProcessVarPerSec, 0.0) * dtSec;
+			double measStd = Math.max(TurretConfig.visionBiasMeasStdIn, 0.0) + Math.max(TurretConfig.visionBiasMeasRangeScale, 0.0) * rangeIn;
+			double measVar = measStd * measStd;
+			if (measVar <= 0.0) {
+				return;
+			}
+			double gainX = biasVarX / (biasVarX + measVar);
+			double gainY = biasVarY / (biasVarY + measVar);
+			biasX += gainX * (measX - biasX);
+			biasY += gainY * (measY - biasY);
+			biasVarX *= 1.0 - gainX;
+			biasVarY *= 1.0 - gainY;
+		}
+		anchorX = anchor.x;
+		anchorY = anchor.y;
+		anchorName = anchor.name;
+		lastFixAcquisitionNanos = cluster.acquisitionNanos;
+		lastFixNanos = System.nanoTime();
+	}
+
+	// The tag is fixed, so its field azimuth only moves as the robot translates. Filter that one
+	// angle (with process noise for the translation) instead of the camera-relative bearing, which
+	// also moves as the turret itself turns.
+	private void processDirectFix(ClusterTarget cluster, int idx) {
+		double phiMeas = measuredAzimuthDeg(cluster, idx);
+		if (!azimuthInitialized || !cluster.name.equals(azimuthClusterName)) {
+			// First sighting, or the best cluster changed: the azimuth legitimately jumps, relearn.
+			filteredAzimuthDeg = phiMeas;
+			azimuthVarDeg2 = Math.max(TurretConfig.visionDirectInitVarDeg2, 0.0);
+			azimuthInitialized = true;
+			azimuthClusterName = cluster.name;
+			azimuthRejectStreak = 0;
+			acceptDirectFix(cluster);
+			return;
+		}
+		double delta = wrapDeg(phiMeas - filteredAzimuthDeg);
+		if (Math.abs(delta) > TurretConfig.visionDirectGateDeg) {
+			azimuthRejectStreak++;
+			if (azimuthRejectStreak < Math.max(1, TurretConfig.visionDirectMaxConsecutiveRejects)) {
+				return;
+			}
+			filteredAzimuthDeg = phiMeas;
+			azimuthVarDeg2 = Math.max(TurretConfig.visionDirectInitVarDeg2, 0.0);
+			azimuthRejectStreak = 0;
+			acceptDirectFix(cluster);
+			return;
+		}
+		azimuthRejectStreak = 0;
+		double dtSec = lastDirectAcquisitionNanos == 0
+				? 0.0
+				: Math.max((cluster.acquisitionNanos - lastDirectAcquisitionNanos) / 1e9, 0.0);
+		azimuthVarDeg2 += Math.max(TurretConfig.visionDirectProcessVarPerSec, 0.0) * dtSec;
+		// Same camera noise model as bias mode, expressed as an angle at this range.
+		double rangeIn = Math.max(cluster.resolved.horizontalDistance, 1e-9);
+		double measStdIn = Math.max(TurretConfig.visionBiasMeasStdIn, 0.0) + Math.max(TurretConfig.visionBiasMeasRangeScale, 0.0) * rangeIn;
+		double measStdDeg = Math.toDegrees(Math.atan2(measStdIn, rangeIn));
+		double measVar = measStdDeg * measStdDeg;
+		if (measVar <= 0.0) {
+			return;
+		}
+		double gain = azimuthVarDeg2 / (azimuthVarDeg2 + measVar);
+		filteredAzimuthDeg = wrapDeg(filteredAzimuthDeg + gain * delta);
+		azimuthVarDeg2 *= 1.0 - gain;
+		acceptDirectFix(cluster);
+	}
+
+	private void acceptDirectFix(ClusterTarget cluster) {
+		lastDirectAcquisitionNanos = cluster.acquisitionNanos;
+		lastDirectFixNanos = System.nanoTime();
+		lastDirectRangeIn = cluster.resolved.horizontalDistance;
+	}
+
+	// Throw away everything vision learned from the old pose: bias, direct azimuth, and the sample
+	// history a pre-reset frame could pair against. Runs on the control-loop thread.
+	private void clearVisionState() {
+		sampleHead = 0;
+		sampleCount = 0;
+		lastProcessedAcquisitionNanos = -1;
+		biasX = 0.0;
+		biasY = 0.0;
+		biasVarX = 0.0;
+		biasVarY = 0.0;
+		biasInitialized = false;
+		biasRejectStreak = 0;
+		anchorX = 0.0;
+		anchorY = 0.0;
+		anchorName = "—";
+		lastFixNanos = 0;
+		lastFixAcquisitionNanos = 0;
+		filteredAzimuthDeg = 0.0;
+		azimuthVarDeg2 = 0.0;
+		azimuthInitialized = false;
+		azimuthClusterName = null;
+		azimuthRejectStreak = 0;
+		lastDirectFixNanos = 0;
+		lastDirectAcquisitionNanos = 0;
+		lastDirectRangeIn = 0.0;
+	}
+
+	private void recordSample(double turretDeg) {
+		if (follower == null) {
+			return;
+		}
+		Pose pose = follower.pose();
+		if (pose == null) {
+			return;
+		}
+		pose = pose.compose(new Pose(TurretConfig.offsetX, TurretConfig.offsetY, 0.0));
+		int idx = sampleHead;
+		sampleNanos[idx] = System.nanoTime();
+		sampleX[idx] = pose.x();
+		sampleY[idx] = pose.y();
+		sampleHeadingDeg[idx] = Math.toDegrees(pose.heading());
+		sampleTurretDeg[idx] = turretDeg;
+		sampleHead = (sampleHead + 1) % SAMPLE_RING_SIZE;
+		if (sampleCount < SAMPLE_RING_SIZE) {
+			sampleCount++;
+		}
+	}
+
+	private int nearestSample(long nanos) {
+		int best = -1;
+		long bestDiff = Long.MAX_VALUE;
+		for (int k = 0; k < sampleCount; k++) {
+			int idx = (sampleHead - 1 - k + SAMPLE_RING_SIZE * 2) % SAMPLE_RING_SIZE;
+			long diff = Math.abs(sampleNanos[idx] - nanos);
+			if (diff < bestDiff) {
+				bestDiff = diff;
+				best = idx;
+			}
+		}
+		return best;
 	}
 
 	// "SCORING" or "AUDIENCE" for the half of the field the robot is on, or null if unknown.
@@ -379,6 +663,23 @@ public class Turret extends Node {
 		}
 		FieldMap.Cluster cell = FieldMap.forCell(allianceLetter == 'B', "SCORING".equals(half));
 		return new double[] {cell.x, cell.y};
+	}
+
+	private ClusterTarget bestCluster() {
+		String half = fieldHalf();
+		ClusterTarget best = null;
+		for (ClusterTarget cluster : vision.getTargets()) {
+			if (cluster == null || !cluster.usable()) {
+				continue;
+			}
+			if (half != null && !cluster.name.toUpperCase(Locale.US).contains(half)) {
+				continue;
+			}
+			if (best == null || cluster.resolved.range < best.resolved.range) {
+				best = cluster;
+			}
+		}
+		return best;
 	}
 
 	// Of the wanted angle and ± a whole turn, pick the copy inside the travel range closest to the current
@@ -441,10 +742,32 @@ public class Turret extends Node {
 		}
 	}
 
-	/** Clears the manual aim correction. Fired when the robot resets to a field pose. */
+	// g2/X toggles bias-mode vision aiming, g2/B toggles direct-tag vision aiming. The modes are
+	// exclusive and both start off, so turning one on turns the other off; both off is localization.
+	@SubscribedTo(topic = "g2/x/rising")
+	public void g2ToggleVisionBias() {
+		if ("g2".equals(inputPrefix)) {
+			visionMode = visionMode == VisionMode.BIAS ? VisionMode.OFF : VisionMode.BIAS;
+		}
+	}
+
+	@SubscribedTo(topic = "g2/b/rising")
+	public void g2ToggleVisionDirectTag() {
+		if ("g2".equals(inputPrefix)) {
+			visionMode = visionMode == VisionMode.DIRECT_TAG ? VisionMode.OFF : VisionMode.DIRECT_TAG;
+		}
+	}
+
+	/**
+	 * Clears the manual aim correction and all learned vision state. Fired when the robot resets to a
+	 * field pose. The loop thread does the clearing (see clearVisionState); frames acquired before
+	 * this reset are dropped by processFix.
+	 */
 	@SubscribedTo(topic = RESET_OFFSETS_TOPIC)
 	public void resetOffsets() {
 		aimOffsetDeg = 0.0;
+		visionResetNanos = System.nanoTime();
+		visionResetPending = true;
 	}
 
 	// 1° per press.
@@ -454,26 +777,9 @@ public class Turret extends Node {
 
 	// ── helpers ───────────────────────────────────────────────────────────────────
 
-	// Push the live Panels gains and limits into the controller so edits land immediately.
+	// Push the live Panels gains into the controller so edits land immediately.
 	private void refreshController() {
-		profiledPid.setPID(nonNegative(TurretConfig.kp), nonNegative(TurretConfig.ki), nonNegative(TurretConfig.kd));
-		profiledPid.setIZone(Math.max(TurretConfig.iZone, 0.0));
-		profiledPid.setIntegratorRange(TurretConfig.integratorMin, TurretConfig.integratorMax);
-		profiledPid.setTolerance(Math.max(TurretConfig.positionToleranceDeg, 0.0));
-
 		pidController.setPID(nonNegative(TurretConfig.kp), nonNegative(TurretConfig.ki), nonNegative(TurretConfig.kd));
-
-		double v = Math.max(TurretConfig.maxVelocityDegPerSec, MIN_PROFILE_CONSTRAINT);
-		double a = Math.max(TurretConfig.maxAccelerationDegPerSec2, MIN_PROFILE_CONSTRAINT);
-		if (v != constraintsV || a != constraintsA) {
-			profiledPid.setConstraints(new TrapezoidProfile.Constraints(v, a));
-			constraintsV = v;
-			constraintsA = a;
-		}
-
-		feedforward.setKs(TurretConfig.ks);
-		feedforward.setKv(nonNegative(TurretConfig.kv));
-		feedforward.setKa(nonNegative(TurretConfig.ka));
 	}
 
 	// First positive reading on the bus, or the configured nominal voltage if none are.
@@ -528,24 +834,16 @@ public class Turret extends Node {
 		return goalDeg;
 	}
 
-	public double getSetpointDeg() {
-		return setpointDeg;
-	}
-
-	public double getSetpointVelocityDegPerSec() {
-		return setpointVelDegPerSec;
-	}
-
 	public double getErrorDeg() {
 		return errorDeg;
 	}
 
-	public double getFfVolts() {
-		return ffVolts;
-	}
-
 	public double getPidVolts() {
 		return pidVolts;
+	}
+
+	public double getStaticFrictionVolts() {
+		return staticFrictionVolts;
 	}
 
 	public double getPower() {
@@ -577,6 +875,10 @@ public class Turret extends Node {
 		return aimOffsetDeg;
 	}
 
+	public VisionMode getVisionMode() {
+		return visionMode;
+	}
+
 	/** Primary driver-station line. The extra detail goes in publishVerboseTelemetry. */
 	public void publishTelemetry(Telemetry telemetry) {
 		telemetry.addData(
@@ -596,11 +898,9 @@ public class Turret extends Node {
 	public void publishVerboseTelemetry(Telemetry telemetry) {
 		telemetry.addData(
 				"Turret ctrl",
-				"ff %+.2fV  pid %+.2fV  setpoint %.1f° @ %.0f°/s  battery %.1fV%s",
-				ffVolts,
+				"pid %+.2fV  friction %+.2fV  battery %.1fV%s",
 				pidVolts,
-				setpointDeg,
-				setpointVelDegPerSec,
+				staticFrictionVolts,
 				batteryVoltage,
 				blockedAtLimit
 						? "  BLOCKED AT LIMIT"
@@ -615,8 +915,7 @@ public class Turret extends Node {
 
 	@Override
 	public void close() {
-		turretServo1.run(m -> m.setPower(0.0));
-		turretServo2.run(m -> m.setPower(0.0));
+		turretServo.run(m -> m.setPower(0.0));
 	}
 
 	/** Running average of the most recent |error| samples. */

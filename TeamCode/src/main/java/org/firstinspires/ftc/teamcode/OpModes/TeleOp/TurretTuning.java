@@ -28,7 +28,7 @@ import org.firstinspires.ftc.teamcode.Utils.Team;
 public class TurretTuning extends SafeOpMode {
 
 	// Checks before running in TeleOp: full rotation of the turret to the limit should match the expected
-	// limit, positive power must turn the turret clockwise (otherwise flip powerSign), and the angle should
+	// limit, positive power must turn the turret clockwise (otherwise flip servoReversed), and the angle should
 	// increase clockwise (otherwise flip encoderReversed). These three are required for the shooter to
 	// function in TeleOp.
 	//
@@ -36,8 +36,7 @@ public class TurretTuning extends SafeOpMode {
 	// and a pauses/resumes the cycle with the turret held at base.
 	//
 	// All gains at zero leave the turret still. The gain echo line shows what is loaded. Tune ks to break
-	// static friction, kv for a smooth sweep, then ka only when movement during acceleration is poor. Use kp
-	// to fix error, and kd only if it oscillates. Rarely touch ki.
+	// static friction. Use kp to fix error, and kd only if it oscillates. Rarely touch ki.
 
 	private static final long RENDER_PERIOD_NANOS = 100_000_000L; // ~10 Hz screen updates
 
@@ -58,8 +57,8 @@ public class TurretTuning extends SafeOpMode {
 				orchestrator,
 				safeMap,
 				safeMap.device(CRServo.class, "turretServo1"),
-				safeMap.device(CRServo.class, "turretServo2"),
 				safeMap.device(DcMotorEx.class, "intake"),
+				null,
 				null,
 				"g2",
 				Team.RED.allianceLetter());
@@ -89,27 +88,24 @@ public class TurretTuning extends SafeOpMode {
 								? "RUNNING"
 								: "PAUSED"));
 
-		joinedTelemetry.addData("setpoint", turret.getSetpointDeg());
 		joinedTelemetry.addData("current", turret.getAngleDeg());
 
 		joinedTelemetry.addData(
 				"  track",
 				String.format(
 						Locale.US,
-						"goal %.1f°   setpoint %.1f° @ %.0f°/s   angle %.1f°   err %+.1f°",
+						"goal %.1f°   angle %.1f°   err %+.1f°",
 						turret.getGoalDeg(),
-						turret.getSetpointDeg(),
-						turret.getSetpointVelocityDegPerSec(),
 						turret.getAngleDeg(),
 						turret.getErrorDeg()));
 		joinedTelemetry.addData(
 				"  volts",
 				String.format(
 						Locale.US,
-						"ff %+.2fV   pid %+.2fV   total %+.2fV   battery %.1fV   power %+.2f",
-						turret.getFfVolts(),
+						"pid %+.2fV   friction %+.2fV   total %+.2fV   battery %.1fV   power %+.2f",
 						turret.getPidVolts(),
-						turret.getFfVolts() + turret.getPidVolts(),
+						turret.getStaticFrictionVolts(),
+						turret.getPidVolts() + turret.getStaticFrictionVolts(),
 						turret.getBatteryVoltage(),
 						turret.getPower()));
 		joinedTelemetry.addData(
@@ -135,10 +131,8 @@ public class TurretTuning extends SafeOpMode {
 				"  gains",
 				String.format(
 						Locale.US,
-						"ks %.2f kv %.3f ka %.3f | kp %.2f ki %.3f kd %.3f",
+						"ks %.2f | kp %.2f ki %.3f kd %.3f",
 						TurretConfig.ks,
-						TurretConfig.kv,
-						TurretConfig.ka,
 						TurretConfig.kp,
 						TurretConfig.ki,
 						TurretConfig.kd));

@@ -11,7 +11,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.Config.FieldMap;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
-import org.firstinspires.ftc.teamcode.Subsystems.AngleLockedTurret;
 import org.firstinspires.ftc.teamcode.Subsystems.BeamBreak;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive;
@@ -54,7 +53,6 @@ public abstract class MainTeleOp extends SafeOpMode {
 	private Pedro pedro;
 	private AprilTagVision vision;
 	private Turret turret;
-	private AngleLockedTurret angleLockedTurret;
 	private Elevator elevatorNode;
 	private Gate gate;
 	private Hood hood;
@@ -120,31 +118,16 @@ public abstract class MainTeleOp extends SafeOpMode {
 				orchestrator, safeMap.raw(), cameraPose, poi, getTeam().allianceLetter());
 		orchestrator.registerNode("vision", vision);
 
-		// Turret shares the intake motor as its encoder, as in MainAuto, and aims from the follower.
-		// TurretConfig.useAngleLockedTurret swaps in the angle-locked band-aid instead.
-		if (TurretConfig.useAngleLockedTurret) {
-			angleLockedTurret = new AngleLockedTurret(
-					orchestrator,
-					safeMap,
-					safeMap.device(CRServo.class, "turretServo1"),
-					safeMap.device(CRServo.class, "turretServo2"),
-					intake,
-					pedro.follower(),
-					"g2",
-					getTeam().allianceLetter());
-			orchestrator.registerNode("turret", angleLockedTurret);
-		} else {
-			turret = new Turret(
-					orchestrator,
-					safeMap,
-					safeMap.device(CRServo.class, "turretServo1"),
-					safeMap.device(CRServo.class, "turretServo2"),
-					intake,
-					pedro.follower(),
-					"g2",
-					getTeam().allianceLetter());
-			orchestrator.registerNode("turret", turret);
-		}
+		turret = new Turret(
+				orchestrator,
+				safeMap,
+				safeMap.device(CRServo.class, "turretServo1"),
+				intake,
+				pedro.follower(),
+				vision,
+				"g2",
+				getTeam().allianceLetter());
+		orchestrator.registerNode("turret", turret);
 
 		orchestrator.registerNode("drive", new Drive(orchestrator, frontLeft, frontRight, backLeft, backRight));
 		intakeNode = new Intake(orchestrator, intake);
@@ -191,9 +174,6 @@ public abstract class MainTeleOp extends SafeOpMode {
 		hood.clearPowerOverride();
 		if (turret != null) {
 			turret.setManualGoal(null);
-		}
-		if (angleLockedTurret != null) {
-			angleLockedTurret.setManualGoal(null);
 		}
 	}
 
@@ -264,11 +244,6 @@ public abstract class MainTeleOp extends SafeOpMode {
 			turret.publishTelemetry(telemetry);
 			if (TurretConfig.verboseTelemetry) {
 				turret.publishVerboseTelemetry(telemetry);
-			}
-		} else if (angleLockedTurret != null) {
-			angleLockedTurret.publishTelemetry(telemetry);
-			if (TurretConfig.verboseTelemetry) {
-				angleLockedTurret.publishVerboseTelemetry(telemetry);
 			}
 		}
 		telemetry.update();

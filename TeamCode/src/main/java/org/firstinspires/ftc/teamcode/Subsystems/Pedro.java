@@ -61,11 +61,12 @@ public class Pedro extends Node {
 		this.pose = follower.pose();
 	}
 
-	/** g2 A: put the robot back at the reset pose. */
+	/** g2 A: put the robot back at the reset pose and clear the turret's corrections, like the g1 resets. */
 	@SubscribedTo(topic = "g2/a/rising")
 	public void g2ResetPose() {
 		if (resetPose != null) {
 			setStartPose(resetPose);
+			orchestrator.publish(Turret.RESET_OFFSETS_TOPIC, true);
 		}
 	}
 
