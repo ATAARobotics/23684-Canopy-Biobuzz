@@ -77,7 +77,7 @@ public class AprilTagVision extends Node {
 	private volatile int lastDecimation = DEFAULT_DECIMATION;
 	private volatile double lastHeadingDeg = DEFAULT_ROBOT_HEADING_DEG;
 
-	private volatile boolean verbose = false;
+	private volatile boolean verbose = true;
 
 	private volatile String focusMode = "unknown";
 
