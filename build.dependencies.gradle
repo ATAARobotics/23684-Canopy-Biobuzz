@@ -2,6 +2,13 @@ repositories {
     mavenCentral()
     google() // Needed for androidx
     maven {
+        url = uri("https://maven.pkg.github.com/IamCoder18/autonomy")
+        credentials {
+            username = findProperty("githubUser") ?: System.getenv("GITHUB_USER") ?: System.getenv("GITHUB_ACTOR")
+            password = findProperty("githubToken") ?: System.getenv("GITHUB_TOKEN")
+        }
+    }
+    maven {
         url = uri("https://maven.pkg.github.com/IamCoder18/synapse")
         credentials {
             username = findProperty("githubUser") ?: System.getenv("GITHUB_USER") ?: System.getenv("GITHUB_ACTOR")
