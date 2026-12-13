@@ -2,10 +2,9 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
 import com.aaravlabs.autonomy.AbstractState;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
-/** Spins the shooter up to {@link Shooter#DEFAULT_REQUESTED_RPM}, waits for it to settle, then drops the target. */
+/** Spins the shooter up with auto-targeting on, waits for it to settle, then drops the target. */
 public final class ShootState extends AbstractState {
 
 	private static final double SHOOT_SETTLE_SECONDS = 0.25;

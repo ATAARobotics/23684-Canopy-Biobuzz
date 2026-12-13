@@ -39,7 +39,7 @@ public class Shooter extends Node {
 	private final boolean refreshControllers;
 	public static double TICKS_PER_REVOLUTION = 28.0;
 	public static final double RPM_CONVERSION = 60.0 / TICKS_PER_REVOLUTION;
-	// Default spin-up speed a caller requests on shooter/requestedRPM (e.g. ShootState in auto).
+	// Default spin-up speed a caller can request on shooter/requestedRPM.
 	public static double DEFAULT_REQUESTED_RPM = 3100.0;
 
 	// Range-derived auto target: slope/intercept per centimetre of turret range, clamped.
