@@ -35,7 +35,6 @@ public class Shooter extends Node {
 	public static int RPM_TOLERANCE = 250;
 	public boolean atRPM;
 
-	public boolean eightyPercent;
 	private final String inputPrefix;
 	private final boolean refreshControllers;
 	public static double TICKS_PER_REVOLUTION = 28.0;
@@ -66,7 +65,6 @@ public class Shooter extends Node {
 		orchestrator.getOrCreateTopic("shooter/requestedRPM", Double.class);
 		orchestrator.getOrCreateTopic("shooter/targetRPM", Double.class);
 		orchestrator.getOrCreateTopic("shooter/atRPM", Boolean.class);
-		orchestrator.getOrCreateTopic("shooter/eightyPercent", Boolean.class);
 		orchestrator.getOrCreateTopic("shooter/autoTarget", Boolean.class);
 		orchestrator.publish("shooter/requestedRPM", 0.0);
 		orchestrator.publish("shooter/targetRPM", 0.0);
@@ -85,8 +83,7 @@ public class Shooter extends Node {
 		currentRPM = shooter.raw().getVelocity() * RPM_CONVERSION; // rotations per minute
 		// "At speed" is at or above the tolerance band, not just inside it: the wheel
 		// overshoots on the way up and can still be above target when the setpoint drops.
-		atRPM = (targetRPM > MIN_RPM) && (currentRPM >= targetRPM -  RPM_TOLERANCE);
-		eightyPercent = (targetRPM > MIN_RPM) && (currentRPM >= (targetRPM * 0.8) - RPM_TOLERANCE);
+		atRPM = (targetRPM > MIN_RPM) && (currentRPM >= targetRPM - RPM_TOLERANCE);
 
 		// Same pattern as the Turret: this 50 Hz control loop runs on the hardware
 		// thread, so it must not hand the write back to the gate executor, which would
@@ -109,7 +106,6 @@ public class Shooter extends Node {
 		orchestrator.publish("shooter/currentRPM", currentRPM);
 		orchestrator.publish("shooter/targetRPM", targetRPM);
 		orchestrator.publish("shooter/atRPM", atRPM);
-		orchestrator.publish("shooter/eightyPercent", eightyPercent);
 	}
 
 	/** Range-derived auto target RPM, clamped to the auto band. */
