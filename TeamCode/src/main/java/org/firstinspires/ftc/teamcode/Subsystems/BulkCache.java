@@ -50,8 +50,8 @@ public class BulkCache extends Node {
 			hub.setBulkCachingMode(toLynxMode(mode));
 		}
 
-		orchestrator.publish("bulkcache/hubCount", hubs.size());
-		orchestrator.publish("bulkcache/mode", mode.name());
+		orchestrator.publish("bulkCache/hubCount", hubs.size());
+		orchestrator.publish("bulkCache/mode", mode.name());
 	}
 
 	/**
