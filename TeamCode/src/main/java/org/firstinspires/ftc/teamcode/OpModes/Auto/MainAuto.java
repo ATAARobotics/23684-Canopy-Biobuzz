@@ -163,7 +163,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine shootingSub() {
-		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, elevator, flowerChopper, false);
+		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, flowerChopper, false);
 	}
 
 	private Submachine gardenSub(boolean shooting) {
@@ -236,7 +236,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		gate = new Gate(orchestrator, safeMap.device(Servo.class, "gate"));
 		orchestrator.registerNode("gate", gate);
 
-		// Auto drives the elevator through its override (see PowerOverrideState), like the Hood.
+		// Auto drives the elevator through its override, like the Hood.
 		elevator = new Elevator(orchestrator, safeMap.device(DcMotorEx.class, "elevator"));
 		orchestrator.registerNode("elevator", elevator);
 

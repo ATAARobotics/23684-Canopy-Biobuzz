@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
+import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
 import com.aaravlabs.safepedropathing.api.Paths;
@@ -12,7 +13,13 @@ import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-/** Drive to the scoring-half flower, pause to let the intake grab it, then leave. */
+/**
+ * Open the chopper, run intake and transfer while driving to the scoring-half flower, wiggle
+ * between the two intake poses to grab it, shoot the window, then leave and close the chopper.
+ * Sequence and timings are staging's field-tuned flower routine, unchanged; mechanism on/off
+ * steps are instant actions, and the pre-shoot transfer step clears the elevator override
+ * (rather than latching 0.0) so the Elevator's auto-feed can run during the shoot window.
+ */
 public final class FlowerScoringSub extends Submachine {
 
 	public FlowerScoringSub(
@@ -25,12 +32,11 @@ public final class FlowerScoringSub extends Submachine {
 		super(
 				"Flower",
 				Arrays.asList(
-						new FlowerChoperDownState(ctx, flowerChopper),
+						new InstantState(
+								"ChopperDown", () -> flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION)),
 						new WaitState(0.3),
-						new PowerOverrideState(
-								ctx, "RunIntake", () -> intake.setPowerOverride(1.0), "intake/power", false),
-						new PowerOverrideState(
-								ctx, "RunTransferState", () -> elevator.setPowerOverride(1.0), "elevator/power", false),
+						new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)),
+						new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)),
 						new FollowPathState(
 								ctx,
 								"ToScoringFlowerState",
@@ -106,17 +112,15 @@ public final class FlowerScoringSub extends Submachine {
 										.constant(Math.toRadians(90))
 										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
-						// 						new ShootState(ctx, gate, shooterKicker, "flowerShoot"),
-
-						new PowerOverrideState(
-								ctx, "StopTransferState", () -> elevator.setPowerOverride(0.0), "elevator/power", true),
-						new ShootingSub(ctx, gate, shooterKicker, intake, elevator, flowerChopper, true),
+						new InstantState("StopTransfer", () -> elevator.clearPowerOverride()),
+						new ShootingSub(ctx, gate, shooterKicker, intake, flowerChopper, true),
 						new FollowPathState(
 								ctx,
 								"LeaveScoringFlowerState",
 								EndStrategy.NOT_FOLLOWING,
 								start -> Paths.line(start, ctx.poses().scoringFlowerLeave)
 										.constant(Math.toRadians(90))),
-						new FlowerChoperUpState(ctx, flowerChopper)));
+						new InstantState(
+								"ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION))));
 	}
 }
