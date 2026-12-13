@@ -49,9 +49,6 @@ jobs:
             ${{ runner.os }}-
 
       - name: Assemble debug APK
-        env:
-          GITHUB_USER: ${{ secrets.GH_PACKAGES_USER }}
-          GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
         run: ./gradlew assembleDebug --no-daemon
 
   lint:
@@ -81,9 +78,6 @@ jobs:
             ${{ runner.os }}-
 
       - name: Run Android Lint
-        env:
-          GITHUB_USER: ${{ secrets.GH_PACKAGES_USER }}
-          GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
         run: ./gradlew lintDebug --no-daemon
 
       - name: Upload lint report
