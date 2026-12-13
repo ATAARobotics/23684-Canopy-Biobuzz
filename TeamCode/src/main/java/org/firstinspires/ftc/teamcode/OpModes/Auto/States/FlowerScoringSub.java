@@ -38,7 +38,7 @@ public final class FlowerScoringSub extends Submachine {
 								start -> start.y() > 72
 										? Paths.line(start, ctx.poses().scoringFlowerIntake1)
 												.constant(Math.toRadians(90))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2))
+												.with(Constants.foresightConfig.maxPathSpeed.at(0.2))
 										: Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().scoringFlowerIntake1)
 												.linear(start, ctx.poses().scoringFlowerIntake1),
 								0.3),
@@ -46,8 +46,7 @@ public final class FlowerScoringSub extends Submachine {
 								ctx,
 								"Wiggle1",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-								 Paths.line(start, ctx.poses().scoringFlowerIntake2)
+								start -> Paths.line(start, ctx.poses().scoringFlowerIntake2)
 										.constant(Math.toRadians(90))
 										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
@@ -55,69 +54,63 @@ public final class FlowerScoringSub extends Submachine {
 								ctx,
 								"Wiggle2",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-										Paths.line(start, ctx.poses().scoringFlowerIntake1)
-												.constant(Math.toRadians(90))
-												.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+								start -> Paths.line(start, ctx.poses().scoringFlowerIntake1)
+										.constant(Math.toRadians(90))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
 						new FollowPathState(
 								ctx,
 								"Wiggle3",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-										Paths.line(start, ctx.poses().scoringFlowerIntake2)
-												.constant(Math.toRadians(90))
-												.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+								start -> Paths.line(start, ctx.poses().scoringFlowerIntake2)
+										.constant(Math.toRadians(90))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
 						new FollowPathState(
 								ctx,
 								"Wiggle4",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-										Paths.line(start, ctx.poses().scoringFlowerIntake1)
-												.constant(Math.toRadians(90))
-												.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+								start -> Paths.line(start, ctx.poses().scoringFlowerIntake1)
+										.constant(Math.toRadians(90))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
 						new FollowPathState(
 								ctx,
 								"Wiggle5",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-										Paths.line(start, ctx.poses().scoringFlowerIntake2)
-												.constant(Math.toRadians(90))
-												.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+								start -> Paths.line(start, ctx.poses().scoringFlowerIntake2)
+										.constant(Math.toRadians(90))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
 						new FollowPathState(
 								ctx,
 								"Wiggle6",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-										Paths.line(start, ctx.poses().scoringFlowerIntake1)
-												.constant(Math.toRadians(90))
-												.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+								start -> Paths.line(start, ctx.poses().scoringFlowerIntake1)
+										.constant(Math.toRadians(90))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
 						new FollowPathState(
 								ctx,
 								"Wiggle7",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-										Paths.line(start, ctx.poses().scoringFlowerIntake2)
-												.constant(Math.toRadians(90))
-												.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+								start -> Paths.line(start, ctx.poses().scoringFlowerIntake2)
+										.constant(Math.toRadians(90))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
 						new FollowPathState(
 								ctx,
 								"Wiggle8",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-										Paths.line(start, ctx.poses().scoringFlowerIntake1)
-												.constant(Math.toRadians(90))
-												.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+								start -> Paths.line(start, ctx.poses().scoringFlowerIntake1)
+										.constant(Math.toRadians(90))
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
-//						new ShootState(ctx, gate, shooterKicker, "flowerShoot"),
+						// 						new ShootState(ctx, gate, shooterKicker, "flowerShoot"),
+
 						new PowerOverrideState(
 								ctx, "StopTransferState", () -> elevator.setPowerOverride(0.0), "elevator/power", true),
-						new ShootingSub(ctx, gate, shooterKicker, intake, elevator,flowerChopper, true),
+						new ShootingSub(ctx, gate, shooterKicker, intake, elevator, flowerChopper, true),
 						new FollowPathState(
 								ctx,
 								"LeaveScoringFlowerState",

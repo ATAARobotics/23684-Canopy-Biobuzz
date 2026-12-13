@@ -23,7 +23,7 @@ public final class ShooterStopState extends AbstractState {
 	public void init() {
 		gate.setPowerOverride(false);
 		gate.clearPowerOverride();
-//		shooterKicker.clearPowerOverride();
+		// 		shooterKicker.clearPowerOverride();
 		setEndCondition(() -> Math.abs(targetRPM) == 0);
 	}
 

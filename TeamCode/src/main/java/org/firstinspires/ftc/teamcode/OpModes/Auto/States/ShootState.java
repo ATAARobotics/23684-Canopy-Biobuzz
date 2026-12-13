@@ -18,7 +18,7 @@ public final class ShootState extends AbstractState {
 	private boolean settled;
 	private long settledNanos;
 
-	public  ShootState(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, String stateName) {
+	public ShootState(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, String stateName) {
 		this.ctx = ctx;
 		this.gate = gate;
 		this.shooterKicker = shooterKicker;
@@ -47,7 +47,7 @@ public final class ShootState extends AbstractState {
 			settled = true;
 			settledNanos = System.nanoTime();
 		}
-		ctx.telemetry().addData("SevroOpen",gate.isOpen());
+		ctx.telemetry().addData("SevroOpen", gate.isOpen());
 		ctx.telemetry()
 				.addData(
 						stateName,
@@ -61,6 +61,7 @@ public final class ShootState extends AbstractState {
 						atRpm,
 						settled);
 	}
+
 	@Override
 	public String name() {
 		return stateName;

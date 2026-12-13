@@ -101,41 +101,41 @@ public class TurretConfig {
 
 	// Gain Scheduling shenanigans
 
-	private static double[] Angles = {-110,-90,-75,-45,-37, 35.5, 53.5,70,90,120,150,180,210,240};
+	private static double[] Angles = {-110, -90, -75, -45, -37, 35.5, 53.5, 70, 90, 120, 150, 180, 210, 240};
 
 	// the KP and KD values should be in the same order as the look up table values
 	private static double[] KP = {
-			0.044, // -110
-			0.0465, // -90
-			0.051, // -75
-			0.0681, // -45
-			0.085, // -37
-			0.085, // 35.5
-			0.066, // 53.5
-			0.046, // 70
-			0.0425, // 90
-			0.0365, // 120
-			0.032, // 150
-			0.0315, // 180
-			0.0315, // 210
-			0.0315 // 240
+		0.044,
+		// -110
+		0.0465,
+		// -90
+		0.051,
+		// -75
+		0.0681,
+		// -45
+		0.085,
+		// -37
+		0.085,
+		// 35.5
+		0.066,
+		// 53.5
+		0.046,
+		// 70
+		0.0425,
+		// 90
+		0.0365,
+		// 120
+		0.032,
+		// 150
+		0.0315,
+		// 180
+		0.0315,
+		// 210
+		0.0315
+		// 240
 	};
-	private static double[] KD = {
-			0.0055,
-			0.0057,
-			0.0057,
-			0.0057,
-			0.0057,
-			0.0057,
-			0.0057,
-			0.0057,
-			0.0057,
-			0.0059,
-			0.0057,
-			0.0057,
-			0.0057,
-			0.0057
-	};
+	private static double[] KD =
+			{0.0055, 0.0057, 0.0057, 0.0057, 0.0057, 0.0057, 0.0057, 0.0057, 0.0057, 0.0059, 0.0057, 0.0057, 0.0057, 0.0057};
 
 	public static double interpolate(double angle, double[] gains) {
 
@@ -151,10 +151,11 @@ public class TurretConfig {
 		return gains[gains.length - 1];
 	}
 
-	public static double getKp(double angle){
+	public static double getKp(double angle) {
 		return interpolate(angle, KP);
 	}
-	public static double getKd(double angle){
+
+	public static double getKd(double angle) {
 		return interpolate(angle, KD);
 	}
 }
