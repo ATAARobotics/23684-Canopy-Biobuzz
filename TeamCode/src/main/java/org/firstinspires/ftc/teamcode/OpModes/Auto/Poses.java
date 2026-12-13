@@ -102,7 +102,7 @@ public class Poses {
 		audienceFlowerIntake = pose(12.7, 47.5, 180);
 		audienceFlowerLeave = pose(29.5, 30, 180);
 		toGarden = pose(8.16, 15.71, 270);
-		pickupGarden = pose(8.16, 6.75, 270);
+		pickupGarden = pose(8.16, 7, 270);
 		thenShootScoring = pose(30, 30, 41.9168);
 		audiencePark = pose(14, 97.34, 0);
 		audienceParkControl = pose(3, 38.9097, 0);

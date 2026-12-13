@@ -8,15 +8,17 @@ public abstract class ThreeTipAllianceAuto extends MainAuto {
 
     @Override
     protected Pose getStartingPose() {
-        return poses.scoringLeave;
+        return poses.startAudience;
     }
 
     @Override
     public void setRoute() {
         addStep(AutoStates.shootPreload);
-        addStep(AutoStates.goToGardenShooting);
-        addStep(AutoStates.pickFromFlowerAudience);
+        addStep(AutoStates.goToGarden);
+        addStep(10);
         addStep(AutoStates.shoot);
+        addStep(AutoStates.pickFromFlowerAudience);
+        addStep(AutoStates.goToGardenShooting);
         addStep(AutoStates.parkScoring);
     }
 
