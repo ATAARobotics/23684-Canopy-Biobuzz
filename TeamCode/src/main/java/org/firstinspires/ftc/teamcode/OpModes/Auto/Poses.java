@@ -45,7 +45,8 @@ public class Poses {
 	// Audience half.
 	public final Pose startAudience;
 	public final Pose audienceLeave;
-	public final Pose audienceFlowerIntake;
+	public final Pose audienceFlowerIntake1;
+	public final Pose audienceFlowerIntake2;
 	public final Pose audienceFlowerLeave;
 	public final Pose toGarden;
 	public final Pose pickupGarden;
@@ -102,7 +103,8 @@ public class Poses {
 
 		startAudience = pose(61.69, 6.45, 90);
 		audienceLeave = pose(61.69, 18, 90);
-		audienceFlowerIntake = pose(12.7, 47.5, 180);
+		audienceFlowerIntake1 = pose(12.7, 47.5, 180);
+		audienceFlowerIntake2 = pose(12.7, 57.5, 180);
 		audienceFlowerLeave = pose(29.5, 30, 180);
 		toGarden = pose(8.16, 15.71, 270);
 		pickupGarden = pose(8.16, 6.75, 270);

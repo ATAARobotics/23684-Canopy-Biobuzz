@@ -176,7 +176,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine flowerAudienceSub() {
-		return new FlowerAudienceSub(ctx);
+		return new FlowerAudienceSub(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
 	}
 
 	private Submachine GoShootOnScoringSide() {
