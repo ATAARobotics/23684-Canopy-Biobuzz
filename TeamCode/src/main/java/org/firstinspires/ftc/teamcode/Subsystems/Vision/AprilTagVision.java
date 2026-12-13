@@ -136,6 +136,10 @@ public class AprilTagVision extends Node {
 		orchestrator.publish(HEADING_TOPIC, DEFAULT_ROBOT_HEADING_DEG);
 		orchestrator.publish("vision/decimation", lastDecimation);
 		orchestrator.publish("vision/hasTarget", false);
+		// A topic's type is fixed by whoever creates it first: publishing the initial empty list here would
+		// type this topic as Collections$EmptyList, rejecting both the ArrayList polls publish and any
+		// subscriber asking for List. Declare it as List up front so all three agree.
+		orchestrator.getOrCreateTopic("vision/targets", List.class);
 		orchestrator.publish("vision/targets", lastTargets);
 		orchestrator.publish("vision/clusterCount", 0);
 		orchestrator.publish("vision/usableCount", 0);
