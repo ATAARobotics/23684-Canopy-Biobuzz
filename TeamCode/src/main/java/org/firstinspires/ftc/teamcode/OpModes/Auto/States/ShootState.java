@@ -4,19 +4,23 @@ import com.aaravlabs.autonomy.AbstractState;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
-/** Spins the shooter up with auto-targeting on, waits for it to settle, then drops the target. */
+/**
+ * Commands spin-up: holds the gate open, kicks at a fixed power, and enables auto-target, then
+ * ends after one loop. It is one branch of {@link ShootWindowSub}'s parallel window; the
+ * window's duration is owned by the other branch ({@link FeedWindowSub}), never by this state --
+ * ending this branch early is safe because the gate and kicker overrides are latched in the
+ * subsystems, not released by this state. Releasing them here would close the gate mid-feed
+ * while the window's other branch is still running; teardown belongs to the window's final step.
+ *
+ * <p>Waiting for the wheel to actually reach speed is {@link WaitForShotState}'s job (in the feed
+ * branch); this state only issues the command.
+ */
 public final class ShootState extends AbstractState {
-
-	private static final double SHOOT_SETTLE_SECONDS = 0.25;
-	private static final double SHOOT_TIMEOUT_SECONDS = 4.0;
 
 	private final AutoContext ctx;
 	private final Gate gate;
 	private final ShooterKicker shooterKicker;
 	private final String stateName;
-
-	private boolean settled;
-	private long settledNanos;
 
 	public ShootState(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, String stateName) {
 		this.ctx = ctx;
@@ -27,47 +31,37 @@ public final class ShootState extends AbstractState {
 
 	@Override
 	public void init() {
-		settled = false;
-		settledNanos = 0L;
-		startTimer(SHOOT_TIMEOUT_SECONDS);
 		// Hold the gate open and the kicker at a fixed power so pollen reaches the wheel on spin-up.
 		gate.setPowerOverride(true);
 		shooterKicker.setPowerOverride(1.0);
 		ctx.orchestrator().publish("shooter/autoTarget", true);
-		setEndCondition(() -> (settled && elapsedSince(settledNanos) >= SHOOT_SETTLE_SECONDS) || timer().hasElapsed());
+		// End after one loop: the parallel window's other branch owns the window's duration.
+		setEndCondition(() -> true);
 	}
 
 	@Override
 	public void loop() {
+		// Re-assert every loop, as staging did: the gate override write is queued, and
+		// re-issuing keeps the commanded-open state pinned until teardown.
 		gate.setPowerOverride(true);
-		Boolean atRpm = ctx.orchestrator()
-				.getLatestValue("shooter/atRPM", Boolean.class)
-				.orElse(false);
-		if (!settled && Boolean.TRUE.equals(atRpm)) {
-			settled = true;
-			settledNanos = System.nanoTime();
-		}
 		ctx.telemetry().addData("SevroOpen", gate.isOpen());
 		ctx.telemetry()
 				.addData(
 						stateName,
-						"target %.0f   current %.0f   atRPM %s   settled %s",
+						"target %.0f   current %.0f   atRPM %s",
 						ctx.orchestrator()
 								.getLatestValue("shooter/targetRPM", Double.class)
 								.orElse(0.0),
 						ctx.orchestrator()
 								.getLatestValue("shooter/currentRPM", Double.class)
 								.orElse(0.0),
-						atRpm,
-						settled);
+						ctx.orchestrator()
+								.getLatestValue("shooter/atRPM", Boolean.class)
+								.orElse(false));
 	}
 
 	@Override
 	public String name() {
 		return stateName;
-	}
-
-	private static long elapsedSince(long startNanos) {
-		return (System.nanoTime() - startNanos) / 1_000_000_000L;
 	}
 }

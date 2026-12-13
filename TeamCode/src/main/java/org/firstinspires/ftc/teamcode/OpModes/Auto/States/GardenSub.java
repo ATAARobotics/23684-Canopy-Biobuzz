@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
+import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.State;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
@@ -11,7 +12,12 @@ import org.firstinspires.ftc.teamcode.Subsystems.Gate;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
-/** The garden route: drive to the garden, shoot if asked, run intake and transfer together, then stop both. */
+/**
+ * The garden route: drive to the garden, run one shoot window if asked, then hold intake and
+ * transfer on for the collect drive and switch both off when the drive settles. The shoot window
+ * tears itself down (gate closed, kicker held at zero, target dropped) before the collect drive
+ * starts, so the wheel coasting down never overlaps the drive with a mechanism still commanded on.
+ */
 public final class GardenSub extends Submachine {
 
 	public GardenSub(
@@ -38,21 +44,23 @@ public final class GardenSub extends Submachine {
 				FollowPathState.EndStrategy.SETTLED,
 				start -> Paths.line(start, ctx.poses().toGarden).linear(start, ctx.poses().toGarden)));
 		if (shooting) {
-			garden.add(new ShootState(ctx, gate, shooterKicker, "GardenShoot"));
+			garden.add(new ShootWindowSub(ctx, gate, shooterKicker));
 		}
-		garden.add(
-				new PowerOverrideState(ctx, "RunIntake", () -> intake.setPowerOverride(1.0), "intake/power", false));
-		garden.add(new PowerOverrideState(
-				ctx, "RunTransferState", () -> elevator.setPowerOverride(1.0), "elevator/power", false));
+		garden.add(new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)));
+		garden.add(new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)));
 		garden.add(new FollowPathState(
 				ctx,
 				"CollectGarden",
 				FollowPathState.EndStrategy.SETTLED,
 				start -> Paths.line(start, ctx.poses().pickupGarden).constant(start)));
-		garden.add(new WaitState(0.2));
-		garden.add(new PowerOverrideState(
-				ctx, "StopTransferState", () -> elevator.setPowerOverride(0.0), "elevator/power", true));
-		garden.add(new StopIntakeState(ctx, intake));
+		garden.add(new WaitState("SettleCollect", 0.2));
+		garden.add(new InstantState("StopTransfer", () -> elevator.setPowerOverride(0.0)));
+		// Clear the override so TeleOp owns the intake again, and zero the stick topic once so a
+		// held stick does not immediately re-intake.
+		garden.add(new InstantState("StopIntake", () -> {
+			intake.clearPowerOverride();
+			ctx.orchestrator().publish("g2/left_stick_y", 0.0f);
+		}));
 		return garden;
 	}
 }

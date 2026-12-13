@@ -15,7 +15,7 @@ public abstract class ScoringSideAuto extends MainAuto {
 
 	@Override
 	public void setRoute() {
-		addStep(6);
+		addStep("PartnerPark", 6);
 		addStep(AutoStates.shootPreload);
 		addStep(AutoStates.parkScoringPreLoadOnly);
 	}

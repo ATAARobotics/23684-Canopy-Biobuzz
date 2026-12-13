@@ -91,8 +91,9 @@ public abstract class MainAuto extends StateMachineOpMode {
 		autoStates.add(getState(state));
 	}
 
-	public void addStep(int wait) {
-		autoStates.add(new WaitState(wait));
+	/** A named wait, so the Driver Station never shows a bare "Wait". */
+	public void addStep(String name, int wait) {
+		autoStates.add(new WaitState(name, wait));
 	}
 
 	protected abstract Pose getStartingPose();
@@ -163,7 +164,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine shootingSub() {
-		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, elevator, flowerChopper, false);
+		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, flowerChopper, false);
 	}
 
 	private Submachine gardenSub(boolean shooting) {
@@ -178,7 +179,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		return new FlowerAudienceSub(ctx);
 	}
 
-	private Submachine GoShootOnScoringSide(){
+	private Submachine GoShootOnScoringSide() {
 		return new GoToShootOnScoring(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
 	}
 
@@ -190,6 +191,17 @@ public abstract class MainAuto extends StateMachineOpMode {
 	@Override
 	protected void onRouteStarted() {
 		orchestrator.publish(MatchGate.OVERRIDE_TOPIC, false);
+	}
+
+	/**
+	 * Prints the route tree to the log once, at INIT, so what is about to run can be checked
+	 * against what was meant to run while there is still time to fix it.
+	 */
+	@Override
+	protected void onRouteInited() {
+		if (machine() != null) {
+			orchestrator.log("route:\n" + machine().describeRoute());
+		}
 	}
 
 	protected List<State> buildStates() {
@@ -236,7 +248,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		gate = new Gate(orchestrator, safeMap.device(Servo.class, "gate"));
 		orchestrator.registerNode("gate", gate);
 
-		// Auto drives the elevator through its override (see PowerOverrideState), like the Hood.
+		// Auto drives the elevator through its override, like the Hood.
 		elevator = new Elevator(orchestrator, safeMap.device(DcMotorEx.class, "elevator"));
 		orchestrator.registerNode("elevator", elevator);
 

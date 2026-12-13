@@ -22,7 +22,7 @@ public final class FlowerAudienceSub extends Submachine {
 												.constant(Math.toRadians(90))
 										: Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().audienceFlowerIntake)
 												.linear(start, ctx.poses().audienceFlowerIntake)),
-						new WaitState(1),
+						new WaitState("GrabPause", 1),
 						new FollowPathState(
 								ctx,
 								"LeaveAudienceFlowerState",
