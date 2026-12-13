@@ -77,7 +77,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		// The gate holds hardware actions before any other subsystem attempts to run.
 		orchestrator.registerNode("matchGate", new MatchGate(orchestrator));
 		bulkCache = new BulkCache(orchestrator, safeMap, BulkCache.Mode.AUTO);
-		orchestrator.registerNode("bulkcache", bulkCache);
+		orchestrator.registerNode("bulkCache", bulkCache);
 
 		frontLeft = safeMap.device(DcMotorEx.class, "frontLeft");
 		frontRight = safeMap.device(DcMotorEx.class, "frontRight");
@@ -226,8 +226,8 @@ public abstract class MainTeleOp extends SafeOpMode {
 		telemetry.addData(
 				"BulkCache",
 				"%d hub(s), %s mode",
-				orchestrator.getLatestValue("bulkcache/hubCount", Integer.class).orElse(0),
-				orchestrator.getLatestValue("bulkcache/mode", String.class).orElse("?"));
+				orchestrator.getLatestValue("bulkCache/hubCount", Integer.class).orElse(0),
+				orchestrator.getLatestValue("bulkCache/mode", String.class).orElse("?"));
 		telemetry.addData(
 				"Elevator",
 				"%.2f",

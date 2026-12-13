@@ -202,7 +202,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 		// Same subsystems TeleOp uses, registered before any state runs.
 		bulkCache = new BulkCache(orchestrator, safeMap, BulkCache.Mode.AUTO);
-		orchestrator.registerNode("bulkcache", bulkCache);
+		orchestrator.registerNode("bulkCache", bulkCache);
 
 		SafeDevice<DcMotorEx> intake = safeMap.device(DcMotorEx.class, "intake");
 		intakeNode = new Intake(orchestrator, intake);
