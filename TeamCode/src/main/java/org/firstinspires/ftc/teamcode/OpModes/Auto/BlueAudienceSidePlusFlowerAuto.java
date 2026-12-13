@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.Utils.Team;
 
 @Autonomous
-public class BlueScoringSidePlusFlowerAuto extends ScoringSidePlusFlowerAuto {
+public class BlueAudienceSidePlusFlowerAuto extends ScoringSidePlusFlowerAuto {
 	@Override
 	protected Team getTeam() {
 		return Team.BLUE;

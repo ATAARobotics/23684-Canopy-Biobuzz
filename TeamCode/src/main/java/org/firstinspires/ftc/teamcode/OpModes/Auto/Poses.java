@@ -140,7 +140,7 @@ public class Poses {
 		parkingZoneAlliancePush = pose(7.8945, 82.0361, 270);
 		toFlowerScoringControl1 = pose(16.8906, 81.2109, 0);
 
-		startSolo = pose(8, 49, 0);
+		startSolo = pose(61.69, 6.45, 270);
 	}
 
 	private Pose pose(double x, double y, double headingDegrees) {

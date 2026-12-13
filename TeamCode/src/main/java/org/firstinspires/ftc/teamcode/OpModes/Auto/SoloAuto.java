@@ -16,8 +16,10 @@ public abstract class SoloAuto extends MainAuto {
 
 	@Override
 	public void setRoute() {
-		addStep(AutoStates.leaveAudience);
+		addStep(1);
+		addStep(AutoStates.shootPreload);
 		addStep(AutoStates.goToGarden);
+		addStep(AutoStates.GoToShootScoring);
 		addStep(AutoStates.pickFromFlowerScoring);
 		addStep(AutoStates.parkScoring);
 	}

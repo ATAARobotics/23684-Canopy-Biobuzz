@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerScoringSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState.EndStrategy;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GardenSub;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GoToShootOnScoring;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.ShootingSub;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
@@ -58,7 +59,8 @@ public abstract class MainAuto extends StateMachineOpMode {
 		parkScoringPreLoadOnly,
 		parkScoring,
 		parkAudience,
-		shoot
+		shoot,
+		GoToShootScoring;
 	}
 
 	List<State> autoStates;
@@ -154,6 +156,8 @@ public abstract class MainAuto extends StateMachineOpMode {
 								.linear(start, ctx.poses().audiencePark));
 			case shoot:
 				return shootingSub();
+			case GoToShootScoring:
+				return GoShootOnScoringSide();
 		}
 		return null;
 	}
@@ -172,6 +176,10 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 	private Submachine flowerAudienceSub() {
 		return new FlowerAudienceSub(ctx);
+	}
+
+	private Submachine GoShootOnScoringSide(){
+		return new GoToShootOnScoring(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
 	}
 
 	/**

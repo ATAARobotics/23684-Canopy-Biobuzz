@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
 import com.aaravlabs.autonomy.State;
 import com.aaravlabs.autonomy.Submachine;
+import com.aaravlabs.autonomy.WaitState;
 import com.aaravlabs.safepedropathing.api.Paths;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,7 @@ public final class GardenSub extends Submachine {
 				"CollectGarden",
 				FollowPathState.EndStrategy.SETTLED,
 				start -> Paths.line(start, ctx.poses().pickupGarden).constant(start)));
+		garden.add(new WaitState(0.2));
 		garden.add(new PowerOverrideState(
 				ctx, "StopTransferState", () -> elevator.setPowerOverride(0.0), "elevator/power", true));
 		garden.add(new StopIntakeState(ctx, intake));
