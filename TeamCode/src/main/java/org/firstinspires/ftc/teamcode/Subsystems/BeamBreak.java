@@ -8,28 +8,28 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 
 public class BeamBreak extends Node {
 
-	// Declare the beam brake sensor
-	private SafeDevice<DigitalChannel> beamBrake;
+	// Declare the beam break sensor
+	private SafeDevice<DigitalChannel> beamBreak;
 
 	// Counter and state variables
 	private int objectCount = 0;
 	private boolean previousState = true; // True means unbroken (default)
 
-	public BeamBreak(Orchestrator orchestrator, SafeDevice<DigitalChannel> beamBrake) {
+	public BeamBreak(Orchestrator orchestrator, SafeDevice<DigitalChannel> beamBreak) {
 		// Initialize the sensor from the hardware map
-		// "beamBrake" must match the name configured on the Driver Station
+		// "beamBreak" must match the name configured on the Driver Station
 		super(orchestrator);
-		this.beamBrake = beamBrake;
+		this.beamBreak = beamBreak;
 
 		// Set the digital channel mode to INPUT to read data
-		beamBrake.run(b -> b.setMode(DigitalChannel.Mode.INPUT));
+		beamBreak.run(b -> b.setMode(DigitalChannel.Mode.INPUT));
 	}
 
 	@RunPeriodically(hz = 50)
 	public void count() {
 		// Read current sensor state:
 		// true = beam unbroken, false = beam broken (object present)
-		boolean currentState = beamBrake.raw().getState();
+		boolean currentState = beamBreak.raw().getState();
 		boolean intakeRunningIn = orchestrator.getLatestValue("intake/power", Double.class).orElse(0.0) == Intake.BUMPER_POWER;
 		boolean atRPM =
 				orchestrator.getLatestValue("shooter/atRPM", Boolean.class).orElse(false);
@@ -45,6 +45,6 @@ public class BeamBreak extends Node {
 
 		// Update the previous state for the next loop iteration
 		previousState = currentState;
-		orchestrator.publish("beamBrake/Game Object Count", objectCount);
+		orchestrator.publish("beamBreak/Game Object Count", objectCount);
 	}
 }

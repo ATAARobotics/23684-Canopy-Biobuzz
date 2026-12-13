@@ -5,12 +5,12 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import org.firstinspires.ftc.teamcode.Subsystems.BeamBreak;
 
-@TeleOp(name = "Beam Brake Test Opmode", group = "Tests")
-public class BeamBrakeTest extends SafeOpMode {
+@TeleOp(name = "Beam Break Test Opmode", group = "Tests")
+public class BeamBreakTest extends SafeOpMode {
 	@Override
 	protected void onSafeInit() {
 		orchestrator.registerNode(
-				"beamBrake", new BeamBreak(orchestrator, safeMap.device(DigitalChannel.class, "beamBrake")));
+				"beamBreak", new BeamBreak(orchestrator, safeMap.device(DigitalChannel.class, "beamBreak")));
 	}
 
 	@Override
@@ -18,7 +18,7 @@ public class BeamBrakeTest extends SafeOpMode {
 		telemetry.addData(
 				"pollen Count -> ",
 				orchestrator
-						.getLatestValue("beamBrake/Game Object Count", Integer.class)
+						.getLatestValue("beamBreak/Game Object Count", Integer.class)
 						.orElse(0));
 		telemetry.update();
 	}

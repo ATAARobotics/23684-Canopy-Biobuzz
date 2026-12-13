@@ -43,7 +43,7 @@ public class RGBIndicatior extends Node {
 			positionRight = redPhase ? redPosition : blackPosition;
 		} else if (!autoMode) {
 			int elementCount = orchestrator
-					.getLatestValue("beamBrake/Game Object Count", Integer.class)
+					.getLatestValue("beamBreak/Game Object Count", Integer.class)
 					.orElse(0);
 			if (elementCount == 0) {
 				positionRight = 0.277;
