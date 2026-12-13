@@ -65,22 +65,22 @@ public class Pedro extends Node {
 		}
 	}
 
-	/** g1 B: put the robot back at the parking/alliance loading zone pose. */
+	/** g1 A: put the robot back at the parking/alliance loading zone pose. */
 	@SubscribedTo(topic = "g1/a/rising")
-	public void g1ResetAudience() {
+	public void g1ResetParking() {
+		resetTo(parkingReset);
+	}
+
+	/** g1 B: put the robot back at the right flower pose. */
+	@SubscribedTo(topic = "g1/b/rising")
+	public void g1ResetFlowerRight() {
 		resetTo(rightFlowerReset);
 	}
 
 	/** g1 X: put the robot back at the left flower pose. */
 	@SubscribedTo(topic = "g1/x/rising")
-	public void g1ResetScoring() {
+	public void g1ResetFlowerLeft() {
 		resetTo(leftFlowerReset);
-	}
-
-	/** g1 A: put the robot back at the right flower. */
-	@SubscribedTo(topic = "g1/b/rising")
-	public void g1ResetFlower() {
-		resetTo(parkingReset);
 	}
 
 	/**
@@ -108,7 +108,7 @@ public class Pedro extends Node {
 		return follower;
 	}
 
-	/** Sets the field pose. Call from OpMode init only, never from a periodic loop.
+	/** Sets the field pose. Call from OpMode init or a reset-button handler, never from a periodic loop.
 	 * @param startPose x, y in inches, heading in CCW-positive radians */
 	public void setStartPose(Pose startPose) {
 		follower.setPose(startPose);
