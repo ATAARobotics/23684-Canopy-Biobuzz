@@ -45,6 +45,9 @@ public class ShooterTest extends SafeOpMode {
 				"Auto Target",
 				orchestrator.getLatestValue("shooter/autoTarget", Boolean.class).orElse(false));
 		joinedTelemetry.addData(
+				"Target",
+				orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0));
+		joinedTelemetry.addData(
 				"Current",
 				orchestrator.getLatestValue("shooter/currentRPM", Double.class).orElse(0.0));
 		joinedTelemetry.addData(

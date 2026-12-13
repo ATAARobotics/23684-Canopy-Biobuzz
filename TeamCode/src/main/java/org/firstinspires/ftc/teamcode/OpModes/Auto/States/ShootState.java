@@ -2,10 +2,9 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
 import com.aaravlabs.autonomy.AbstractState;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
-/** Spins the shooter up to {@link Shooter#RPM_TARGET}, waits for it to settle, then drops the target. */
+/** Spins the shooter up with auto-targeting on, waits for it to settle, then drops the target. */
 public final class ShootState extends AbstractState {
 
 	private static final double SHOOT_SETTLE_SECONDS = 0.25;
@@ -19,7 +18,7 @@ public final class ShootState extends AbstractState {
 	private boolean settled;
 	private long settledNanos;
 
-	public  ShootState(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, String stateName) {
+	public ShootState(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, String stateName) {
 		this.ctx = ctx;
 		this.gate = gate;
 		this.shooterKicker = shooterKicker;
@@ -48,18 +47,21 @@ public final class ShootState extends AbstractState {
 			settled = true;
 			settledNanos = System.nanoTime();
 		}
-		ctx.telemetry().addData("SevroOpen",gate.isOpen());
+		ctx.telemetry().addData("SevroOpen", gate.isOpen());
 		ctx.telemetry()
 				.addData(
 						stateName,
 						"target %.0f   current %.0f   atRPM %s   settled %s",
-						Shooter.RPM_TARGET,
+						ctx.orchestrator()
+								.getLatestValue("shooter/targetRPM", Double.class)
+								.orElse(0.0),
 						ctx.orchestrator()
 								.getLatestValue("shooter/currentRPM", Double.class)
 								.orElse(0.0),
 						atRpm,
 						settled);
 	}
+
 	@Override
 	public String name() {
 		return stateName;

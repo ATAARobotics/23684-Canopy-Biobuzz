@@ -53,7 +53,12 @@ public final class FollowPathState extends AbstractState {
 	}
 
 	public FollowPathState(
-			AutoContext ctx, String stateName, EndStrategy strategy, PathFactory pathFactory, double timeoutSeconds, double speed) {
+			AutoContext ctx,
+			String stateName,
+			EndStrategy strategy,
+			PathFactory pathFactory,
+			double timeoutSeconds,
+			double speed) {
 		this.ctx = ctx;
 		this.stateName = stateName;
 		this.strategy = strategy;

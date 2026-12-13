@@ -186,7 +186,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		// depending on whatever a previous caller (e.g. Auto) may have latched.
 		intakeNode.clearPowerOverride();
 		elevatorNode.clearPowerOverride();
-//		shooterKickerNode.clearPowerOverride();
+		// 		shooterKickerNode.clearPowerOverride();
 		gate.clearPowerOverride();
 		hood.clearPowerOverride();
 		if (turret != null) {
@@ -234,8 +234,9 @@ public abstract class MainTeleOp extends SafeOpMode {
 				orchestrator.getLatestValue("elevator/power", Double.class).orElse(0.0));
 		telemetry.addData(
 				"Shooter RPM",
-				"%.0f, autoTarget %s",
+				"%.0f / target %.0f, autoTarget %s",
 				orchestrator.getLatestValue("shooter/currentRPM", Double.class).orElse(0.0),
+				orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0),
 				orchestrator.getLatestValue("shooter/autoTarget", Boolean.class).orElse(false)
 						? "ON"
 						: "OFF");
