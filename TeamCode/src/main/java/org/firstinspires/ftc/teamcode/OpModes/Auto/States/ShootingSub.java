@@ -28,8 +28,7 @@ public final class ShootingSub extends Submachine {
 		super(
 				"Shooter",
 				Arrays.asList(
-						new InstantState(
-								"ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION)),
+						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION)),
 						new ShootWindowSub(ctx, gate, shooterKicker),
 						new InstantState("StopIntake", () -> intake.setPowerOverride(0.0))));
 	}

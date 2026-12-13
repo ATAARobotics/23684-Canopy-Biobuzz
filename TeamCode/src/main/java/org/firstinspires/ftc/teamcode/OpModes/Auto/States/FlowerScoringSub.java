@@ -32,8 +32,7 @@ public final class FlowerScoringSub extends Submachine {
 		super(
 				"Flower",
 				Arrays.asList(
-						new InstantState(
-								"ChopperDown", () -> flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION)),
+						new InstantState("ChopperDown", () -> flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION)),
 						new WaitState("SettleChopper", 0.3),
 						new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)),
 						new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)),
@@ -44,7 +43,7 @@ public final class FlowerScoringSub extends Submachine {
 								start -> start.y() > 72
 										? Paths.line(start, ctx.poses().scoringFlowerIntake1)
 												.constant(Math.toRadians(90))
-												.with(Constants.foresightConfig.maxPathSpeed.at(0.2))
+												.with(Constants.foresightConfig.maxPathSpeed.at(0.8))
 										: Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().scoringFlowerIntake1)
 												.linear(start, ctx.poses().scoringFlowerIntake1),
 								0.3),
@@ -120,7 +119,6 @@ public final class FlowerScoringSub extends Submachine {
 								EndStrategy.NOT_FOLLOWING,
 								start -> Paths.line(start, ctx.poses().scoringFlowerLeave)
 										.constant(Math.toRadians(90))),
-						new InstantState(
-								"ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION))));
+						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION))));
 	}
 }
