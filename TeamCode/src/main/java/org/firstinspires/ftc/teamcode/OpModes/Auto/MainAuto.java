@@ -35,6 +35,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.RGBIndicatior;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
+import org.firstinspires.ftc.teamcode.Utils.EngramSupport;
 import org.firstinspires.ftc.teamcode.Utils.Team;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -211,7 +212,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		// node closes the session when SafeOpMode.stop() closes the orchestrator, which
 		// closes every registered node on the way out.
 		try {
-			engram = EngramSession.start(this, orchestrator);
+			engram = EngramSupport.start(this, orchestrator);
 			orchestrator = engram.orchestrator();
 			EngramSession recording = engram;
 			orchestrator.registerNode(

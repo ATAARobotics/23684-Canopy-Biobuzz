@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.AprilTagVision;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.PointOfInterest;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.VisionCameraPose;
+import org.firstinspires.ftc.teamcode.Utils.EngramSupport;
 import org.firstinspires.ftc.teamcode.Utils.Team;
 
 /**
@@ -85,7 +86,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		// publishes are captured. A storage failure must never keep the OpMode from
 		// initializing, so recording degrades to off instead of throwing.
 		try {
-			engram = EngramSession.start(this, orchestrator);
+			engram = EngramSupport.start(this, orchestrator);
 			orchestrator = engram.orchestrator();
 		} catch (IOException e) {
 			engramFailure = e.getMessage();
@@ -311,6 +312,10 @@ public abstract class MainTeleOp extends SafeOpMode {
 			telemetry.addData("Engram", engram.file().getName());
 			if (!engram.stats().isHealthy()) {
 				telemetry.addData("Engram", "unhealthy: %s", engram.stats().failureMessage());
+			}
+			if (engram.stats().unencodableValues() > 0) {
+				telemetry.addData(
+						"Engram", "%d value(s) had no codec", engram.stats().unencodableValues());
 			}
 		}
 
