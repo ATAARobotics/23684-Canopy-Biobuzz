@@ -34,7 +34,7 @@ public final class FlowerScoringSub extends Submachine {
 				Arrays.asList(
 						new InstantState(
 								"ChopperDown", () -> flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION)),
-						new WaitState(0.3),
+						new WaitState("SettleChopper", 0.3),
 						new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)),
 						new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)),
 						new FollowPathState(

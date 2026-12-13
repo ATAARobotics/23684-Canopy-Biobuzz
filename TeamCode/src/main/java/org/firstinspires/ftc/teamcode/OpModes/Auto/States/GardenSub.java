@@ -20,9 +20,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
  */
 public final class GardenSub extends Submachine {
 
-	/** Garden shots use the same field-tuned feed window as a plain shot. */
-	private static final double FEED_WINDOW_SECONDS = 2.0;
-
 	public GardenSub(
 			AutoContext ctx,
 			Gate gate,
@@ -47,7 +44,7 @@ public final class GardenSub extends Submachine {
 				FollowPathState.EndStrategy.SETTLED,
 				start -> Paths.line(start, ctx.poses().toGarden).linear(start, ctx.poses().toGarden)));
 		if (shooting) {
-			garden.add(new ShootWindowSub(ctx, gate, shooterKicker, FEED_WINDOW_SECONDS));
+			garden.add(new ShootWindowSub(ctx, gate, shooterKicker));
 		}
 		garden.add(new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)));
 		garden.add(new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)));

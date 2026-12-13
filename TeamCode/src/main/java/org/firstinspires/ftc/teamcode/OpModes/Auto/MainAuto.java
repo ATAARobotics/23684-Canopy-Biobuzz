@@ -91,8 +91,9 @@ public abstract class MainAuto extends StateMachineOpMode {
 		autoStates.add(getState(state));
 	}
 
-	public void addStep(int wait) {
-		autoStates.add(new WaitState(wait));
+	/** A named wait, so the Driver Station never shows a bare "Wait". */
+	public void addStep(String name, int wait) {
+		autoStates.add(new WaitState(name, wait));
 	}
 
 	protected abstract Pose getStartingPose();
@@ -190,6 +191,17 @@ public abstract class MainAuto extends StateMachineOpMode {
 	@Override
 	protected void onRouteStarted() {
 		orchestrator.publish(MatchGate.OVERRIDE_TOPIC, false);
+	}
+
+	/**
+	 * Prints the route tree to the log once, at INIT, so what is about to run can be checked
+	 * against what was meant to run while there is still time to fix it.
+	 */
+	@Override
+	protected void onRouteInited() {
+		if (machine() != null) {
+			orchestrator.log("route:\n" + machine().describeRoute());
+		}
 	}
 
 	protected List<State> buildStates() {

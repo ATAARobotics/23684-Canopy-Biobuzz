@@ -13,12 +13,10 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
  * Feeding during the window is the Elevator's auto-feed; this sub never overrides the elevator.
  *
  * <p>{@code flowerShooting} is kept from staging's API (its 1.0 s vs 0.2 s post-spin waits);
- * both paths now dwell from spin-up-ready, and the uniform window covers staging's effective
- * flower timing (settle plus its 1.0 s wait).
+ * both paths now dwell from spin-up-ready inside {@link FeedWindowSub}, whose uniform dwell
+ * covers staging's effective flower timing (settle plus its 1.0 s wait).
  */
 public final class ShootingSub extends Submachine {
-
-	private static final double FEED_WINDOW_SECONDS = 2.0;
 
 	public ShootingSub(
 			AutoContext ctx,
@@ -32,7 +30,7 @@ public final class ShootingSub extends Submachine {
 				Arrays.asList(
 						new InstantState(
 								"ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION)),
-						new ShootWindowSub(ctx, gate, shooterKicker, FEED_WINDOW_SECONDS),
+						new ShootWindowSub(ctx, gate, shooterKicker),
 						new InstantState("StopIntake", () -> intake.setPowerOverride(0.0))));
 	}
 }

@@ -15,7 +15,7 @@ public abstract class AudienceSideAuto extends MainAuto {
 
 	@Override
 	public void setRoute() {
-		addStep(1);
+		addStep("PartnerPark", 1);
 		addStep(AutoStates.shootPreload);
 		addStep(AutoStates.parkAudience);
 	}

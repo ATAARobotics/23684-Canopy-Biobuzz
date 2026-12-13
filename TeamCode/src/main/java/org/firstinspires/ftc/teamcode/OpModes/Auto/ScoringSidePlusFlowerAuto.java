@@ -11,11 +11,11 @@ public abstract class ScoringSidePlusFlowerAuto extends MainAuto {
 
 	@Override
 	public void setRoute() {
-		addStep(15);
+		addStep("PartnerPark", 15);
 		addStep(AutoStates.shootPreload);
 		addStep(AutoStates.leaveScoring);
 		addStep(AutoStates.pickFromFlowerScoring);
 		addStep(AutoStates.parkScoring);
-		addStep(5);
+		addStep("PartnerPark", 5);
 	}
 }
