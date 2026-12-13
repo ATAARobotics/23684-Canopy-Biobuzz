@@ -170,6 +170,9 @@ public class Turret extends Node {
 			recordCycle(goal);
 		}
 
+//		TurretConfig.kp = TurretConfig.getKp(errorDeg);
+//		TurretConfig.kd = TurretConfig.getKd(errorDeg);
+
 		refreshBattery();
 		double commandedVolts = ffVolts + pidVolts + staticFrictionVolts;
 
@@ -589,7 +592,10 @@ public class Turret extends Node {
 				errorDeg,
 				power,
 				aimOffsetDeg);
-		telemetry.addData("Cell Distance", dist);
+//		telemetry.addData("Cell Distance", dist);
+        telemetry.addData("KP", TurretConfig.getKp(errorDeg));
+		telemetry.addData("KD", TurretConfig.getKd(errorDeg));
+
 	}
 
 	/** Extra detail, only shown when TurretConfig.verboseTelemetry is on. */

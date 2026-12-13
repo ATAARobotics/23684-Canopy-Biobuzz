@@ -186,7 +186,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 		// depending on whatever a previous caller (e.g. Auto) may have latched.
 		intakeNode.clearPowerOverride();
 		elevatorNode.clearPowerOverride();
-		shooterKickerNode.clearPowerOverride();
+//		shooterKickerNode.clearPowerOverride();
 		gate.clearPowerOverride();
 		hood.clearPowerOverride();
 		if (turret != null) {

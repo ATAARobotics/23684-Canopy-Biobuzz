@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 @Configurable
 public class ShooterKicker extends Node {
 	private final SafeDevice<DcMotorEx> shooterKicker;
-	public static double KICKER_POWER = 0.8;
+	public static double KICKER_POWER = 1;
 	public static double STOP_POWER = 0.0;
 	public static double MIN_RPM = 400.0;
 
@@ -23,7 +23,7 @@ public class ShooterKicker extends Node {
 
 	// Last target RPM seen, so releasing an override can re-apply the RPM-driven power straight
 	// away instead of waiting for the next Shooter tick.
-	private volatile Double lastCurrentRPM;
+	private volatile Boolean lastCurrentRPM;
 
 	public ShooterKicker(Orchestrator orchestrator, SafeDevice<DcMotorEx> shooterKicker) {
 		super(orchestrator);
@@ -37,13 +37,18 @@ public class ShooterKicker extends Node {
 	}
 
 	@OnHardwareThread
-	@SubscribedTo(topic = "shooter/currentRPM")
-	public void onTargetRPM(Double currentRPM) {
-		lastCurrentRPM = currentRPM;
+	@SubscribedTo(topic = "shooter/autoTarget")
+	public void onTargetRPM(boolean shooterOn) {
+		lastCurrentRPM = shooterOn;
 		if (powerOverride != null) {
 			return;
 		}
-		apply(powerFor(currentRPM));
+
+		if(shooterOn){
+			apply(powerFor(Double.POSITIVE_INFINITY));
+		}else{
+			apply(powerFor(Double.NEGATIVE_INFINITY));
+		}
 	}
 
 	private static double powerFor(Double currentRPM) {
@@ -69,7 +74,11 @@ public class ShooterKicker extends Node {
 		if (power != null) {
 			apply(power);
 		} else {
-			apply(powerFor(lastCurrentRPM));
+			if(lastCurrentRPM){
+				apply(powerFor(Double.POSITIVE_INFINITY));
+			}else{
+				apply(powerFor(Double.NEGATIVE_INFINITY));
+			}
 		}
 	}
 

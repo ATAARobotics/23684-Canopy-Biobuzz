@@ -57,7 +57,9 @@ public class Poses {
 	public final Pose startScoring;
 	public final Pose startScoringIntakeBack;
 	public final Pose scoringLeave;
-	public final Pose scoringFlowerIntake;
+	public final Pose scoringFlowerIntake1;
+
+	public final Pose scoringFlowerIntake2;
 	public final Pose scoringFlowerLeave;
 	public final Pose scoringPark;
 	public final Pose scoringParkControl1;
@@ -111,7 +113,8 @@ public class Poses {
 		startScoring = pose(61.69, 134.65, 270);
 		startScoringIntakeBack = pose(61.69, 141 - 8.45, 90);
 		scoringLeave = pose(60.3538, 116.909, 90);
-		scoringFlowerIntake = pose(50.2697, 127.30, 90);
+		scoringFlowerIntake1 = pose(50.2697, 127.30, 90);
+		scoringFlowerIntake2 = pose(43.2697, 127.30, 90);
 		scoringFlowerLeave = pose(51.357346875, 113.5348046875, 90);
 		scoringPark = pose(11.3745, 121.5171, 90);
 		scoringParkControl1 = pose(52.0623, 99.3749, 0);

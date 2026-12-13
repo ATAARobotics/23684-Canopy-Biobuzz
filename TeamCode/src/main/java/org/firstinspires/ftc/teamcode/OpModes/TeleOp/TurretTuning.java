@@ -64,6 +64,9 @@ public class TurretTuning extends SafeOpMode {
 				"g2",
 				Team.RED.allianceLetter());
 		orchestrator.registerNode("turret", turret);
+		if (turret != null) {
+			turret.setManualGoal(null);
+		}
 
 		cycle = new TuningCycle(orchestrator, turret);
 		orchestrator.registerNode("tuningCycle", cycle);

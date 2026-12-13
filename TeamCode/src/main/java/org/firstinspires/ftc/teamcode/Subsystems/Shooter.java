@@ -22,7 +22,7 @@ public class Shooter extends Node {
 	private volatile double currentRPM = 0.0;
 	public static double STOP_POWER = 0.0;
 	public static int MIN_RPM = 80;
-	public static int RPM_TOLERANCE = 100;
+	public static int RPM_TOLERANCE = 250;
 	public boolean atRPM;
 
 	public boolean eightyPercent;
@@ -66,11 +66,11 @@ public class Shooter extends Node {
 						3.13403 * orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0) + 2821.406683100,
 						3100,
 						3400)
-				: orchestrator.getLatestValue("shooter/targetRPM", Double.class).orElse(0.0);
+				: 0;
 		currentRPM = shooter.raw().getVelocity() * RPM_CONVERSION; // rotations per minute
 		// "At speed" is at or above the tolerance band, not just inside it: the wheel
 		// overshoots on the way up and can still be above target when the setpoint drops.
-		atRPM = (targetRPM > MIN_RPM) && (currentRPM >= targetRPM - RPM_TOLERANCE);
+		atRPM = (targetRPM > MIN_RPM) && (currentRPM >= targetRPM -  RPM_TOLERANCE);
 		eightyPercent = (targetRPM > MIN_RPM) && (currentRPM >= (targetRPM * 0.8) - RPM_TOLERANCE);
 
 		// Same pattern as the Turret: this 50 Hz control loop runs on the hardware
@@ -114,6 +114,7 @@ public class Shooter extends Node {
 	public void g2RightBumperFalling() {
 		if ("g2".equals(inputPrefix)) {
 			orchestrator.publish("shooter/autoTarget", false);
+			targetRPM = 0;
 		}
 	}
 }

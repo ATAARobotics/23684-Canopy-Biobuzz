@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import java.util.ArrayList;
 import java.util.List;
-import org.firstinspires.ftc.teamcode.Config.TurretConfig;
+
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.AutoContext;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerAudienceSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerScoringSub;
@@ -160,7 +160,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine shootingSub() {
-		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, elevator,flowerChopper);
+		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, elevator,flowerChopper, false);
 	}
 
 	private Submachine gardenSub(boolean shooting) {

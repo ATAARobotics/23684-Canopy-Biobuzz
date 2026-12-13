@@ -19,7 +19,7 @@ public final class ShootState extends AbstractState {
 	private boolean settled;
 	private long settledNanos;
 
-	public ShootState(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, String stateName) {
+	public  ShootState(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, String stateName) {
 		this.ctx = ctx;
 		this.gate = gate;
 		this.shooterKicker = shooterKicker;
@@ -33,13 +33,14 @@ public final class ShootState extends AbstractState {
 		startTimer(SHOOT_TIMEOUT_SECONDS);
 		// Hold the gate open and the kicker at a fixed power so pollen reaches the wheel on spin-up.
 		gate.setPowerOverride(true);
-		shooterKicker.setPowerOverride(0.6);
-		ctx.orchestrator().publish("shooter/targetRPM", Shooter.RPM_TARGET);
+		shooterKicker.setPowerOverride(1.0);
+		ctx.orchestrator().publish("shooter/autoTarget", true);
 		setEndCondition(() -> (settled && elapsedSince(settledNanos) >= SHOOT_SETTLE_SECONDS) || timer().hasElapsed());
 	}
 
 	@Override
 	public void loop() {
+		gate.setPowerOverride(true);
 		Boolean atRpm = ctx.orchestrator()
 				.getLatestValue("shooter/atRPM", Boolean.class)
 				.orElse(false);
@@ -47,6 +48,7 @@ public final class ShootState extends AbstractState {
 			settled = true;
 			settledNanos = System.nanoTime();
 		}
+		ctx.telemetry().addData("SevroOpen",gate.isOpen());
 		ctx.telemetry()
 				.addData(
 						stateName,
@@ -58,7 +60,6 @@ public final class ShootState extends AbstractState {
 						atRpm,
 						settled);
 	}
-
 	@Override
 	public String name() {
 		return stateName;

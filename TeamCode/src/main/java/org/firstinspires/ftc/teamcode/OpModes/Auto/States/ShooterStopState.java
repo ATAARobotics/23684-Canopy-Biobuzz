@@ -22,13 +22,14 @@ public final class ShooterStopState extends AbstractState {
 	@Override
 	public void init() {
 		gate.setPowerOverride(false);
-		shooterKicker.clearPowerOverride();
+		gate.clearPowerOverride();
+//		shooterKicker.clearPowerOverride();
 		setEndCondition(() -> Math.abs(speed) == 0);
 	}
 
 	@Override
 	public void loop() {
-		ctx.orchestrator().publish("shooter/targetRPM", 0.0);
+		ctx.orchestrator().publish("shooter/autoTarget", false);
 		speed = ctx.orchestrator()
 				.getLatestValue("shooter/targetRPM", Double.class)
 				.orElse(0.0);
