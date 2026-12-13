@@ -179,7 +179,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		return new FlowerAudienceSub(ctx);
 	}
 
-	private Submachine GoShootOnScoringSide(){
+	private Submachine GoShootOnScoringSide() {
 		return new GoToShootOnScoring(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
 	}
 
