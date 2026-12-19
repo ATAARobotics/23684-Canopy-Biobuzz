@@ -51,13 +51,15 @@ public abstract class MainTeleOp extends SafeOpMode {
 	private SafeDevice<Servo> hoodServo;
 
 	private BulkCache bulkCache;
-	private Pedro pedro;
-	private AprilTagVision vision;
+	// protected (not private) so MainRegression can read the pose / vision best and latch the Hood
+	// without duplicating TeleOp init. Everything else stays private to TeleOp.
+	protected Pedro pedro;
+	protected AprilTagVision vision;
 	private Turret turret;
 	private AngleLockedTurret angleLockedTurret;
 	private Elevator elevatorNode;
 	private Gate gate;
-	private Hood hood;
+	protected Hood hood;
 	private Shooter shooterNode;
 	private Intake intakeNode;
 	private ShooterKicker shooterKickerNode;
