@@ -47,63 +47,63 @@ public final class FlowerAudienceSub extends Submachine {
 										: Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().audienceFlowerIntake1)
 										.linear(start, ctx.poses().audienceFlowerIntake1),
 								0.3),
-//						new FollowPathState(
-//								ctx,
-//								"Wiggle1",
-//								EndStrategy.NOT_FOLLOWING,
-//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-//										.constant(Math.toRadians(180)),
-//								0.3),
-//						new FollowPathState(
-//								ctx,
-//								"Wiggle2",
-//								EndStrategy.NOT_FOLLOWING,
-//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-//										.constant(Math.toRadians(180)),
-//								0.3),
-//						new FollowPathState(
-//								ctx,
-//								"Wiggle3",
-//								EndStrategy.NOT_FOLLOWING,
-//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-//										.constant(Math.toRadians(180)),
-//								0.3),
-//						new FollowPathState(
-//								ctx,
-//								"Wiggle4",
-//								EndStrategy.NOT_FOLLOWING,
-//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-//										.constant(Math.toRadians(180)),
-//								0.3),
-//						new FollowPathState(
-//								ctx,
-//								"Wiggle5",
-//								EndStrategy.NOT_FOLLOWING,
-//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-//										.constant(Math.toRadians(180)),
-//								0.3),
-//						new FollowPathState(
-//								ctx,
-//								"Wiggle6",
-//								EndStrategy.NOT_FOLLOWING,
-//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-//										.constant(Math.toRadians(180)),
-//								0.3),
-//						new FollowPathState(
-//								ctx,
-//								"Wiggle7",
-//								EndStrategy.NOT_FOLLOWING,
-//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-//										.constant(Math.toRadians(180)),
-//								0.3),
-//						new FollowPathState(
-//								ctx,
-//								"Wiggle8",
-//								EndStrategy.NOT_FOLLOWING,
-//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-//										.constant(Math.toRadians(180)),
-//								0.3),
-						new WaitState(2),
+						new FollowPathState(
+								ctx,
+								"Wiggle1",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle2",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle3",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle4",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle5",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle6",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle7",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle8",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new WaitState(0.2),
 						new InstantState("StopTransfer", () -> elevator.clearPowerOverride()),
 						new FollowPathState(
 								ctx,
