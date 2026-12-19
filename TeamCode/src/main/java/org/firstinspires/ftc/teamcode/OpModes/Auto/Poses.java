@@ -103,9 +103,9 @@ public class Poses {
 
 		startAudience = pose(61.69, 6.45, 90);
 		audienceLeave = pose(61.69, 18, 90);
-		audienceFlowerIntake1 = pose(12.7, 47.5, 180);
-		audienceFlowerIntake2 = pose(12.7, 57.5, 180);
-		audienceFlowerLeave = pose(29.5, 30, 180);
+		audienceFlowerIntake1 = pose(13.2, 42.5, 180);
+		audienceFlowerIntake2 = pose(13.2, 52.5, 180);
+		audienceFlowerLeave = pose(29.5, 42.5, 180);
 		toGarden = pose(8.16, 15.71, 270);
 		pickupGarden = pose(8.16, 6.75, 270);
 		thenShootScoring = pose(30, 30, 41.9168);

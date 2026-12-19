@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
+import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
 import com.aaravlabs.safepedropathing.api.Paths;
@@ -31,95 +32,86 @@ public final class FlowerAudienceSub extends Submachine {
 								EndStrategy.NOT_FOLLOWING,
 								start -> Paths.line(start, ctx.poses().audienceFlowerLeave)
 										.linear(start.heading(),Math.toRadians(180))),
-						new FlowerChoperDownState(ctx, flowerChopper),
-						new WaitState(0.3),
-						new PowerOverrideState(
-								ctx, "RunIntake", () -> intake.setPowerOverride(1.0), "intake/power", false),
-						new PowerOverrideState(
-								ctx, "RunTransferState", () -> elevator.setPowerOverride(1.0), "elevator/power", false),
+						new InstantState("ChopperDown", () -> flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION)),
+						new WaitState("SettleChopper", 0.3),
+						new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)),
+						new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)),
 						new FollowPathState(
 								ctx,
 								"ToAudienceFlowerState",
 								EndStrategy.NOT_FOLLOWING,
-								start ->
-								  Paths.line(start, ctx.poses().audienceFlowerIntake1)
+								start -> start.y() > 72
+										? Paths.line(start, ctx.poses().audienceFlowerIntake1)
 										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2))),
-						new FollowPathState(
-								ctx,
-								"Wiggle1",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+										.with(Constants.foresightConfig.maxPathSpeed.at(0.8))
+										: Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().audienceFlowerIntake1)
+										.linear(start, ctx.poses().audienceFlowerIntake1),
 								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle1",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle2",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle3",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle4",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle5",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle6",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle7",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle8",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+						new WaitState(2),
+						new InstantState("StopTransfer", () -> elevator.clearPowerOverride()),
 						new FollowPathState(
 								ctx,
-								"Wiggle2",
+								"LeaveaudienceFlowerState",
 								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle3",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle4",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle5",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle6",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle7",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle8",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"LeaveScoringFlowerState",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().scoringFlowerLeave)
-										.constant(Math.toRadians(90))),
-						new PowerOverrideState(
-								ctx, "StopTransferState", () -> elevator.setPowerOverride(0.0), "elevator/power", true),
-						new PowerOverrideState(
-								ctx, "StopIntake", () -> intake.setPowerOverride(0.0), "intake/power", true),
-
-						new FlowerChoperUpState(ctx, flowerChopper)));
+								start -> Paths.line(start, ctx.poses().audienceFlowerLeave)
+										.constant(Math.toRadians(180))),
+						new InstantState("StopIntake", () -> intake.clearPowerOverride()),
+						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION))));
 	}
 }
