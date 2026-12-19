@@ -31,7 +31,7 @@ public final class FlowerAudienceSub extends Submachine {
 								"GoToAudienceFlowerState",
 								EndStrategy.NOT_FOLLOWING,
 								start -> Paths.line(start, ctx.poses().audienceFlowerLeave)
-										.linear(start.heading(),Math.toRadians(180))),
+										.linear(start.heading(), Math.toRadians(180))),
 						new InstantState("ChopperDown", () -> flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION)),
 						new WaitState("SettleChopper", 0.3),
 						new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)),
@@ -42,10 +42,10 @@ public final class FlowerAudienceSub extends Submachine {
 								EndStrategy.NOT_FOLLOWING,
 								start -> start.y() > 72
 										? Paths.line(start, ctx.poses().audienceFlowerIntake1)
-										.constant(Math.toRadians(180))
-										.with(Constants.foresightConfig.maxPathSpeed.at(0.8))
+												.constant(Math.toRadians(180))
+												.with(Constants.foresightConfig.maxPathSpeed.at(0.8))
 										: Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().audienceFlowerIntake1)
-										.linear(start, ctx.poses().audienceFlowerIntake1),
+												.linear(start, ctx.poses().audienceFlowerIntake1),
 								0.3),
 						new FollowPathState(
 								ctx,
