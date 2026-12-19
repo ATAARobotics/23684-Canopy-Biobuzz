@@ -131,7 +131,7 @@ public class Poses {
 
 		secondShootControl1 = pose(24, 54, 0);
 		secondShootControl2 = pose(20, 122, 0);
-		firstFlowerControl1 = pose(46, 119, 0);
+		firstFlowerControl1 = pose(20, 119, 0);
 		thirdShootControl1 = pose(46, 119, 0);
 		secondFlowerControl1 = pose(16, 97, 0);
 		secondFlowerControl2 = pose(40, 47, 0);

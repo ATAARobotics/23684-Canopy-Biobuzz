@@ -111,6 +111,7 @@ public final class FlowerScoringSub extends Submachine {
 										.constant(Math.toRadians(90))
 										.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 								0.3),
+						new WaitState(0.4),
 						new InstantState("StopTransfer", () -> elevator.clearPowerOverride()),
 						new ShootingSub(ctx, gate, shooterKicker, intake, flowerChopper, true),
 						new FollowPathState(
