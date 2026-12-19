@@ -90,6 +90,10 @@ public class Poses {
 	// Solo route starts on the audience side, near the audience flower.
 	public final Pose startSolo;
 
+	// Channel 2 route: shoot from inside channel 2, on the scoring-side edge of the shootable band.
+	public final Pose startChannel2;
+	public final Pose channel2Shoot;
+
 	// True once the poses are mirrored, so the same field coordinates serve both alliances.
 	private final boolean mirrored;
 
@@ -143,6 +147,13 @@ public class Poses {
 		toFlowerScoringControl1 = pose(16.8906, 81.2109, 0);
 
 		startSolo = pose(61.69, 6.45, 270);
+
+		startChannel2 = pose(40.2755906, 8.7007874, 180);
+		channel2Shoot = pose(34, 122, 90);
+	}
+
+	public boolean isMirrored() {
+		return mirrored;
 	}
 
 	private Pose pose(double x, double y, double headingDegrees) {

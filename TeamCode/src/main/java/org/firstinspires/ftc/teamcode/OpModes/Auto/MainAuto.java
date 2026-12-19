@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerScoringSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState.EndStrategy;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GardenSub;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GoToShootChannel2Sub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GoToShootOnScoring;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.ShootingSub;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
@@ -55,12 +56,15 @@ public abstract class MainAuto extends StateMachineOpMode {
 		goToGarden,
 		goToGardenShooting,
 		pickFromFlowerAudience,
+		pickFromFlowerAudienceDirect,
 		pickFromFlowerScoring,
 		parkScoringPreLoadOnly,
 		parkScoring,
 		parkAudience,
+		parkAudienceDirect,
 		shoot,
-		GoToShootScoring;
+		GoToShootScoring,
+		goToShootChannel2;
 	}
 
 	List<State> autoStates;
@@ -130,7 +134,9 @@ public abstract class MainAuto extends StateMachineOpMode {
 			case pickFromFlowerScoring:
 				return flowerScoringSub();
 			case pickFromFlowerAudience:
-				return flowerAudienceSub();
+				return flowerAudienceSub(false);
+			case pickFromFlowerAudienceDirect:
+				return flowerAudienceSub(true);
 			case parkScoringPreLoadOnly:
 				return new FollowPathState(
 						ctx,
@@ -155,10 +161,18 @@ public abstract class MainAuto extends StateMachineOpMode {
 						EndStrategy.SETTLED,
 						start -> Paths.curve(start, ctx.poses().audienceParkControl, ctx.poses().audiencePark)
 								.linear(start, ctx.poses().audiencePark));
+			case parkAudienceDirect:
+				return new FollowPathState(
+						ctx,
+						"ParkAudienceDirectState",
+						EndStrategy.SETTLED,
+						start -> Paths.line(start, ctx.poses().audiencePark).linear(start, ctx.poses().audiencePark));
 			case shoot:
 				return shootingSub();
 			case GoToShootScoring:
 				return GoShootOnScoringSide();
+			case goToShootChannel2:
+				return new GoToShootChannel2Sub(ctx, flowerChopper, intakeNode, gate, shooterKicker);
 		}
 		return null;
 	}
@@ -175,8 +189,8 @@ public abstract class MainAuto extends StateMachineOpMode {
 		return new FlowerScoringSub(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
 	}
 
-	private Submachine flowerAudienceSub() {
-		return new FlowerAudienceSub(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
+	private Submachine flowerAudienceSub(boolean directApproach) {
+		return new FlowerAudienceSub(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator, directApproach);
 	}
 
 	private Submachine GoShootOnScoringSide() {

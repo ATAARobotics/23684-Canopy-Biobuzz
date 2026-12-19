@@ -4,6 +4,7 @@ import com.aaravlabs.safepedropathing.follower.Follower;
 import com.aaravlabs.safepedropathing.math.Pose;
 import com.aaravlabs.synapse.Orchestrator;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Config.FieldMap;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -57,6 +58,8 @@ public final class AutoContext {
 	}
 
 	public void logDriveTelemetry() {
+		double x = follower.pose().x();
+		telemetry.addData("Channel", FieldMap.channel(poses.isMirrored() ? FieldMap.mirror(x) : x));
 		telemetry.addData("Settled?", settledAtEnd());
 		telemetry.addData("Velocity", follower.tangentialVelocity());
 		telemetry.addData("Predicted Velocity", Constants.foresightConfig.velocityConstraint.get());

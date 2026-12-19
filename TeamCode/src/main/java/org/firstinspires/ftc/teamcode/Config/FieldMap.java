@@ -76,6 +76,13 @@ public final class FieldMap {
 		return 2.0 * MIDLINE - coordinate;
 	}
 
+	// Channel (1-6) of a red-relative X. Channels are 23.5 in wide and 23.5 itself is channel 1,
+	// so a boundary X belongs to the channel below it; the ceil plus clamp lands X=0 and X=141 in 1 and 6.
+	public static int channel(double redRelativeX) {
+		int channel = (int) Math.ceil(redRelativeX / 23.5);
+		return Math.max(1, Math.min(6, channel));
+	}
+
 	// Anchor for an alliance half. Blue plus scoring gives BLUE SCORING.
 	public static Cluster forCell(boolean blue, boolean scoring) {
 		String name = (blue ? "BLUE " : "RED ") + (scoring ? "SCORING" : "AUDIENCE");

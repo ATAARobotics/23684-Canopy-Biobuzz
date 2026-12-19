@@ -54,7 +54,9 @@ public final class GardenSub extends Submachine {
 				FollowPathState.EndStrategy.SETTLED,
 				start -> Paths.line(start, ctx.poses().pickupGarden).constant(start)));
 		garden.add(new WaitState("SettleCollect", 0.2));
-		garden.add(new InstantState("StopTransfer", () -> elevator.setPowerOverride(0.0)));
+		// Clear rather than latch 0.0: a latched override wins over the Elevator's auto-feed, so a
+		// shoot window after the garden would open the gate with the elevator held at zero.
+		garden.add(new InstantState("StopTransfer", () -> elevator.clearPowerOverride()));
 		// Clear the override so TeleOp owns the intake again, and zero the stick topic once so a
 		// held stick does not immediately re-intake.
 		garden.add(new InstantState("StopIntake", () -> {
