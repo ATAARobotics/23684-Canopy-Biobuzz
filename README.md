@@ -50,6 +50,12 @@ Or via package manager — see [dprint.dev/install](https://dprint.dev/install/)
 | `AGENTS.md` | Conventions for AI-assisted work |
 | `LICENSE`, `SECURITY.md` | License and security policy |
 
+## Recording runs with Engram
+
+TeleOp and Auto record every Synapse publish to a `.engram` file on the robot
+(`/sdcard/FIRST/engram/`), readable on a laptop with the engram-replay tool.
+See [`doc/ENGRAM.md`](doc/ENGRAM.md).
+
 ## Workflow
 
 - Branch off `main` for each change.
