@@ -92,21 +92,18 @@ public abstract class MainTeleOp extends SafeOpMode {
 		GamepadAdaptor.attach(orchestrator, gamepad1, "g1");
 		GamepadAdaptor.attach(orchestrator, gamepad2, "g2");
 
-		// g1 reset poses (audience/scoring/flower/parking), mirrored across both axes and heading for blue.
+		// g1 reset poses (right flower, left flower, parking), mirrored across both axes and heading for blue.
 		boolean blue = getTeam().isBlue();
 		pedro = new Pedro(
 				orchestrator,
 				safeMap,
 				getStartingPose(),
 				blue
-						? Poses.mirror(FieldMap.RESET_AUDIENCE)
-						: FieldMap.RESET_AUDIENCE,
+						? Poses.mirror(FieldMap.RESET_FLOWER_RIGHT)
+						: FieldMap.RESET_FLOWER_RIGHT,
 				blue
-						? Poses.mirror(FieldMap.RESET_SCORING)
-						: FieldMap.RESET_SCORING,
-				blue
-						? Poses.mirror(FieldMap.RESET_FLOWER)
-						: FieldMap.RESET_FLOWER,
+						? Poses.mirror(FieldMap.RESET_FLOWER_LEFT)
+						: FieldMap.RESET_FLOWER_LEFT,
 				blue
 						? Poses.mirror(FieldMap.RESET_PARKING)
 						: FieldMap.RESET_PARKING);
