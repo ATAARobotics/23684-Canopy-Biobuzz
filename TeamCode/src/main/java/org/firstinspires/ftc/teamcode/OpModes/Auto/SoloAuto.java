@@ -18,7 +18,7 @@ public abstract class SoloAuto extends MainAuto {
 	public void setRoute() {
 		addStep("Settle", 2);
 		addStep(AutoStates.shootPreload);
-//		addStep(AutoStates.goToGarden);
+		// 		addStep(AutoStates.goToGarden);
 		addStep(AutoStates.pickFromFlowerAudience);
 		addStep(AutoStates.GoToShootScoring);
 		addStep(AutoStates.pickFromFlowerScoring);
