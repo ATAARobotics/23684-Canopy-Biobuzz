@@ -53,6 +53,9 @@ public class Poses {
 	public final Pose thenShootScoring;
 	public final Pose audiencePark;
 	public final Pose audienceParkControl;
+	public final Pose audienceshoot;
+
+	public final Pose audiencePushPark1;
 
 	// Scoring half.
 	public final Pose startScoring;
@@ -83,6 +86,14 @@ public class Poses {
 	public final Pose fourthShootControl1;
 	public final Pose parkControl1;
 
+	public final Pose scoringToGardenThrough1;
+	public final Pose scoringToGardenThrough2;
+	public final Pose ScoringToGardenThrough3;
+	public final Pose ScoringToGardenThrough4;
+	public final Pose scoringToGardenSegment1Heading;
+	public final Pose scoringToGardenSegment2Start;
+	public final Pose scoringToGardenSegment2End;
+
 	public final Pose parkingZoneStart;
 	public final Pose parkingZoneAlliancePush;
 	public final Pose toFlowerScoringControl1;
@@ -106,11 +117,15 @@ public class Poses {
 		audienceFlowerIntake1 = pose(13.2, 42.5, 180);
 		audienceFlowerIntake2 = pose(15.2, 42.5, 180);
 		audienceFlowerLeave = pose(29.5, 42.5, 180);
-		toGarden = pose(8.16, 15.71, 270);
-		pickupGarden = pose(8.16, 6.75, 270);
+		toGarden = pose(8.16, 18.71, 270);
+		pickupGarden = pose(8.16, 10.75, 270);
 		thenShootScoring = pose(30, 30, 41.9168);
 		audiencePark = pose(14, 97.34, 0);
 		audienceParkControl = pose(3, 38.9097, 0);
+		audienceshoot = pose(33.74,11.15,180);
+
+
+		audiencePushPark1 = pose(8.54, 71.45,180);
 
 		startScoring = pose(61.69, 134.65, 270);
 		startScoringIntakeBack = pose(61.69, 141 - 8.45, 90);
@@ -121,6 +136,14 @@ public class Poses {
 		scoringPark = pose(14, 115.79, 90);
 		scoringParkControl1 = pose(52.0623, 99.3749, 0);
 		scoringParkControl2 = pose(32.0284, 126.9064, 0);
+
+		scoringToGardenThrough1 = pose(60.7618, 91.4451, 0);
+		scoringToGardenThrough2 = pose(60.7618, 0, 0);
+		ScoringToGardenThrough3 = pose(58.3628, 25.0021, 0);
+		ScoringToGardenThrough4 = pose(38.1448, 13.005, 0);
+		scoringToGardenSegment1Heading = pose(10.9958, 19.0565, 90);
+		scoringToGardenSegment2Start = pose(10.9958, 19.0565, 90);
+		scoringToGardenSegment2End = pose(10.9958, 19.0565, 270);
 
 		firstShoot = pose(56, 10, 180);
 		secondShootStart = pose(10, 10, 180);

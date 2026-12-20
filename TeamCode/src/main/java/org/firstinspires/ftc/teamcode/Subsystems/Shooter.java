@@ -32,8 +32,10 @@ public class Shooter extends Node {
 	private volatile double currentRPM = 0.0;
 	public static double STOP_POWER = 0.0;
 	public static int MIN_RPM = 80;
-	public static int RPM_TOLERANCE = 250;
+	public static int RPM_TOLERANCE = 50;
 	public boolean atRPM;
+
+	public boolean isRPMEnough;
 
 	private final String inputPrefix;
 	private final boolean refreshControllers;
@@ -85,6 +87,8 @@ public class Shooter extends Node {
 		// overshoots on the way up and can still be above target when the setpoint drops.
 		atRPM = (targetRPM > MIN_RPM) && (currentRPM >= targetRPM - RPM_TOLERANCE);
 
+		if(atRPM) isRPMEnough = true;
+
 		// Same pattern as the Turret: this 50 Hz control loop runs on the hardware
 		// thread, so it must not hand the write back to the gate executor, which would
 		// put an unknown gap between the velocity read and the write. It checks the
@@ -105,7 +109,7 @@ public class Shooter extends Node {
 
 		orchestrator.publish("shooter/currentRPM", currentRPM);
 		orchestrator.publish("shooter/targetRPM", targetRPM);
-		orchestrator.publish("shooter/atRPM", atRPM);
+		orchestrator.publish("shooter/atRPM", isRPMEnough);
 	}
 
 	/** Range-derived auto target RPM, clamped to the auto band. */
@@ -137,6 +141,7 @@ public class Shooter extends Node {
 		if ("g2".equals(inputPrefix)) {
 			orchestrator.publish("shooter/autoTarget", false);
 			targetRPM = 0;
+			isRPMEnough = false;
 		}
 	}
 }

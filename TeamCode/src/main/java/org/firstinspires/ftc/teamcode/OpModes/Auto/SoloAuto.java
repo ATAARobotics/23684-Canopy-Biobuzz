@@ -20,7 +20,7 @@ public abstract class SoloAuto extends MainAuto {
 		addStep(AutoStates.shootPreload);
 		// 		addStep(AutoStates.goToGarden);
 		addStep(AutoStates.pickFromFlowerAudience);
-		addStep(AutoStates.GoToShootScoring);
+		addStep(AutoStates.goToShootScoring);
 		addStep(AutoStates.pickFromFlowerScoring);
 		addStep(AutoStates.parkScoring);
 	}

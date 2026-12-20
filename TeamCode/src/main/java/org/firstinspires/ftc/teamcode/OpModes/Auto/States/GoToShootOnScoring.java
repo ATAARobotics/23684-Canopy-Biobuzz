@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
 import com.aaravlabs.autonomy.InstantState;
+import com.aaravlabs.autonomy.Parallel;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.safepedropathing.api.Paths;
 import java.util.Arrays;
@@ -27,12 +28,18 @@ public final class GoToShootOnScoring extends Submachine {
 		super(
 				"Go To Scoring",
 				Arrays.asList(
+						new Parallel("ToScoringFlowerState",
 						new FollowPathState(
 								ctx,
 								"ToScoringFlowerState",
 								FollowPathState.EndStrategy.NOT_FOLLOWING,
 								start -> Paths.curve(start, ctx.poses().firstFlowerControl1, ctx.poses().scoringFlowerIntake1)
 										.linear(start, ctx.poses().scoringFlowerIntake1)),
+								new InstantState(()->{
+									if(ctx.follower().completion() > 0.5)
+										ctx.orchestrator().publish("shooter/autoTarget", false);
+								})
+						),
 						new ShootingSub(ctx, gate, shooterKicker, intake, flowerChopper, true),
 						new FollowPathState(
 								ctx,

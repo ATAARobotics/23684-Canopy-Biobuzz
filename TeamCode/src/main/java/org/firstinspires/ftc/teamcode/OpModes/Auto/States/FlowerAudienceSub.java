@@ -104,7 +104,6 @@ public final class FlowerAudienceSub extends Submachine {
 										.constant(Math.toRadians(180)),
 								0.3),
 						new WaitState(0.2),
-						new InstantState("StopTransfer", () -> elevator.clearPowerOverride()),
 						new FollowPathState(
 								ctx,
 								"LeaveaudienceFlowerState",
@@ -112,6 +111,8 @@ public final class FlowerAudienceSub extends Submachine {
 								start -> Paths.line(start, ctx.poses().audienceFlowerLeave)
 										.constant(Math.toRadians(180))),
 						new InstantState("StopIntake", () -> intake.clearPowerOverride()),
-						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION))));
+						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION)),
+						new InstantState("StopTransfer", () -> elevator.clearPowerOverride())
+						));
 	}
 }
