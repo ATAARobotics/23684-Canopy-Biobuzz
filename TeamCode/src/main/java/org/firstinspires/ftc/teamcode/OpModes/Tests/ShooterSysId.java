@@ -50,18 +50,21 @@ public class ShooterSysId extends SysIdCharacterize {
 		shooter.run(m -> m.setPower(0.0));
 	}
 
-	// Shooter profile: the shared SysIdConfig defaults (4 V ramp, 6 V for 0.4 s) only reach
-	// ~1500 RPM on this flywheel, well below the 3100-3400 RPM operating band, and 1 s is not
-	// long enough to coast down between segments. Ramp to 9 V (~3500 RPM with the current
-	// feedforward) over 8 s, step at 12 V for 1.5 s to excite acceleration, coast 3 s.
+	// Shooter profile, sized from a logged run of the old defaults: a 4 V ramp peaked at only
+	// ~1070 RPM (implies ks ~1.5 V, kv ~0.0023 V/RPM, so ~4200-4500 RPM equilibrium at 12 V),
+	// and the flywheel's long time constant (~2 s) means velocity lags a ramp by hundreds of
+	// RPM. Ramp the full 12 V over 15 s so the quasistatic peak approaches 4000 RPM, and hold
+	// the 12 V dynamic step for 8 s so it spins past 4000 RPM even starting from the reverse
+	// coast. Fresh battery required: commanded volts above battery voltage clamp to full
+	// power and bias the fit.
 	@Override
 	protected double qsRampVolts() {
-		return 9.0;
+		return 12.0;
 	}
 
 	@Override
 	protected double qsRampSec() {
-		return 8.0;
+		return 15.0;
 	}
 
 	@Override
@@ -71,7 +74,7 @@ public class ShooterSysId extends SysIdCharacterize {
 
 	@Override
 	protected double stepSec() {
-		return 1.5;
+		return 8.0;
 	}
 
 	@Override

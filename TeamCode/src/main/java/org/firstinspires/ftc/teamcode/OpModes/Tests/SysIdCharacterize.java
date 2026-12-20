@@ -47,12 +47,14 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		final double volts;
 		final double pos;
 		final double vel;
+		final Seg seg;
 
-		Sample(double t, double volts, double pos, double vel) {
+		Sample(double t, double volts, double pos, double vel, Seg seg) {
 			this.t = t;
 			this.volts = volts;
 			this.pos = pos;
 			this.vel = vel;
+			this.seg = seg;
 		}
 	}
 
@@ -154,7 +156,7 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		double pos = readPosition();
 		double vel = readVelocity();
 		double t = (now - t0Nanos) * 1e-9;
-		samples.add(new Sample(t, volts, pos, vel));
+		samples.add(new Sample(t, volts, pos, vel, seg));
 
 		joinedTelemetry.addData("Segment", seg);
 		joinedTelemetry.addData("Volts", "%+.2f V  (power %+.2f)", volts, power);
@@ -269,8 +271,11 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 	}
 
 	/**
-	 * Ordinary least squares fit of V = ks·sign(v) + kv·v + ka·a. Acceleration is the backward difference
-	 * of velocity. Returns {ks, kv, ka}.
+	 * Ordinary least squares fit of V = ks·sign(v) + kv·v + ka·a over the powered (quasistatic/dynamic)
+	 * segments only. Acceleration is the backward difference of velocity. Returns {ks, kv, ka}.
+	 *
+	 * <p>Settle/coast samples are excluded: at 0 V the driver floats the motor, so coast-down is not
+	 * the powered model (no back-EMF braking current) and including it biases kv/ka.
 	 */
 	private double[] regress() {
 		double s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0;
@@ -290,6 +295,10 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 			prevT = s.t;
 			havePrev = true;
 
+			if (!isPowered(s.seg)) {
+				continue;
+			}
+
 			double sg = Math.signum(s.vel);
 			s00 += sg * sg;
 			s01 += sg * s.vel;
@@ -303,6 +312,19 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		}
 
 		return solve3(s00, s01, s02, s11, s12, s22, b0, b1, b2);
+	}
+
+	/** Whether a segment drives the mechanism (vs. settle/coast at 0 V). */
+	private static boolean isPowered(Seg s) {
+		switch (s) {
+			case QS_FWD:
+			case QS_REV:
+			case DYN_FWD:
+			case DYN_REV:
+				return true;
+			default:
+				return false;
+		}
 	}
 
 	/** Solve the symmetric 3×3 normal equations with Gaussian elimination + partial pivoting. */
