@@ -85,7 +85,7 @@ public class Gate extends Node {
 			}
 			if (!changed) {
 				// Still at RPM: open the moment the grace period elapses.
-				if (atTarget && atRpmSinceNanos != 0 && isHolding(nanos())) {
+				if (atTarget && atRpmSinceNanos != 0 && !isHolding(nanos())) {
 					sync();
 				}
 				return;
@@ -119,12 +119,14 @@ public class Gate extends Node {
 			atRpmSinceNanos = now;
 		}
 
-		// TODO: identify issues with the gate not auto-opening
-		// 		if (isHolding(now)) {
-		// 			close();
-		// 		} else {
-		// 			open();
-		// 		}
+		if (isHolding(now)) {
+			close();
+		} else if (!isOpen()) {
+			// sync() is reached on every tick once the grace period has elapsed, so only
+			// act on the transition: re-opening would republish gate/open and rewrite the
+			// servo at tick rate for the whole shot.
+			open();
+		}
 	}
 
 	/** Whether the grace period that starts when the Shooter reached RPM is still running. */

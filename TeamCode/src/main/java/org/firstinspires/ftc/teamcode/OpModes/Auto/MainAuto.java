@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.AlliancePushPark;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.AutoContext;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FeedCoordinator;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerAudienceSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerScoringSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState;
@@ -131,23 +132,23 @@ public abstract class MainAuto extends StateMachineOpMode {
 			case shootPreload:
 				return shootingSub();
 			case leaveScoring:
-				return new FollowPathState(
+				return idleLeg(new FollowPathState(
 						ctx,
 						"LeaveScoringState",
 						EndStrategy.AT_PARAMETRIC_END,
-						start -> Paths.line(start, ctx.poses().scoringFlowerLeave).constant(start));
+						start -> Paths.line(start, ctx.poses().scoringFlowerLeave).constant(start)));
 			case leaveAudience:
-				return new FollowPathState(
+				return idleLeg(new FollowPathState(
 						ctx,
 						"LeaveAudienceState",
 						EndStrategy.AT_PARAMETRIC_END,
-						start -> Paths.line(start, ctx.poses().audienceLeave).constant(start));
+						start -> Paths.line(start, ctx.poses().audienceLeave).constant(start)));
 			case leavePushAlliance:
-				return new FollowPathState(
+				return idleLeg(new FollowPathState(
 						ctx,
 						"LeavePushAlliance",
 						EndStrategy.SETTLED,
-						start -> Paths.line(start, ctx.poses().parkingZoneAlliancePush).constant(start));
+						start -> Paths.line(start, ctx.poses().parkingZoneAlliancePush).constant(start)));
 			case goToGarden:
 				return gardenSub(false);
 			case goToGardenShooting:
@@ -157,7 +158,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 			case pickFromFlowerAudience:
 				return flowerAudienceSub();
 			case parkScoringPreLoadOnly:
-				return new FollowPathState(
+				return idleLeg(new FollowPathState(
 						ctx,
 						"PreloadParkScoringState",
 						EndStrategy.SETTLED,
@@ -166,20 +167,20 @@ public abstract class MainAuto extends StateMachineOpMode {
 								ctx.poses().scoringParkControl1,
 								ctx.poses().scoringParkControl2,
 								ctx.poses().scoringPark)
-								.constant(start));
+								.constant(start)));
 			case parkScoring:
-				return new FollowPathState(
+				return idleLeg(new FollowPathState(
 						ctx,
 						"ParkScoringState",
 						EndStrategy.SETTLED,
-						start -> Paths.line(start, ctx.poses().scoringPark).constant(start));
+						start -> Paths.line(start, ctx.poses().scoringPark).constant(start)));
 			case parkAudience:
-				return new FollowPathState(
+				return idleLeg(new FollowPathState(
 						ctx,
 						"ParkAudienceState",
 						EndStrategy.SETTLED,
 						start -> Paths.curve(start, ctx.poses().audienceParkControl, ctx.poses().audiencePark)
-								.linear(start, ctx.poses().audiencePark));
+								.linear(start, ctx.poses().audiencePark)));
 			case shoot:
 				return shootingSub();
 			case goToShootScoring:
@@ -193,27 +194,35 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine shootingSub() {
-		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, elevator, flowerChopper, false);
+		return new ShootingSub(ctx, gate, shooterKicker, flowerChopper);
 	}
 
 	private Submachine gardenSub(boolean shooting) {
-		return new GardenSub(ctx, gate, shooterKicker, intakeNode, flowerChopper, elevator, shooting);
+		return new GardenSub(ctx, gate, shooterKicker, flowerChopper, shooting);
 	}
 
 	private Submachine flowerScoringSub() {
-		return new FlowerScoringSub(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
+		return new FlowerScoringSub(ctx, flowerChopper, gate, shooterKicker);
 	}
 
 	private Submachine flowerAudienceSub() {
-		return new FlowerAudienceSub(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
+		return new FlowerAudienceSub(ctx, flowerChopper);
 	}
 
 	private Submachine GoShootOnScoringSide() {
-		return new GoToShootOnScoring(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
+		return new GoToShootOnScoring(ctx, flowerChopper, gate, shooterKicker);
 	}
 
-	private Submachine GoShootOnAudienceSide() {
-		return new GoShootAudienceSideSub(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
+	/**
+	 * A plain transit/parking leg with the feed idle for its duration, so a phase's powers
+	 * (or a remembered depart floor) never leak into a leg that asked for neither.
+	 */
+	private State idleLeg(FollowPathState leg) {
+		return ctx.feed().hold(FeedCoordinator.Phase.IDLE, leg);
+	}
+
+	private Submachine GoShootOnAudienceSide(){
+		return new GoShootAudienceSideSub(ctx, flowerChopper, gate, shooterKicker);
 	}
 
 	private Submachine PushAlliencePark() {
@@ -269,7 +278,6 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 		// A previous match's final pose must not leak into this run; it is re-recorded as the
 		// route drives and read by the TeleOp that follows.
-
 		Poses.clearFinalPose();
 
 		follower = Constants.create(safeMap);
@@ -314,6 +322,10 @@ public abstract class MainAuto extends StateMachineOpMode {
 		// Auto drives the elevator through its override, like the Hood.
 		elevator = new Elevator(orchestrator, safeMap.device(DcMotorEx.class, "elevator"));
 		orchestrator.registerNode("elevator", elevator);
+
+		// The states tag their legs with feed phases through this; it owns every intake and
+		// elevator override auto sets from here on.
+		ctx.setFeed(new FeedCoordinator(intakeNode, elevator));
 
 		// The OpMode's alliance decides which HIVE cell the turret aims at, so the auto is right
 		// without any Panels alliance switch being set to match.
