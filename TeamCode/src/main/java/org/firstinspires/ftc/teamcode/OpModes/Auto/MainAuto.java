@@ -21,6 +21,7 @@ import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState.EndStr
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GardenSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GoToShootOnScoring;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.ShootingSub;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.States.WaitForTipState;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 import org.firstinspires.ftc.teamcode.Subsystems.FlowerChopper;
@@ -31,7 +32,11 @@ import org.firstinspires.ftc.teamcode.Subsystems.MatchGate;
 import org.firstinspires.ftc.teamcode.Subsystems.RGBIndicatior;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
+import org.firstinspires.ftc.teamcode.Subsystems.TipDetection;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.AprilTagVision;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.PointOfInterest;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.VisionCameraPose;
 import org.firstinspires.ftc.teamcode.Utils.Team;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -48,6 +53,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	private static final double HOOD_RELEASE_POSITION = 0.20;
 
 	public enum AutoStates {
+		waitForTip,
 		shootPreload,
 		leaveScoring,
 		leaveAudience,
@@ -76,6 +82,8 @@ public abstract class MainAuto extends StateMachineOpMode {
 	private ShooterKicker shooterKicker;
 	private RGBIndicatior rgbIndicatior;
 	private Hood hood;
+	private AprilTagVision vision;
+	private TipDetection tipDetection;
 	private Turret turret;
 
 	private FlowerChopper flowerChopper;
@@ -103,6 +111,8 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 	private State getState(AutoStates state) {
 		switch (state) {
+			case waitForTip:
+				return new WaitForTipState(ctx);
 			case shootPreload:
 				return shootingSub();
 			case leaveScoring:
@@ -267,6 +277,16 @@ public abstract class MainAuto extends StateMachineOpMode {
 				"g2",
 				allianceLetter);
 		orchestrator.registerNode("turret", turret);
+
+		// Same vision stack TeleOp runs. TipDetection subscribes to vision/targets, so the camera has to
+		// exist here too; it only reads cluster names/flags plus the follower pose, so the assumed-zero
+		// robot heading (no Pedro node publishes it in auto) does not affect it.
+		vision = new AprilTagVision(
+				orchestrator, safeMap.raw(), new VisionCameraPose(), new PointOfInterest("AIM"), allianceLetter);
+		orchestrator.registerNode("vision", vision);
+
+		tipDetection = new TipDetection(orchestrator, follower);
+		orchestrator.registerNode("tipDetection", tipDetection);
 
 		flowerChopper = new FlowerChopper(orchestrator, safeMap.device(Servo.class, "flowerChopper"));
 		orchestrator.registerNode("flowerChopper", flowerChopper);
