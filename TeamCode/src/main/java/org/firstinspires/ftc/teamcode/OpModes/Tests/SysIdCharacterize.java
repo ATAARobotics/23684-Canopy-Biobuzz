@@ -58,6 +58,9 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		}
 	}
 
+	/** Half-window (samples) for the central-difference acceleration in {@link #regress()}. */
+	private static final int ACCEL_WINDOW = 10;
+
 	private final List<Sample> samples = new ArrayList<>();
 
 	private JoinedTelemetry joinedTelemetry;
@@ -253,8 +256,8 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		// added straight to motor power (Shooter) consume these units, not volts.
 		double avgBattery = batterySamples > 0 ? batterySum / batterySamples : 12.0;
 		joinedTelemetry.addData("ks duty", "%.4f", ks / avgBattery);
-		joinedTelemetry.addData("kv duty", "%.6f", kv / avgBattery);
-		joinedTelemetry.addData("ka duty", "%.6f", ka / avgBattery);
+		joinedTelemetry.addData("kv duty", "%.8f", kv / avgBattery);
+		joinedTelemetry.addData("ka duty", "%.8f", ka / avgBattery);
 		if (csvPath != null) {
 			joinedTelemetry.addData("csv", csvPath);
 		}
@@ -272,7 +275,11 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 
 	/**
 	 * Ordinary least squares fit of V = ks·sign(v) + kv·v + ka·a over the powered (quasistatic/dynamic)
-	 * segments only. Acceleration is the backward difference of velocity. Returns {ks, kv, ka}.
+	 * segments only. Returns {ks, kv, ka}.
+	 *
+	 * <p>Acceleration is a central difference of velocity over ±{@link #ACCEL_WINDOW} samples
+	 * (~±0.1 s): a one-step backward difference amplifies the quantized, laggy velocity signal
+	 * (42.9 RPM steps on the shooter) into huge acceleration spikes that collapse the fit.
 	 *
 	 * <p>Settle/coast samples are excluded: at 0 V the driver floats the motor, so coast-down is not
 	 * the powered model (no back-EMF braking current) and including it biases kv/ka.
@@ -280,24 +287,17 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 	private double[] regress() {
 		double s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0;
 		double b0 = 0, b1 = 0, b2 = 0;
-		boolean havePrev = false;
-		double prevV = 0, prevT = 0;
 
-		for (Sample s : samples) {
-			double a = 0.0;
-			if (havePrev) {
-				double dt = s.t - prevT;
-				if (dt > 1e-6) {
-					a = (s.vel - prevV) / dt;
-				}
-			}
-			prevV = s.vel;
-			prevT = s.t;
-			havePrev = true;
-
+		for (int i = 0; i < samples.size(); i++) {
+			Sample s = samples.get(i);
 			if (!isPowered(s.seg)) {
 				continue;
 			}
+
+			int lo = Math.max(0, i - ACCEL_WINDOW);
+			int hi = Math.min(samples.size() - 1, i + ACCEL_WINDOW);
+			double dt = samples.get(hi).t - samples.get(lo).t;
+			double a = dt > 1e-6 ? (samples.get(hi).vel - samples.get(lo).vel) / dt : 0.0;
 
 			double sg = Math.signum(s.vel);
 			s00 += sg * sg;
