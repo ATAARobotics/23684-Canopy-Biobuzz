@@ -1,66 +1,53 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
-import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.State;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
 import com.aaravlabs.safepedropathing.api.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;
-import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
 /**
- * The garden route: drive to the garden, run one shoot window if asked, then hold intake and
- * transfer on for the collect drive and switch both off when the drive settles. The shoot window
- * tears itself down (gate closed, kicker held at zero, target dropped) before the collect drive
- * starts, so the wheel coasting down never overlaps the drive with a mechanism still commanded on.
+ * The garden route, in standardized feed phases (see {@link FeedCoordinator}): drive to the
+ * garden pre-running the intake (or staging the elevator, when it shoots from there), run one
+ * shoot window if asked, then collect at full power. Each phase is a {@code HoldWhile}
+ * around its leg, so the powers end with the leg that asked for them; the shoot window tears
+ * itself down before the collect starts, so the coasting wheel never overlaps a drive with a
+ * mechanism still commanded on.
  */
 public final class GardenSub extends Submachine {
 
-	public GardenSub(
-			AutoContext ctx,
-			Gate gate,
-			ShooterKicker shooterKicker,
-			Intake intake,
-			Elevator elevator,
-			boolean shooting) {
-		super("Garden", steps(ctx, gate, shooterKicker, intake, elevator, shooting));
+	public GardenSub(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, boolean shooting) {
+		super("Garden", steps(ctx, gate, shooterKicker, shooting));
 	}
 
-	private static List<State> steps(
-			AutoContext ctx,
-			Gate gate,
-			ShooterKicker shooterKicker,
-			Intake intake,
-			Elevator elevator,
-			boolean shooting) {
+	private static List<State> steps(AutoContext ctx, Gate gate, ShooterKicker shooterKicker, boolean shooting) {
 		List<State> garden = new ArrayList<>();
-		garden.add(new FollowPathState(
-				ctx,
-				"GotoGarden",
-				FollowPathState.EndStrategy.SETTLED,
-				start -> Paths.line(start, ctx.poses().toGarden).linear(start, ctx.poses().toGarden)));
+		garden.add(ctx.feed()
+				.hold(
+						shooting ? FeedCoordinator.Phase.TO_SHOOT : FeedCoordinator.Phase.TO_INTAKE,
+						new FollowPathState(
+								ctx,
+								"GotoGarden",
+								FollowPathState.EndStrategy.SETTLED,
+								start -> Paths.line(start, ctx.poses().toGarden).linear(start, ctx.poses().toGarden))));
 		if (shooting) {
 			garden.add(new ShootWindowSub(ctx, gate, shooterKicker));
 		}
-		garden.add(new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)));
-		garden.add(new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)));
-		garden.add(new FollowPathState(
-				ctx,
-				"CollectGarden",
-				FollowPathState.EndStrategy.SETTLED,
-				start -> Paths.line(start, ctx.poses().pickupGarden).constant(start)));
-		garden.add(new WaitState("SettleCollect", 0.2));
-		garden.add(new InstantState("StopTransfer", () -> elevator.setPowerOverride(0.0)));
-		// Clear the override so TeleOp owns the intake again, and zero the stick topic once so a
-		// held stick does not immediately re-intake.
-		garden.add(new InstantState("StopIntake", () -> {
-			intake.clearPowerOverride();
-			ctx.orchestrator().publish("g2/left_stick_y", 0.0f);
-		}));
+		garden.add(ctx.feed()
+				.hold(
+						FeedCoordinator.Phase.AT_INTAKE,
+						new Submachine(
+								"CollectGarden",
+								new FollowPathState(
+										ctx,
+										"CollectGardenDrive",
+										FollowPathState.EndStrategy.SETTLED,
+										start -> Paths.line(start, ctx.poses().pickupGarden)
+												.constant(start)),
+								new WaitState("SettleCollect", 0.2))));
 		return garden;
 	}
 }

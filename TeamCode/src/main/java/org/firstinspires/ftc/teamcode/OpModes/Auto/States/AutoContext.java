@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 import com.aaravlabs.safepedropathing.follower.Follower;
 import com.aaravlabs.safepedropathing.math.Pose;
 import com.aaravlabs.synapse.Orchestrator;
+import java.util.Objects;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -17,6 +18,10 @@ public final class AutoContext {
 
 	// Where the next path starts. Only advanceTo() moves it.
 	private Pose lastPose;
+
+	// The feed-train phase owner. Set by MainAuto once the intake and elevator nodes exist,
+	// which is after this context is built; every state that tags a leg with a phase needs it.
+	private FeedCoordinator feed;
 
 	public AutoContext(Follower follower, Poses poses, Orchestrator orchestrator, Telemetry telemetry, Pose lastPose) {
 		this.follower = follower;
@@ -48,6 +53,16 @@ public final class AutoContext {
 
 	public void advanceTo(Pose pose) {
 		lastPose = pose;
+	}
+
+	/** Hands this context the feed coordinator the states tag their legs with. */
+	public void setFeed(FeedCoordinator feed) {
+		this.feed = feed;
+	}
+
+	/** The feed coordinator owning intake/elevator phase powers for this route. */
+	public FeedCoordinator feed() {
+		return Objects.requireNonNull(feed, "no feed coordinator set on this context");
 	}
 
 	/** Whether the follower is slow enough and close enough to its endpoint to call the move done. */
