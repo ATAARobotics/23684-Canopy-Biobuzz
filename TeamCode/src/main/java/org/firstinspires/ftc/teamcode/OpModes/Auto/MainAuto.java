@@ -21,6 +21,7 @@ import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState.EndStr
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GardenSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GoToShootOnScoring;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.ShootingSub;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.States.WaitForTipState;
 import org.firstinspires.ftc.teamcode.Subsystems.BulkCache;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 import org.firstinspires.ftc.teamcode.Subsystems.FlowerChopper;
@@ -52,6 +53,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	private static final double HOOD_RELEASE_POSITION = 0.20;
 
 	public enum AutoStates {
+		waitForTip,
 		shootPreload,
 		leaveScoring,
 		leaveAudience,
@@ -109,6 +111,8 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 	private State getState(AutoStates state) {
 		switch (state) {
+			case waitForTip:
+				return new WaitForTipState(ctx);
 			case shootPreload:
 				return shootingSub();
 			case leaveScoring:
