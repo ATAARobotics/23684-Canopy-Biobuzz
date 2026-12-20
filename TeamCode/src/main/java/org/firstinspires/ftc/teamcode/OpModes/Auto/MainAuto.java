@@ -31,7 +31,11 @@ import org.firstinspires.ftc.teamcode.Subsystems.MatchGate;
 import org.firstinspires.ftc.teamcode.Subsystems.RGBIndicatior;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
+import org.firstinspires.ftc.teamcode.Subsystems.TipDetection;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.AprilTagVision;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.PointOfInterest;
+import org.firstinspires.ftc.teamcode.Subsystems.Vision.VisionCameraPose;
 import org.firstinspires.ftc.teamcode.Utils.Team;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -76,6 +80,8 @@ public abstract class MainAuto extends StateMachineOpMode {
 	private ShooterKicker shooterKicker;
 	private RGBIndicatior rgbIndicatior;
 	private Hood hood;
+	private AprilTagVision vision;
+	private TipDetection tipDetection;
 	private Turret turret;
 
 	private FlowerChopper flowerChopper;
@@ -267,6 +273,16 @@ public abstract class MainAuto extends StateMachineOpMode {
 				"g2",
 				allianceLetter);
 		orchestrator.registerNode("turret", turret);
+
+		// Same vision stack TeleOp runs. TipDetection subscribes to vision/targets, so the camera has to
+		// exist here too; it only reads cluster names/flags plus the follower pose, so the assumed-zero
+		// robot heading (no Pedro node publishes it in auto) does not affect it.
+		vision = new AprilTagVision(
+				orchestrator, safeMap.raw(), new VisionCameraPose(), new PointOfInterest("AIM"), allianceLetter);
+		orchestrator.registerNode("vision", vision);
+
+		tipDetection = new TipDetection(orchestrator, follower);
+		orchestrator.registerNode("tipDetection", tipDetection);
 
 		flowerChopper = new FlowerChopper(orchestrator, safeMap.device(Servo.class, "flowerChopper"));
 		orchestrator.registerNode("flowerChopper", flowerChopper);

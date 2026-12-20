@@ -25,6 +25,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Pedro;
 import org.firstinspires.ftc.teamcode.Subsystems.RGBIndicatior;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
+import org.firstinspires.ftc.teamcode.Subsystems.TipDetection;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.AprilTagVision;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.PointOfInterest;
@@ -53,6 +54,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 	private BulkCache bulkCache;
 	private Pedro pedro;
 	private AprilTagVision vision;
+	private TipDetection tipDetection;
 	private Turret turret;
 	private AngleLockedTurret angleLockedTurret;
 	private Elevator elevatorNode;
@@ -119,6 +121,10 @@ public abstract class MainTeleOp extends SafeOpMode {
 		vision = new AprilTagVision(
 				orchestrator, safeMap.raw(), cameraPose, poi, getTeam().allianceLetter());
 		orchestrator.registerNode("vision", vision);
+
+		// TipDetection subscribes to vision/targets and reads the pose from the same follower the turret uses.
+		tipDetection = new TipDetection(orchestrator, pedro.follower());
+		orchestrator.registerNode("tipDetection", tipDetection);
 
 		// Turret shares the intake motor as its encoder, as in MainAuto, and aims from the follower.
 		// TurretConfig.useAngleLockedTurret swaps in the angle-locked band-aid instead.
@@ -260,6 +266,7 @@ public abstract class MainTeleOp extends SafeOpMode {
 						.getLatestValue("beamBreak/Game Object Count", Integer.class)
 						.orElse(0));
 		vision.publishTelemetry(telemetry);
+		tipDetection.publishTelemetry(telemetry);
 
 		if (turret != null) {
 			turret.publishTelemetry(telemetry);
