@@ -192,6 +192,13 @@ class Route:
             )
         elif state == "transitWestLaneNorth":
             self.leg("TransitWestLaneNorth", p("westLaneNorth"), color="#64748b")
+        elif state == "goToAudienceFlowerLeaveKeepHeading":
+            self.leg(
+                "ToAudienceFlowerLeaveKeepHeading",
+                p("audienceFlowerLeave"),
+                heading=("constant", cur[2]),
+                color="#64748b",
+            )
         elif state == "goToAudienceFlowerLeave":
             self.leg("ToAudienceFlowerLeave", p("audienceFlowerLeave"), color="#64748b")
         elif state == "blindWallSweep":

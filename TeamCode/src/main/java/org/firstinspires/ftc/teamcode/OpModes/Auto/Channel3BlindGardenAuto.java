@@ -22,7 +22,7 @@ public abstract class Channel3BlindGardenAuto extends MainAuto {
 		addStep(AutoStates.shoot);
 		addStep(AutoStates.transitWestLaneNorth);
 		addStep(AutoStates.goToGarden);
-		addStep(AutoStates.goToAudienceFlowerLeave);
+		addStep(AutoStates.goToAudienceFlowerLeaveKeepHeading);
 		addStep(AutoStates.goToShootChannel3);
 		addStep(AutoStates.parkAudienceDirect);
 	}

@@ -318,7 +318,7 @@
     {
       "id": "BlueChannel3Auto-line-16",
       "color": "#64748b",
-      "name": "ToAudienceFlowerLeave",
+      "name": "ToAudienceFlowerLeaveKeepHeading",
       "locked": false,
       "kind": "atomic",
       "endPoint": {
@@ -327,9 +327,8 @@
       },
       "controlPoints": [],
       "heading": {
-        "type": "linear",
-        "startDeg": 90.0,
-        "endDeg": 0.0
+        "type": "constant",
+        "degrees": 90.0
       },
       "waitBeforeMs": 0,
       "waitBeforeName": "",

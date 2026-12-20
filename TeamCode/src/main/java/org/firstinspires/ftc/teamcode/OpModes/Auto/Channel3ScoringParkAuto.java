@@ -20,7 +20,7 @@ public abstract class Channel3ScoringParkAuto extends MainAuto {
 		addStep(AutoStates.goToShootChannel3);
 		addStep(AutoStates.transitWestLaneNorth);
 		addStep(AutoStates.goToGarden);
-		addStep(AutoStates.goToAudienceFlowerLeave);
+		addStep(AutoStates.goToAudienceFlowerLeaveKeepHeading);
 		addStep(AutoStates.goToShootChannel3);
 		addStep(AutoStates.parkScoring);
 	}

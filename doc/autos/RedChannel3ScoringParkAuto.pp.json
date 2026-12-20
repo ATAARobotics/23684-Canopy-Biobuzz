@@ -318,7 +318,7 @@
     {
       "id": "RedChannel3ScoringParkAuto-line-16",
       "color": "#64748b",
-      "name": "ToAudienceFlowerLeave",
+      "name": "ToAudienceFlowerLeaveKeepHeading",
       "locked": false,
       "kind": "atomic",
       "endPoint": {
@@ -327,9 +327,8 @@
       },
       "controlPoints": [],
       "heading": {
-        "type": "linear",
-        "startDeg": 270.0,
-        "endDeg": 180.0
+        "type": "constant",
+        "degrees": 270.0
       },
       "waitBeforeMs": 0,
       "waitBeforeName": "",

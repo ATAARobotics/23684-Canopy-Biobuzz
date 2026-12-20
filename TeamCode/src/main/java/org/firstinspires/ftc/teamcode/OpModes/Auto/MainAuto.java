@@ -90,6 +90,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		blindCrossChannel2Audience,
 		blindWallSweep,
 		goToAudienceFlowerLeave,
+		goToAudienceFlowerLeaveKeepHeading,
 		transitWestLaneNorth;
 	}
 
@@ -250,6 +251,27 @@ public abstract class MainAuto extends StateMachineOpMode {
 						"TransitWestLaneNorthState",
 						EndStrategy.NOT_FOLLOWING,
 						start -> Paths.line(start, ctx.poses().westLaneNorth).linear(start, ctx.poses().westLaneNorth)));
+			case goToAudienceFlowerLeaveKeepHeading:
+				// Same transit, but keep the heading the robot arrives with instead of turning
+
+
+				// to the leave pose's heading: coming out of the garden corner, a linear
+
+
+				// heading change sweeps the body's diagonal through the walls while the centre
+
+
+				// is still in the corner. Keeping the garden heading (south) until the flower
+
+
+				// leave pose, far from any wall, avoids the sweep.
+
+
+				return idleLeg(new FollowPathState(
+						ctx,
+						"ToAudienceFlowerLeaveKeepHeadingState",
+						EndStrategy.NOT_FOLLOWING,
+						start -> Paths.line(start, ctx.poses().audienceFlowerLeave).constant(start)));
 			case goToAudienceFlowerLeave:
 				// Transit only (feed idle): puts the robot at the audience flower's leave pose,
 

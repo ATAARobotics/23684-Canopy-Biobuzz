@@ -251,7 +251,7 @@
     {
       "id": "BlueChannel1Auto-line-13",
       "color": "#64748b",
-      "name": "ToAudienceFlowerLeave",
+      "name": "ToAudienceFlowerLeaveKeepHeading",
       "locked": false,
       "kind": "atomic",
       "endPoint": {
@@ -260,9 +260,8 @@
       },
       "controlPoints": [],
       "heading": {
-        "type": "linear",
-        "startDeg": 90.0,
-        "endDeg": 0.0
+        "type": "constant",
+        "degrees": 90.0
       },
       "waitBeforeMs": 2000,
       "waitBeforeName": "Shoot",
@@ -313,7 +312,7 @@
     {
       "id": "BlueChannel1Auto-line-16",
       "color": "#64748b",
-      "name": "ToAudienceFlowerLeave",
+      "name": "ToAudienceFlowerLeaveKeepHeading",
       "locked": false,
       "kind": "atomic",
       "endPoint": {
@@ -322,9 +321,8 @@
       },
       "controlPoints": [],
       "heading": {
-        "type": "linear",
-        "startDeg": 90.0,
-        "endDeg": 0.0
+        "type": "constant",
+        "degrees": 90.0
       },
       "waitBeforeMs": 0,
       "waitBeforeName": "",
