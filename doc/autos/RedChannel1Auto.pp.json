@@ -1,0 +1,626 @@
+{
+  "version": "2.0.0",
+  "startPoint": {
+    "x": 30.2244,
+    "y": 8.7008,
+    "headingDeg": 180.0
+  },
+  "lines": [
+    {
+      "id": "RedChannel1Auto-line-1",
+      "color": "#f59e0b",
+      "name": "ToAudienceFlowerLeave",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 29.5,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 180.0,
+        "endDeg": 180.0
+      },
+      "waitBeforeMs": 4000,
+      "waitBeforeName": "Settle+Shoot",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-2",
+      "color": "#22c55e",
+      "name": "ToAudienceFlower",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 13.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 300,
+      "waitBeforeName": "SettleChopper",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-3",
+      "color": "#22c55e",
+      "name": "Wiggle1",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 15.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-4",
+      "color": "#22c55e",
+      "name": "Wiggle2",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 13.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-5",
+      "color": "#22c55e",
+      "name": "Wiggle3",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 15.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-6",
+      "color": "#22c55e",
+      "name": "Wiggle4",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 13.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-7",
+      "color": "#22c55e",
+      "name": "Wiggle5",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 15.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-8",
+      "color": "#22c55e",
+      "name": "Wiggle6",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 13.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-9",
+      "color": "#22c55e",
+      "name": "Wiggle7",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 15.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-10",
+      "color": "#22c55e",
+      "name": "Wiggle8",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 13.2,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-11",
+      "color": "#64748b",
+      "name": "LeaveAudienceFlower",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 29.5,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 180.0
+      },
+      "waitBeforeMs": 200,
+      "waitBeforeName": "SettleWiggle",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-12",
+      "color": "#f59e0b",
+      "name": "ToChannel1Shoot",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 12.0,
+        "y": 122.0
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 180.0,
+        "endDeg": 270.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-13",
+      "color": "#64748b",
+      "name": "ToAudienceFlowerLeave",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 29.5,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270.0,
+        "endDeg": 180.0
+      },
+      "waitBeforeMs": 2000,
+      "waitBeforeName": "Shoot",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-14",
+      "color": "#f59e0b",
+      "name": "ToGarden",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 8.16,
+        "y": 15.71
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 180.0,
+        "endDeg": 270.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-15",
+      "color": "#22c55e",
+      "name": "CollectGarden",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 8.16,
+        "y": 6.75
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 270.0
+      },
+      "waitBeforeMs": 200,
+      "waitBeforeName": "SettleCollect",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-16",
+      "color": "#64748b",
+      "name": "ToAudienceFlowerLeave",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 29.5,
+        "y": 42.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270.0,
+        "endDeg": 180.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-17",
+      "color": "#f59e0b",
+      "name": "ToChannel1Shoot",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 12.0,
+        "y": 122.0
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 180.0,
+        "endDeg": 270.0
+      },
+      "waitBeforeMs": 0,
+      "waitBeforeName": "",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    },
+    {
+      "id": "RedChannel1Auto-line-18",
+      "color": "#3b82f6",
+      "name": "ParkAudienceDirect",
+      "locked": false,
+      "kind": "atomic",
+      "endPoint": {
+        "x": 14.0,
+        "y": 97.34
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270.0,
+        "endDeg": 0.0
+      },
+      "waitBeforeMs": 2000,
+      "waitBeforeName": "Shoot",
+      "waitAfterMs": 0,
+      "waitAfterName": ""
+    }
+  ],
+  "shapes": [
+    {
+      "id": "biobuzz-red-hive",
+      "name": "Red HIVE",
+      "vertices": [
+        {
+          "x": 46,
+          "y": 50
+        },
+        {
+          "x": 48.6,
+          "y": 50
+        },
+        {
+          "x": 48.6,
+          "y": 91.4
+        },
+        {
+          "x": 46,
+          "y": 91.4
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    },
+    {
+      "id": "biobuzz-blue-hive",
+      "name": "Blue HIVE",
+      "vertices": [
+        {
+          "x": 96.5,
+          "y": 50
+        },
+        {
+          "x": 93.9,
+          "y": 50
+        },
+        {
+          "x": 93.9,
+          "y": 91.4
+        },
+        {
+          "x": 96.5,
+          "y": 91.4
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-top",
+      "name": "Scoring-Side FLOWER",
+      "vertices": [
+        {
+          "x": 43.4,
+          "y": 141.5
+        },
+        {
+          "x": 50.1,
+          "y": 141.5
+        },
+        {
+          "x": 50.1,
+          "y": 139.4
+        },
+        {
+          "x": 46.75,
+          "y": 137.7
+        },
+        {
+          "x": 43.4,
+          "y": 139.4
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    },
+    {
+      "id": "biobuzz-flower-right",
+      "name": "Blue Alliance FLOWER",
+      "vertices": [
+        {
+          "x": 141.5,
+          "y": 98.1
+        },
+        {
+          "x": 139.4,
+          "y": 98.1
+        },
+        {
+          "x": 137.7,
+          "y": 94.75
+        },
+        {
+          "x": 139.4,
+          "y": 91.4
+        },
+        {
+          "x": 141.5,
+          "y": 91.4
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-bottom",
+      "name": "Audience-Side FLOWER",
+      "vertices": [
+        {
+          "x": 91.15,
+          "y": 0
+        },
+        {
+          "x": 97.8,
+          "y": 0
+        },
+        {
+          "x": 97.8,
+          "y": 2.1
+        },
+        {
+          "x": 94.5,
+          "y": 3.8
+        },
+        {
+          "x": 91.15,
+          "y": 2.1
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-left",
+      "name": "Red Alliance FLOWER",
+      "vertices": [
+        {
+          "x": 0,
+          "y": 50.35
+        },
+        {
+          "x": 2.1,
+          "y": 50.35
+        },
+        {
+          "x": 3.8,
+          "y": 47
+        },
+        {
+          "x": 2.1,
+          "y": 43.65
+        },
+        {
+          "x": 0,
+          "y": 43.65
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-1"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-2"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-3"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-4"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-5"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-6"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-7"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-8"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-9"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-10"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-11"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-12"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-13"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-14"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-15"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-16"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-17"
+    },
+    {
+      "kind": "path",
+      "lineId": "RedChannel1Auto-line-18"
+    }
+  ],
+  "fieldPoints": [],
+  "robot": {
+    "forwardVelocity": 75,
+    "strafeVelocity": 65,
+    "aVelocity": 3.141592653589793,
+    "kFriction": 0.1,
+    "rLength": 16,
+    "rWidth": 16,
+    "safetyMargin": 1,
+    "maxAcceleration": 50,
+    "maxDeceleration": 50
+  },
+  "activePaths": []
+}

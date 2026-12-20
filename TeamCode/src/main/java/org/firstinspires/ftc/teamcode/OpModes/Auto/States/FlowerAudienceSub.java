@@ -15,10 +15,15 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
  * Drive to the audience-half flower, pause to let the intake grab it, then leave. Feed powers
  * are the standardized phases (see {@link FeedCoordinator}): pre-run on the way in, full power
  * while wiggling, and a gentle clear only on the drive away.
+ *
+ * <p>Headings come from the poses rather than a hard-coded 180°, so the mirrored (blue) poses
+ * face the blue flower. {@code directApproach} skips the control-point curve, which bows far
+ * north of the flower and only makes sense for routes that approach it from the north; routes
+ * that start south of the flower (the channel routes) drive straight in.
  */
 public final class FlowerAudienceSub extends Submachine {
 
-	public FlowerAudienceSub(AutoContext ctx, FlowerChopper flowerChopper) {
+	public FlowerAudienceSub(AutoContext ctx, FlowerChopper flowerChopper, boolean directApproach) {
 		super(
 				"Flower",
 				Arrays.asList(
@@ -30,7 +35,9 @@ public final class FlowerAudienceSub extends Submachine {
 												"GoToAudienceFlowerState",
 												EndStrategy.NOT_FOLLOWING,
 												start -> Paths.line(start, ctx.poses().audienceFlowerLeave)
-														.linear(start.heading(), Math.toRadians(180)))),
+														.linear(
+																start.heading(),
+																ctx.poses().audienceFlowerLeave.heading()))),
 						new InstantState("ChopperDown", () -> flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION)),
 						new WaitState("SettleChopper", 0.3),
 						ctx.feed()
@@ -40,9 +47,9 @@ public final class FlowerAudienceSub extends Submachine {
 												ctx,
 												"ToAudienceFlowerState",
 												EndStrategy.NOT_FOLLOWING,
-												start -> start.y() > 72
+												start -> start.y() > 72 || directApproach
 														? Paths.line(start, ctx.poses().audienceFlowerIntake1)
-																.constant(Math.toRadians(180))
+																.constant(ctx.poses().audienceFlowerIntake1.heading())
 																.with(Constants.foresightConfig.maxPathSpeed.at(0.8))
 														: Paths.curve(
 																start,
@@ -67,16 +74,12 @@ public final class FlowerAudienceSub extends Submachine {
 												"LeaveaudienceFlowerState",
 												EndStrategy.NOT_FOLLOWING,
 												start -> Paths.line(start, ctx.poses().audienceFlowerLeave)
-														.constant(Math.toRadians(180)))),
+														.constant(ctx.poses().audienceFlowerLeave.heading()))),
 						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION))));
 	}
 
 	private static State wiggle(AutoContext ctx, String name, Pose pose) {
 		return new FollowPathState(
-				ctx,
-				name,
-				EndStrategy.NOT_FOLLOWING,
-				start -> Paths.line(start, pose).constant(Math.toRadians(180)),
-				0.3);
+				ctx, name, EndStrategy.NOT_FOLLOWING, start -> Paths.line(start, pose).constant(pose.heading()), 0.3);
 	}
 }

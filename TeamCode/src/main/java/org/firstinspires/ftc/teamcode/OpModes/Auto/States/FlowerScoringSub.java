@@ -19,7 +19,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
  * field-tuned flower routine, unchanged; the feed powers are the standardized phases (see
  * {@link FeedCoordinator}): pre-run on the way in, full power while wiggling, a gentle clear
  * only on the drive away. The shoot window stages and feeds explicitly, so nothing here has
- * to clear an override to let an auto-feed run.
+ * to clear an override to let an auto-feed run. Headings come from the poses (90° as authored
+ * for red), so the mirrored blue poses face the blue flower.
  */
 public final class FlowerScoringSub extends Submachine {
 
@@ -38,7 +39,7 @@ public final class FlowerScoringSub extends Submachine {
 												EndStrategy.NOT_FOLLOWING,
 												start -> start.y() > 72
 														? Paths.line(start, ctx.poses().scoringFlowerIntake1)
-																.constant(Math.toRadians(90))
+																.constant(ctx.poses().scoringFlowerIntake1.heading())
 																.with(Constants.foresightConfig.maxPathSpeed.at(0.8))
 														: Paths.curve(
 																start,
@@ -62,7 +63,7 @@ public final class FlowerScoringSub extends Submachine {
 												"LeaveScoringFlowerState",
 												EndStrategy.NOT_FOLLOWING,
 												start -> Paths.line(start, ctx.poses().scoringFlowerLeave)
-														.constant(Math.toRadians(90)))),
+														.constant(ctx.poses().scoringFlowerLeave.heading()))),
 						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION))));
 	}
 
@@ -71,9 +72,7 @@ public final class FlowerScoringSub extends Submachine {
 				ctx,
 				name,
 				EndStrategy.NOT_FOLLOWING,
-				start -> Paths.line(start, pose)
-						.constant(Math.toRadians(90))
-						.with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
+				start -> Paths.line(start, pose).constant(pose.heading()).with(Constants.foresightConfig.maxPathSpeed.at(0.2)),
 				0.3);
 	}
 }

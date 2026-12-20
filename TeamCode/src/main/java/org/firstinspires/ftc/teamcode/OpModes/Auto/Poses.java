@@ -101,6 +101,36 @@ public class Poses {
 	// Solo route starts on the audience side, near the audience flower.
 	public final Pose startSolo;
 
+	// Channel routes: start on the audience end of a channel lane, shoot from the scoring end
+	// of the same lane. Lanes are 23.5 in wide along X (see FieldMap.channel), so channel 1/2/3
+	// are centred near X=11.75/35.25/58.75; channel2Shoot keeps the channel-2 branch's measured
+	// pose. The audience-end shoot poses are the scoring-end ones mirrored across the centre
+	// line, for routes that cross back and shoot what they scooped up on the way.
+	public final Pose startChannel1;
+	public final Pose startChannel2;
+	public final Pose startChannel3;
+	public final Pose channel1Shoot;
+	public final Pose channel2Shoot;
+	public final Pose channel3Shoot;
+	public final Pose channel2ShootAudience;
+	public final Pose channel3ShootAudience;
+
+	// West-lane transit point north of the HIVE frame (near firstFlowerControl1, east enough
+	// that the garden leg out of it clears the west flower): routes that need to get from the scoring flower /
+	// channel 3 shoot poses to the garden or audience flower come through here instead of
+	// cutting the frame's north-west corner on a straight diagonal, and facing south means
+	// the garden leg out of here needs no spin (the turret aims at any shot taken nearby).
+	public final Pose westLaneNorth;
+
+	// Control point bowing the channel 2 blind crossing west, so the body clears the HIVE
+	// frame's west face while crossing its latitude (the straight lane would graze it).
+	public final Pose channel2BlindControl;
+
+	// Solo three-tip blind sweep at the centre line: face the west wall (180°) at X=24.5,
+	// then intake blindly west into the wall at X=6.5, for pollen that fell there.
+	public final Pose sweepStart;
+	public final Pose sweepEnd;
+
 	// True once the poses are mirrored, so the same field coordinates serve both alliances.
 	private final boolean mirrored;
 
@@ -165,6 +195,29 @@ public class Poses {
 		toFlowerScoringControl1 = pose(16.8906, 81.2109, 0);
 
 		startSolo = pose(61.69, 6.45, 270);
+
+		// Channel 1's start: channel 2's start Y and heading, X = 47 - 40.2755906 + 23.5
+		// = 30.2244094. Its shoot pose faces south (270°), back down the lane: the turret
+		// aims regardless, and arriving south-facing means the garden leg that follows
+		// needs no 180° spin hugging the west wall.
+		startChannel1 = pose(30.2244094, 8.7007874, 180);
+		startChannel2 = pose(40.2755906, 8.7007874, 180);
+		startChannel3 = pose(58.75, 8.7007874, 180);
+		channel1Shoot = pose(12, 122, 270);
+		channel2Shoot = pose(34, 122, 90);
+		channel3Shoot = pose(58.75, 122, 90);
+		channel2ShootAudience = pose(34, 19, 270);
+		channel3ShootAudience = pose(58.75, 19, 270);
+
+		westLaneNorth = pose(28, 119, 270);
+		channel2BlindControl = pose(30, 65, 90);
+
+		sweepStart = pose(24.5, 70.5, 180);
+		sweepEnd = pose(6.5, 70.5, 180);
+	}
+
+	public boolean isMirrored() {
+		return mirrored;
 	}
 
 	private Pose pose(double x, double y, double headingDegrees) {

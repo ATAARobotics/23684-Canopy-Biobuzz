@@ -46,7 +46,7 @@ public final class GoToShootOnScoring extends Submachine {
 												"LeaveScoringFlowerState",
 												FollowPathState.EndStrategy.NOT_FOLLOWING,
 												start -> Paths.line(start, ctx.poses().scoringFlowerLeave)
-														.constant(Math.toRadians(90)))),
+														.constant(ctx.poses().scoringFlowerLeave.heading()))),
 						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION))));
 	}
 }

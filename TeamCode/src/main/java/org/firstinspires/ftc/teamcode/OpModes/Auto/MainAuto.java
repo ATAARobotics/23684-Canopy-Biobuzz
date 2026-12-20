@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.AlliancePushPark;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.AutoContext;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.States.BlindCrossSub;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.States.BlindWallSweepSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FeedCoordinator;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerAudienceSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerScoringSub;
@@ -26,6 +28,7 @@ import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FollowPathState.EndStrategy;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GardenSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GoShootAudienceSideSub;
+import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GoToShootChannelSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.GoToShootOnScoring;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.ShootingSub;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.WaitForTipState;
@@ -69,16 +72,25 @@ public abstract class MainAuto extends StateMachineOpMode {
 		goToGarden,
 		goToGardenShooting,
 		pickFromFlowerAudience,
+		pickFromFlowerAudienceDirect,
 		pickFromFlowerScoring,
 		parkScoringPreLoadOnly,
 		parkScoring,
 		parkAudience,
-
+		parkAudienceDirect,
 		parkAudienceWhilePushing,
 		shoot,
 		goToShootScoring,
-
-		goToShootAudience;
+		goToShootAudience,
+		goToShootChannel1,
+		goToShootChannel2,
+		goToShootChannel3,
+		blindCrossChannel2,
+		blindCrossChannel3,
+		blindCrossChannel2Audience,
+		blindWallSweep,
+		goToAudienceFlowerLeave,
+		transitWestLaneNorth;
 	}
 
 	List<State> autoStates;
@@ -156,7 +168,9 @@ public abstract class MainAuto extends StateMachineOpMode {
 			case pickFromFlowerScoring:
 				return flowerScoringSub();
 			case pickFromFlowerAudience:
-				return flowerAudienceSub();
+				return flowerAudienceSub(false);
+			case pickFromFlowerAudienceDirect:
+				return flowerAudienceSub(true);
 			case parkScoringPreLoadOnly:
 				return idleLeg(new FollowPathState(
 						ctx,
@@ -181,6 +195,12 @@ public abstract class MainAuto extends StateMachineOpMode {
 						EndStrategy.SETTLED,
 						start -> Paths.curve(start, ctx.poses().audienceParkControl, ctx.poses().audiencePark)
 								.linear(start, ctx.poses().audiencePark)));
+			case parkAudienceDirect:
+				return idleLeg(new FollowPathState(
+						ctx,
+						"ParkAudienceDirectState",
+						EndStrategy.SETTLED,
+						start -> Paths.line(start, ctx.poses().audiencePark).linear(start, ctx.poses().audiencePark)));
 			case shoot:
 				return shootingSub();
 			case goToShootScoring:
@@ -189,6 +209,59 @@ public abstract class MainAuto extends StateMachineOpMode {
 				return GoShootOnAudienceSide();
 			case parkAudienceWhilePushing:
 				return PushAlliencePark();
+			case goToShootChannel1:
+				return goToShootChannelSub(ctx.poses().channel1Shoot, null);
+			case goToShootChannel2:
+				return goToShootChannelSub(ctx.poses().channel2Shoot, null);
+			case goToShootChannel3:
+				// Curve through the west lane's north control and turn east north of the frame,
+
+
+				// so the approach never crosses the HIVE frame the way a straight line would.
+
+
+				return goToShootChannelSub(ctx.poses().channel3Shoot, ctx.poses().firstFlowerControl1);
+			case blindCrossChannel2:
+				// Bowed west through the control pose so the body clears the frame's west face
+
+
+				// while crossing its latitude (the straight start->shoot line grazes it).
+
+
+				return new BlindCrossSub(ctx, ctx.poses().channel2Shoot, ctx.poses().channel2BlindControl);
+			case blindCrossChannel3:
+				return new BlindCrossSub(ctx, ctx.poses().channel3Shoot);
+			case blindCrossChannel2Audience:
+				return new BlindCrossSub(ctx, ctx.poses().channel2ShootAudience);
+			case blindWallSweep:
+				return new BlindWallSweepSub(ctx);
+			case transitWestLaneNorth:
+				// Transit only (feed idle) to the west-lane point north of the frame, so the
+
+
+				// next leg (garden, a flower approach) starts west/north of the frame instead
+
+
+				// of cutting its north-west corner on a straight diagonal.
+
+
+				return idleLeg(new FollowPathState(
+						ctx,
+						"TransitWestLaneNorthState",
+						EndStrategy.NOT_FOLLOWING,
+						start -> Paths.line(start, ctx.poses().westLaneNorth).linear(start, ctx.poses().westLaneNorth)));
+			case goToAudienceFlowerLeave:
+				// Transit only (feed idle): puts the robot at the audience flower's leave pose,
+
+
+				// the proven entry point for the scoring-flower approach, without collecting.
+
+
+				return idleLeg(new FollowPathState(
+						ctx,
+						"ToAudienceFlowerLeaveState",
+						EndStrategy.NOT_FOLLOWING,
+						start -> Paths.line(start, ctx.poses().audienceFlowerLeave).linear(start, ctx.poses().audienceFlowerLeave)));
 		}
 		return null;
 	}
@@ -205,8 +278,12 @@ public abstract class MainAuto extends StateMachineOpMode {
 		return new FlowerScoringSub(ctx, flowerChopper, gate, shooterKicker);
 	}
 
-	private Submachine flowerAudienceSub() {
-		return new FlowerAudienceSub(ctx, flowerChopper);
+	private Submachine flowerAudienceSub(boolean directApproach) {
+		return new FlowerAudienceSub(ctx, flowerChopper, directApproach);
+	}
+
+	private Submachine goToShootChannelSub(Pose shootPose, Pose control) {
+		return new GoToShootChannelSub(ctx, flowerChopper, gate, shooterKicker, shootPose, control);
 	}
 
 	private Submachine GoShootOnScoringSide() {
@@ -221,7 +298,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		return ctx.feed().hold(FeedCoordinator.Phase.IDLE, leg);
 	}
 
-	private Submachine GoShootOnAudienceSide(){
+	private Submachine GoShootOnAudienceSide() {
 		return new GoShootAudienceSideSub(ctx, flowerChopper, gate, shooterKicker);
 	}
 
