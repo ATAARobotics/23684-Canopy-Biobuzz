@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "startPoint": {
     "x": 79.31,
-    "y": 6.35,
+    "y": 6.4567,
     "headingDeg": 90.0
   },
   "lines": [
@@ -210,8 +210,8 @@
     "strafeVelocity": 65,
     "aVelocity": 3.141592653589793,
     "kFriction": 0.1,
-    "rLength": 16,
-    "rWidth": 16,
+    "rLength": 15.3346,
+    "rWidth": 17.4016,
     "safetyMargin": 1,
     "maxAcceleration": 50,
     "maxDeceleration": 50

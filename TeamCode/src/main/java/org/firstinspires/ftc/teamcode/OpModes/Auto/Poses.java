@@ -157,8 +157,8 @@ public class Poses {
 
 		audiencePushPark1 = pose(8.54, 71.45, 270);
 
-		startScoring = pose(61.69, 134.65, 270);
-		startScoringIntakeBack = pose(61.69, 141 - 8.45, 90);
+		startScoring = pose(61.69, 141 - 16.4 / 2.54, 270);
+		startScoringIntakeBack = pose(61.69, 141 - 22.55 / 2.54, 90);
 		scoringLeave = pose(60.3538, 116.909, 90);
 		scoringFlowerIntake1 = pose(50.2697, 127.30, 90);
 		scoringFlowerIntake2 = pose(43.2697, 127.30, 90);
@@ -191,11 +191,11 @@ public class Poses {
 		fourthShootControl1 = pose(58, 36, 0);
 		parkControl1 = pose(32, 40, 0);
 
-		parkingZoneStart = pose(7.8945, 59.4873, 90);
-		parkingZoneAlliancePush = pose(7.8945, 82.0361, 270);
+		parkingZoneStart = pose(22.1 / 2.54, 59.4873, 90);
+		parkingZoneAlliancePush = pose(22.1 / 2.54, 82.0361, 270);
 		toFlowerScoringControl1 = pose(16.8906, 81.2109, 0);
 
-		startSolo = pose(61.69, 6.45, 270);
+		startSolo = pose(61.69, 22.55 / 2.54, 270);
 
 		// Channel 1's start: channel 2's start Y and heading, X = 47 - 40.2755906 + 23.5
 		// = 30.2244094. Its shoot pose faces audience-ward (270°), back down the lane: the

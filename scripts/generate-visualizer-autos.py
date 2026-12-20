@@ -394,8 +394,11 @@ def build_project(opmode, parent, mirrored, poses):
             "strafeVelocity": 65,
             "aVelocity": 3.141592653589793,
             "kFriction": 0.1,
-            "rLength": 16,
-            "rWidth": 16,
+            # Measured footprint (doc/robot-dimensions.md): rLength runs along the heading
+            # (16.4 cm rear + 22.55 cm front, chopper up), rWidth is side-to-side (2 x 22.1 cm).
+            # The visualizer rectangle is centred, so the front/rear asymmetry is approximated.
+            "rLength": round(38.95 / 2.54, 4),
+            "rWidth": round(44.2 / 2.54, 4),
             "safetyMargin": 1,
             "maxAcceleration": 50,
             "maxDeceleration": 50,

@@ -20,9 +20,12 @@ as the matching state class. Known approximations: a shoot window is a 2.0 s `Sh
 in leg names/colors, and flower approach legs that carry a 0.3 s timeout in code are drawn
 as the full path the code builds. Leg colors: amber = drive to a shot, green = intake/blind
 leg, slate = transit, blue = park. Shoot-pose headings in the channel routes are chosen for
-the drive (the turret aims regardless); a few pre-existing tuned poses (garden pickup, the
-solo/scoring starts, the X=6.5 sweep end) put the 16 in Visualizer robot's edge a little
-past a wall/tape line in the model — those poses are unchanged from the field-tuned routes.
+the drive (the turret aims regardless). The Visualizer robot uses the measured footprint
+(15.33 in along the heading × 17.40 in wide, chopper up; see `../robot-dimensions.md`) as a
+centred rectangle, which approximates the real front/rear asymmetry (16.4 cm rear / 22.55 cm
+front) and the longer chopper-down extents. Two poses are into-wall targets in code — the
+garden pickup (a SETTLED leg that ends on corner contact) and the X=6.5 sweep end — so the
+modelled robot's edge passes the wall there by design.
 
 ## Routes
 
