@@ -115,19 +115,20 @@ public class Poses {
 	public final Pose channel2ShootAudience;
 	public final Pose channel3ShootAudience;
 
-	// West-lane transit point north of the HIVE frame (near firstFlowerControl1, east enough
-	// that the garden leg out of it clears the west flower): routes that need to get from the scoring flower /
-	// channel 3 shoot poses to the garden or audience flower come through here instead of
-	// cutting the frame's north-west corner on a straight diagonal, and facing south means
-	// the garden leg out of here needs no spin (the turret aims at any shot taken nearby).
-	public final Pose westLaneNorth;
+	// Red-scoring transit point (X<70.5 is red, Y>70.5 is scoring; near firstFlowerControl1,
+	// far enough toward larger X that the garden leg out of it clears the audience flower):
+	// routes that need to get from the scoring flower / channel 3 shoot poses to the garden or
+	// audience flower come through here instead of cutting the frame's red-scoring corner on a
+	// straight diagonal, and facing audience-ward means the garden leg out of here needs no
+	// spin (the turret aims at any shot taken nearby).
+	public final Pose redScoringTransit;
 
-	// Control point bowing the channel 2 blind crossing west, so the body clears the HIVE
-	// frame's west face while crossing its latitude (the straight lane would graze it).
+	// Control point bowing the channel 2 blind crossing toward the red side, so the body
+	// clears the HIVE frame's red face while crossing its Y range (straight lane grazes it).
 	public final Pose channel2BlindControl;
 
-	// Solo three-tip blind sweep at the centre line: face the west wall (180°) at X=24.5,
-	// then intake blindly west into the wall at X=6.5, for pollen that fell there.
+	// Solo three-tip blind sweep at the centre line (Y=70.5): face the red wall (180°) at
+	// X=24.5, then intake blindly toward it into the wall at X=6.5, for pollen that fell there.
 	public final Pose sweepStart;
 	public final Pose sweepEnd;
 
@@ -197,21 +198,21 @@ public class Poses {
 		startSolo = pose(61.69, 6.45, 270);
 
 		// Channel 1's start: channel 2's start Y and heading, X = 47 - 40.2755906 + 23.5
-		// = 30.2244094. Its shoot pose faces south (270°), back down the lane: the turret
-		// aims regardless, and arriving south-facing means the garden leg that follows
-		// needs no 180° spin hugging the west wall.
+		// = 30.2244094. Its shoot pose faces audience-ward (270°), back down the lane: the
+		// turret aims regardless, and arriving audience-facing means the garden leg that
+		// follows needs no 180° spin hugging the red wall.
 		startChannel1 = pose(30.2244094, 8.7007874, 180);
 		startChannel2 = pose(40.2755906, 8.7007874, 180);
 		startChannel3 = pose(58.75, 8.7007874, 180);
 		channel1Shoot = pose(12, 122, 270);
-		// Branch pose position, but facing south like channel1Shoot: arriving south-facing
-		// makes the garden leg spin-free and widens its pass by the west flower.
+		// Branch pose position, but facing audience-ward like channel1Shoot: arriving
+		// audience-facing makes the garden leg spin-free and widens its pass by the audience flower.
 		channel2Shoot = pose(34, 122, 270);
 		channel3Shoot = pose(58.75, 122, 90);
 		channel2ShootAudience = pose(34, 19, 270);
 		channel3ShootAudience = pose(58.75, 19, 270);
 
-		westLaneNorth = pose(32, 119, 270);
+		redScoringTransit = pose(32, 119, 270);
 		channel2BlindControl = pose(30, 65, 90);
 
 		sweepStart = pose(24.5, 70.5, 180);

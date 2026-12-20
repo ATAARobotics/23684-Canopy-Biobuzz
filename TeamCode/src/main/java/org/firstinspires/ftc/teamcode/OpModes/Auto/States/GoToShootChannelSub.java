@@ -10,9 +10,9 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
 /**
  * Drive to a channel shoot pose and shoot. With no control pose the drive is a straight line
- * down the lane (channels 1 and 2 pass west of the HIVE frame); with one, it curves through
- * that pose first (channel 3 approaches from the west lane, then turns east north of the
- * frame, so the path never crosses the frame). No leave step: the next state routes from the
+ * down the lane (channels 1 and 2 pass on the red side of the HIVE frame); with one, it curves through
+ * that pose first (channel 3 approaches from the red lane, then turns toward blue on the scoring
+ * side of the frame, so the path never crosses the frame). No leave step: the next state routes from the
  * shoot pose itself, so leaving toward a flower would only add travel.
  */
 public final class GoToShootChannelSub extends Submachine {

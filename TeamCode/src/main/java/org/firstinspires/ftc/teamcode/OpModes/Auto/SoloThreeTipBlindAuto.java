@@ -4,7 +4,7 @@ import com.aaravlabs.safepedropathing.math.Pose;
 
 /**
  * Solo route plus the centre-line wall sweep: as SoloAuto, but between the audience flower and the
- * scoring shot, transit to (24.5, 70.5) facing the wall and intake blindly west into the wall at
+ * scoring shot, transit to (24.5, 70.5) facing the red wall and intake blindly toward it at
  * X=6.5, picking up whatever fell along the centre line, then shoot scoring and take the scoring
  * flower before parking scoring.
  */

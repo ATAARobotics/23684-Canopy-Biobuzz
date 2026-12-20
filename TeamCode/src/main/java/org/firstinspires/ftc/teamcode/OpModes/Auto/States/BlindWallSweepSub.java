@@ -6,7 +6,7 @@ import java.util.Arrays;
 
 /**
  * The solo three-tip blind sweep: transit (feed idle) to {@code sweepStart} on the centre
- * line, then intake blindly west into the wall at {@code sweepEnd}, facing the wall the whole
+ * line, then intake blindly toward the red wall at {@code sweepEnd}, facing the wall the whole
  * sweep, for pollen that fell along the centre line. The next state routes from the wall pose.
  */
 public final class BlindWallSweepSub extends Submachine {

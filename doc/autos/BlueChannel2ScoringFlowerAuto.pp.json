@@ -30,7 +30,7 @@
     {
       "id": "BlueChannel2ScoringFlowerAuto-line-2",
       "color": "#64748b",
-      "name": "TransitWestLaneNorth",
+      "name": "TransitRedScoring",
       "locked": false,
       "kind": "atomic",
       "endPoint": {
@@ -257,7 +257,7 @@
     {
       "id": "BlueChannel2ScoringFlowerAuto-line-13",
       "color": "#64748b",
-      "name": "TransitWestLaneNorth",
+      "name": "TransitRedScoring",
       "locked": false,
       "kind": "atomic",
       "endPoint": {

@@ -5,7 +5,7 @@ import com.aaravlabs.safepedropathing.math.Pose;
 /**
  * Solo route from the scoring side (the mirror of SoloAuto): shoot the preload, leave to the
  * scoring flower leave pose (the proven entry to that sub), collect+shoot at the scoring flower,
- * transit to the west-lane point north of the frame (instead of cutting its north-west corner),
+ * transit to the red-scoring transit point (instead of cutting its red-scoring corner),
  * collect the audience flower, shoot from its leave pose, and park audience direct.
  */
 public abstract class SoloScoringAuto extends MainAuto {
@@ -21,7 +21,7 @@ public abstract class SoloScoringAuto extends MainAuto {
 		addStep(AutoStates.shootPreload);
 		addStep(AutoStates.leaveScoring);
 		addStep(AutoStates.pickFromFlowerScoring);
-		addStep(AutoStates.transitWestLaneNorth);
+		addStep(AutoStates.transitRedScoring);
 		addStep(AutoStates.pickFromFlowerAudienceDirect);
 		addStep(AutoStates.shoot);
 		addStep(AutoStates.parkAudienceDirect);

@@ -190,8 +190,8 @@ class Route:
                 heading=("constant", p("channel2ShootAudience")[2]),
                 color="#22c55e",
             )
-        elif state == "transitWestLaneNorth":
-            self.leg("TransitWestLaneNorth", p("westLaneNorth"), color="#64748b")
+        elif state == "transitRedScoring":
+            self.leg("TransitRedScoring", p("redScoringTransit"), color="#64748b")
         elif state == "goToAudienceFlowerLeaveKeepHeading":
             self.leg(
                 "ToAudienceFlowerLeaveKeepHeading",

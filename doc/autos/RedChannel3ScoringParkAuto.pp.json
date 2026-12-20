@@ -256,7 +256,7 @@
     {
       "id": "RedChannel3ScoringParkAuto-line-13",
       "color": "#64748b",
-      "name": "TransitWestLaneNorth",
+      "name": "TransitRedScoring",
       "locked": false,
       "kind": "atomic",
       "endPoint": {

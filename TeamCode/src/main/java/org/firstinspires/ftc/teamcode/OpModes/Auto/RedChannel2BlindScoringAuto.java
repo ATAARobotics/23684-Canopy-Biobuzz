@@ -3,9 +3,9 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.Utils.Team;
 
-// Channel2BlindNorth route for the red alliance. Same route as BlueChannel2BlindNorthAuto, flipped across the field.
+// Channel2BlindScoring route for the red alliance. Same route as BlueChannel2BlindScoringAuto, flipped across the field.
 @Autonomous
-public class RedChannel2BlindNorthAuto extends Channel2BlindNorthAuto {
+public class RedChannel2BlindScoringAuto extends Channel2BlindScoringAuto {
 
 	@Override
 	protected Team getTeam() {

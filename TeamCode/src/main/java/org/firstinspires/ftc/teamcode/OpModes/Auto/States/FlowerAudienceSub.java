@@ -18,8 +18,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
  *
  * <p>Headings come from the poses rather than a hard-coded 180°, so the mirrored (blue) poses
  * face the blue flower. {@code directApproach} skips the control-point curve, which bows far
- * north of the flower and only makes sense for routes that approach it from the north; routes
- * that start south of the flower (the channel routes) drive straight in.
+ * scoring-side of the flower and only makes sense for routes that approach it from the scoring
+ * side; routes that start audience-side of the flower (the channel routes) drive straight in.
  */
 public final class FlowerAudienceSub extends Submachine {
 

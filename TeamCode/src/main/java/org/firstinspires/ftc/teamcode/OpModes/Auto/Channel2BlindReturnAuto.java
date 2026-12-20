@@ -4,7 +4,7 @@ import com.aaravlabs.safepedropathing.math.Pose;
 
 /**
  * Channel 2 route with a blind-intake return: flower and garden as in Channel2Auto, then instead of
- * parking, cross back south down channel 2 with the intake on the whole way (pollen that fell west
+ * parking, cross back toward audience down channel 2 with the intake on the whole way (pollen that fell on the red side
  * of the HIVE), shoot whatever was scooped from the audience-end shoot pose, and park audience.
  */
 public abstract class Channel2BlindReturnAuto extends MainAuto {

@@ -91,7 +91,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		blindWallSweep,
 		goToAudienceFlowerLeave,
 		goToAudienceFlowerLeaveKeepHeading,
-		transitWestLaneNorth;
+		transitRedScoring;
 	}
 
 	List<State> autoStates;
@@ -215,7 +215,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 			case goToShootChannel2:
 				return goToShootChannelSub(ctx.poses().channel2Shoot, null);
 			case goToShootChannel3:
-				// Curve through the west lane's north control and turn east north of the frame,
+				// Curve through the red lane's scoring control and turn toward blue on the scoring side of the frame,
 
 
 				// so the approach never crosses the HIVE frame the way a straight line would.
@@ -223,7 +223,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 				return goToShootChannelSub(ctx.poses().channel3Shoot, ctx.poses().firstFlowerControl1);
 			case blindCrossChannel2:
-				// Bowed west through the control pose so the body clears the frame's west face
+				// Bowed toward the red side through the control pose so the body clears the frame's red face
 
 
 				// while crossing its latitude (the straight start->shoot line grazes it).
@@ -236,21 +236,21 @@ public abstract class MainAuto extends StateMachineOpMode {
 				return new BlindCrossSub(ctx, ctx.poses().channel2ShootAudience);
 			case blindWallSweep:
 				return new BlindWallSweepSub(ctx);
-			case transitWestLaneNorth:
-				// Transit only (feed idle) to the west-lane point north of the frame, so the
+			case transitRedScoring:
+				// Transit only (feed idle) to the red-scoring transit point, so the
 
 
-				// next leg (garden, a flower approach) starts west/north of the frame instead
+				// next leg (garden, a flower approach) starts red/scoring of the frame instead
 
 
-				// of cutting its north-west corner on a straight diagonal.
+				// of cutting its red-scoring corner on a straight diagonal.
 
 
 				return idleLeg(new FollowPathState(
 						ctx,
-						"TransitWestLaneNorthState",
+						"TransitRedScoringState",
 						EndStrategy.NOT_FOLLOWING,
-						start -> Paths.line(start, ctx.poses().westLaneNorth).linear(start, ctx.poses().westLaneNorth)));
+						start -> Paths.line(start, ctx.poses().redScoringTransit).linear(start, ctx.poses().redScoringTransit)));
 			case goToAudienceFlowerLeaveKeepHeading:
 				// Same transit, but keep the heading the robot arrives with instead of turning
 
@@ -261,7 +261,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 				// heading change sweeps the body's diagonal through the walls while the centre
 
 
-				// is still in the corner. Keeping the garden heading (south) until the flower
+				// is still in the corner. Keeping the garden heading (audience-ward) until the flower
 
 
 				// leave pose, far from any wall, avoids the sweep.

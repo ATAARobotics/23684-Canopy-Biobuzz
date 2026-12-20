@@ -235,7 +235,7 @@
     {
       "id": "BlueSoloScoringAuto-line-12",
       "color": "#64748b",
-      "name": "TransitWestLaneNorth",
+      "name": "TransitRedScoring",
       "locked": false,
       "kind": "atomic",
       "endPoint": {

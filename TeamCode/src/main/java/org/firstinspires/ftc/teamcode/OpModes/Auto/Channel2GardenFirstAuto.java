@@ -4,7 +4,7 @@ import com.aaravlabs.safepedropathing.math.Pose;
 
 /**
  * Channel 2 route with the garden first: shoot the preload, collect the garden while still on the
- * audience end, shoot from channel 2, come back south for the audience flower, shoot from channel
+ * audience end, shoot from channel 2, come back toward audience for the audience flower, shoot from channel
  * 2 again, and park audience.
  */
 public abstract class Channel2GardenFirstAuto extends MainAuto {
