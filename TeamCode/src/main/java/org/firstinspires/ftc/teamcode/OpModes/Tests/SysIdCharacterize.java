@@ -19,8 +19,9 @@ import org.firstinspires.ftc.teamcode.Config.SysIdConfig;
  *
  * <pre>V = ks·sign(v) + kv·v + ka·a</pre>
  *
- * by ordinary least squares and reports ks/kv/ka. Drop the results into {@code SimpleMotorFeedforward}
- * (Shooter {@code kV/kS/kA} or {@link org.firstinspires.ftc.teamcode.Config.TurretConfig} ks/kv/ka).
+ * by ordinary least squares and reports ks/kv/ka. Drop the results into {@code SimpleMotorFeedforward}:
+ * the turret consumes the volt fit directly, while the Shooter adds its feedforward straight to motor
+ * power and takes the duty-scaled equivalents (fit / average battery) printed alongside it.
  *
  * <p>Subclasses supply the device hooks; this base owns the segment sequence, battery-voltage scaling,
  * sample logging, the regression, and CSV output. Velocity must be reported in the same unit the
@@ -60,6 +61,8 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 	private JoinedTelemetry joinedTelemetry;
 
 	private Seg seg = Seg.SETTLE;
+	private double batterySum;
+	private int batterySamples;
 	private double segStartNanos;
 	private double t0Nanos;
 	private double[] result;
@@ -84,6 +87,33 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 
 	/** Cut power to the mechanism. */
 	protected abstract void cutPower();
+
+	// ── segment profile (per-mechanism overrides of the shared SysIdConfig defaults) ──
+
+	/** Peak quasistatic ramp voltage (V). */
+	protected double qsRampVolts() {
+		return SysIdConfig.vMax;
+	}
+
+	/** Quasistatic ramp duration (s). */
+	protected double qsRampSec() {
+		return SysIdConfig.rampSec;
+	}
+
+	/** Dynamic step voltage (V). */
+	protected double stepVolts() {
+		return SysIdConfig.vStep;
+	}
+
+	/** Dynamic step duration (s). */
+	protected double stepSec() {
+		return SysIdConfig.stepSec;
+	}
+
+	/** Coast (0 V) duration between segments (s). */
+	protected double coastSec() {
+		return SysIdConfig.coastSec;
+	}
 
 	// ── lifecycle ────────────────────────────────────────────────────────────────
 
@@ -116,6 +146,8 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 
 		double volts = voltsFor(seg, segElapsed);
 		double battery = readBatteryVolts();
+		batterySum += battery;
+		batterySamples++;
 		double power = SysIdConfig.clamp(volts / Math.max(battery, 1e-6), -1.0, 1.0);
 		applyPower(power);
 
@@ -165,36 +197,36 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		}
 	}
 
-	private static double durationOf(Seg s) {
+	private double durationOf(Seg s) {
 		switch (s) {
 			case SETTLE:
 				return SysIdConfig.settleSec;
 			case QS_FWD:
 			case QS_REV:
-				return SysIdConfig.rampSec;
+				return qsRampSec();
 			case DYN_FWD:
 			case DYN_REV:
-				return SysIdConfig.stepSec;
+				return stepSec();
 			case COAST1:
 			case COAST2:
 			case COAST3:
 			case COAST4:
-				return SysIdConfig.coastSec;
+				return coastSec();
 			default:
 				return 0.0;
 		}
 	}
 
-	private static double voltsFor(Seg s, double elapsed) {
+	private double voltsFor(Seg s, double elapsed) {
 		switch (s) {
 			case QS_FWD:
-				return SysIdConfig.vMax * (elapsed / Math.max(SysIdConfig.rampSec, 1e-6));
+				return qsRampVolts() * (elapsed / Math.max(qsRampSec(), 1e-6));
 			case QS_REV:
-				return -SysIdConfig.vMax * (elapsed / Math.max(SysIdConfig.rampSec, 1e-6));
+				return -qsRampVolts() * (elapsed / Math.max(qsRampSec(), 1e-6));
 			case DYN_FWD:
-				return SysIdConfig.vStep;
+				return stepVolts();
 			case DYN_REV:
-				return -SysIdConfig.vStep;
+				return -stepVolts();
 			default:
 				return 0.0;
 		}
@@ -215,6 +247,12 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		joinedTelemetry.addData("ks (V)", "%.4f", ks);
 		joinedTelemetry.addData("kv", "%.6f", kv);
 		joinedTelemetry.addData("ka", "%.6f", ka);
+		// Duty-cycle equivalents (fit / average battery): mechanisms whose feedforward is
+		// added straight to motor power (Shooter) consume these units, not volts.
+		double avgBattery = batterySamples > 0 ? batterySum / batterySamples : 12.0;
+		joinedTelemetry.addData("ks duty", "%.4f", ks / avgBattery);
+		joinedTelemetry.addData("kv duty", "%.6f", kv / avgBattery);
+		joinedTelemetry.addData("ka duty", "%.6f", ka / avgBattery);
 		if (csvPath != null) {
 			joinedTelemetry.addData("csv", csvPath);
 		}
