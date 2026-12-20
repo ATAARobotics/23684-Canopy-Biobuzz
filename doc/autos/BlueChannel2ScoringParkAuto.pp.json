@@ -241,7 +241,7 @@
       "heading": {
         "type": "linear",
         "startDeg": 0.0,
-        "endDeg": 270.0
+        "endDeg": 90.0
       },
       "waitBeforeMs": 0,
       "waitBeforeName": "",
@@ -261,7 +261,7 @@
       "controlPoints": [],
       "heading": {
         "type": "linear",
-        "startDeg": 270.0,
+        "startDeg": 90.0,
         "endDeg": 90.0
       },
       "waitBeforeMs": 2000,
@@ -303,7 +303,7 @@
       "heading": {
         "type": "linear",
         "startDeg": 90.0,
-        "endDeg": 270.0
+        "endDeg": 90.0
       },
       "waitBeforeMs": 0,
       "waitBeforeName": "",
@@ -323,7 +323,7 @@
       "controlPoints": [],
       "heading": {
         "type": "constant",
-        "degrees": 270.0
+        "degrees": 90.0
       },
       "waitBeforeMs": 2000,
       "waitBeforeName": "Shoot",

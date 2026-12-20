@@ -34,7 +34,7 @@
       "locked": false,
       "kind": "atomic",
       "endPoint": {
-        "x": 113.0,
+        "x": 109.0,
         "y": 22.0
       },
       "controlPoints": [],
@@ -261,7 +261,7 @@
       "locked": false,
       "kind": "atomic",
       "endPoint": {
-        "x": 113.0,
+        "x": 109.0,
         "y": 22.0
       },
       "controlPoints": [],
@@ -330,7 +330,7 @@
       "heading": {
         "type": "linear",
         "startDeg": 90.0,
-        "endDeg": 270.0
+        "endDeg": 90.0
       },
       "waitBeforeMs": 0,
       "waitBeforeName": "",
@@ -350,7 +350,7 @@
       "controlPoints": [],
       "heading": {
         "type": "linear",
-        "startDeg": 270.0,
+        "startDeg": 90.0,
         "endDeg": 180.0
       },
       "waitBeforeMs": 2000,

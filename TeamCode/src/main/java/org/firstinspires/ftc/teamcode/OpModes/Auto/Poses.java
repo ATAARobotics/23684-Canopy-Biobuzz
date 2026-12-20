@@ -204,12 +204,14 @@ public class Poses {
 		startChannel2 = pose(40.2755906, 8.7007874, 180);
 		startChannel3 = pose(58.75, 8.7007874, 180);
 		channel1Shoot = pose(12, 122, 270);
-		channel2Shoot = pose(34, 122, 90);
+		// Branch pose position, but facing south like channel1Shoot: arriving south-facing
+		// makes the garden leg spin-free and widens its pass by the west flower.
+		channel2Shoot = pose(34, 122, 270);
 		channel3Shoot = pose(58.75, 122, 90);
 		channel2ShootAudience = pose(34, 19, 270);
 		channel3ShootAudience = pose(58.75, 19, 270);
 
-		westLaneNorth = pose(28, 119, 270);
+		westLaneNorth = pose(32, 119, 270);
 		channel2BlindControl = pose(30, 65, 90);
 
 		sweepStart = pose(24.5, 70.5, 180);

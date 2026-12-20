@@ -24,7 +24,7 @@
       ],
       "heading": {
         "type": "constant",
-        "degrees": 90.0
+        "degrees": 270.0
       },
       "waitBeforeMs": 4000,
       "waitBeforeName": "Settle+Shoot",
@@ -44,7 +44,7 @@
       "controlPoints": [],
       "heading": {
         "type": "linear",
-        "startDeg": 90.0,
+        "startDeg": 270.0,
         "endDeg": 270.0
       },
       "waitBeforeMs": 2000,
@@ -86,7 +86,7 @@
       "heading": {
         "type": "linear",
         "startDeg": 270.0,
-        "endDeg": 90.0
+        "endDeg": 270.0
       },
       "waitBeforeMs": 0,
       "waitBeforeName": "",
@@ -106,7 +106,7 @@
       "controlPoints": [],
       "heading": {
         "type": "linear",
-        "startDeg": 90.0,
+        "startDeg": 270.0,
         "endDeg": 0.0
       },
       "waitBeforeMs": 2000,
