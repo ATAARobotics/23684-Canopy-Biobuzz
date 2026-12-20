@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
+package org.firstinspires.ftc.teamcode.OpModes.Tuning;
 
 import com.aaravlabs.safepedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
