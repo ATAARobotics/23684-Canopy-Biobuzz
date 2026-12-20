@@ -23,7 +23,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 public class Shooter extends Node {
 	private final SafeDevice<DcMotorEx> shooter;
 	public static double kP = 0.0006, kI = 0.0, kD = 0.0;
-	public static double kV = 0.000175, kS = 0.08, kA = 0.0;
+	public static double kV = 0.00017569, kS = 0.0512, kA = 0.00018207;
 	PIDController shooterPID;
 	SimpleMotorFeedforward shooterFF;
 	// The controller's current target: the requested RPM, or the range-derived auto RPM while

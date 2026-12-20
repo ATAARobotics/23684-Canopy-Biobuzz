@@ -380,8 +380,11 @@ public class Turret extends Node {
 		if (half == null) {
 			return null;
 		}
-		FieldMap.Cluster cell = FieldMap.forCell(allianceLetter == 'B', "SCORING".equals(half));
-		return new double[] {cell.x, cell.y};
+		boolean blue = allianceLetter == 'B';
+		boolean scoring = "SCORING".equals(half);
+		double x = blue ? FieldMap.mirror(TurretConfig.redAimX) : TurretConfig.redAimX;
+		double y = scoring ? FieldMap.mirror(TurretConfig.redAimY) : TurretConfig.redAimY;
+		return new double[] {x, y};
 	}
 
 	// Of the wanted angle and ± a whole turn, pick the copy inside the travel range closest to the current

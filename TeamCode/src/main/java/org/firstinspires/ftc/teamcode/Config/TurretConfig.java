@@ -13,6 +13,12 @@ public class TurretConfig {
 
 	// HIVE cell anchors live in FieldMap as surveyed CAD positions in PedroPathing inches
 
+	// Red audience turret aim point, in Pedro inches.
+	// The other three cells are mirrors of this point across the field center lines.
+	// Kept separate from FieldMap: FieldMap holds AprilTag cluster anchors, this is where the turret aims.
+	public static double redAimX = 57.3594005;
+	public static double redAimY = 50.668282;
+
 	// ── Turret mechanics ─────────────────────────────────────────────────────────
 
 	// Travel limits, degrees clockwise from straight ahead; power cuts at either end (negative = left).
