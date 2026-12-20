@@ -43,10 +43,10 @@ public class Shooter extends Node {
 	public static double DEFAULT_REQUESTED_RPM = 3100.0;
 
 	// Range-derived auto target: slope/intercept per centimetre of turret range, clamped.
-	private static final double AUTO_RPM_PER_CM = 3.13403;
-	private static final double AUTO_RPM_INTERCEPT = 2821.406683100;
-	private static final double AUTO_RPM_MIN = 3100.0;
-	private static final double AUTO_RPM_MAX = 3400.0;
+	private static final double AUTO_RPM_PER_CM = 5.07334;
+	private static final double AUTO_RPM_INTERCEPT = 2613.15213;
+	private static final double AUTO_RPM_MIN = 3000.0;
+	private static final double AUTO_RPM_MAX = 4500.0;
 
 	public Shooter(Orchestrator orchestrator, SafeDevice<DcMotorEx> shooter, String inputPrefix) {
 		this(orchestrator, shooter, inputPrefix, false);

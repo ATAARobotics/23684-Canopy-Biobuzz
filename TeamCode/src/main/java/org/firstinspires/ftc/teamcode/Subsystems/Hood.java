@@ -35,7 +35,7 @@ public class Hood extends Node {
 		if (!matchGate) {
 			double dist =
 					orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
-			moveTo(0.00287039 * (dist) - 0.117595);
+			moveTo(0.00268058 * (dist) - 0.139832);
 		}
 	}
 
