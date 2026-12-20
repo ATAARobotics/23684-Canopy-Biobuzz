@@ -52,14 +52,15 @@ public abstract class MainTeleOp extends SafeOpMode {
 	private SafeDevice<Servo> hoodServo;
 
 	private BulkCache bulkCache;
-	private Pedro pedro;
-	private AprilTagVision vision;
+
+	protected Pedro pedro;
+	protected AprilTagVision vision;
 	private TipDetection tipDetection;
 	private Turret turret;
 	private AngleLockedTurret angleLockedTurret;
 	private Elevator elevatorNode;
 	private Gate gate;
-	private Hood hood;
+	protected Hood hood;
 	private Shooter shooterNode;
 	private Intake intakeNode;
 	private ShooterKicker shooterKickerNode;

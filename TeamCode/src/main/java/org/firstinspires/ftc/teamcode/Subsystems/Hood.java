@@ -25,12 +25,17 @@ public class Hood extends Node {
 
 	@RunPeriodically
 	public void updateAngle() {
+		// An external owner (auto / regression tuning) wins over the range-derived angle, matching
+		// the dpad handlers below. Without this the periodic move would fight setPowerOverride().
+		if (powerOverride != null) {
+			return;
+		}
 		boolean matchGate =
 				orchestrator.getLatestValue(MatchGate.HELD_TOPIC, Boolean.class).orElse(false);
 		if (!matchGate) {
 			double dist =
 					orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
-			moveTo(0.00287039 * (dist) - 0.117595);
+			moveTo(0.00268058 * (dist) - 0.139832);
 		}
 	}
 
