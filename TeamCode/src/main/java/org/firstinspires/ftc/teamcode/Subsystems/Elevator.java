@@ -84,7 +84,9 @@ public class Elevator extends Node {
 		apply();
 	}
 
-	@SubscribedTo(topic = "shooter/atRPM")
+	// Latched shooter/isRPMEnough, not the instantaneous shooter/atRPM auto waits on: the
+	// TeleOp auto-feed should keep running while the wheel dips under load.
+	@SubscribedTo(topic = "shooter/isRPMEnough")
 	public void onAtRpm(Boolean atRpm) {
 		shooterAtRpm = Boolean.TRUE.equals(atRpm);
 		apply();

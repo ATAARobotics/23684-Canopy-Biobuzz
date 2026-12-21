@@ -70,9 +70,12 @@ public class Gate extends Node {
 	}
 
 	// Republished every tick, so act when the at-RPM state flips or while it is still inside the
-	// grace period. While overridden, just track it.
+	// grace period. While overridden, just track it. Subscribes to the latched
+	// shooter/isRPMEnough (TeleOp semantics: once the wheel has reached speed the gate stays
+	// open even if it dips under load); auto pins the gate through the override instead and
+	// waits on the instantaneous shooter/atRPM itself.
 
-	@SubscribedTo(topic = "shooter/atRPM")
+	@SubscribedTo(topic = "shooter/isRPMEnough")
 	public void onAtRpm(Boolean atRpm) {
 		boolean atTarget = Boolean.TRUE.equals(atRpm);
 		synchronized (stateLock) {

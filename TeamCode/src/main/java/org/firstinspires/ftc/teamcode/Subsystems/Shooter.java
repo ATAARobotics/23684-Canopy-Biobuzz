@@ -33,8 +33,14 @@ public class Shooter extends Node {
 	public static double STOP_POWER = 0.0;
 	public static int MIN_RPM = 80;
 	public static int RPM_TOLERANCE = 50;
+	// Instantaneous: the wheel is at target RPM right now. Published on shooter/atRPM;
+	// this is what auto's shoot window waits on.
 	public boolean atRPM;
 
+	// Latched for the duration of one spin-up request: set once the wheel first reaches
+	// target RPM, cleared when the request ends. Published on shooter/isRPMEnough;
+	// TeleOp's gate/elevator auto-feed use it so they stay engaged while the wheel dips
+	// under load.
 	public boolean isRPMEnough;
 
 	private final String inputPrefix;
@@ -67,6 +73,7 @@ public class Shooter extends Node {
 		orchestrator.getOrCreateTopic("shooter/requestedRPM", Double.class);
 		orchestrator.getOrCreateTopic("shooter/targetRPM", Double.class);
 		orchestrator.getOrCreateTopic("shooter/atRPM", Boolean.class);
+		orchestrator.getOrCreateTopic("shooter/isRPMEnough", Boolean.class);
 		orchestrator.getOrCreateTopic("shooter/autoTarget", Boolean.class);
 		orchestrator.publish("shooter/requestedRPM", 0.0);
 		orchestrator.publish("shooter/targetRPM", 0.0);
@@ -87,7 +94,14 @@ public class Shooter extends Node {
 		// overshoots on the way up and can still be above target when the setpoint drops.
 		atRPM = (targetRPM > MIN_RPM) && (currentRPM >= targetRPM - RPM_TOLERANCE);
 
-		if (atRPM) isRPMEnough = true;
+		// Latch "has reached RPM" for TeleOp (see the isRPMEnough field): set on first
+		// reaching target, cleared when the spin-up request ends so the next request
+		// starts fresh. Auto does not read this; it waits on the instantaneous atRPM.
+		if (atRPM) {
+			isRPMEnough = true;
+		} else if (targetRPM <= MIN_RPM) {
+			isRPMEnough = false;
+		}
 
 		if (targetRPM < MIN_RPM) {
 			isRPMEnough = false;
@@ -113,7 +127,8 @@ public class Shooter extends Node {
 
 		orchestrator.publish("shooter/currentRPM", currentRPM);
 		orchestrator.publish("shooter/targetRPM", targetRPM);
-		orchestrator.publish("shooter/atRPM", isRPMEnough);
+		orchestrator.publish("shooter/atRPM", atRPM);
+		orchestrator.publish("shooter/isRPMEnough", isRPMEnough);
 	}
 
 	/** Range-derived auto target RPM, clamped to the auto band. */

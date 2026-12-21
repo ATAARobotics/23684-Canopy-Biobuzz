@@ -32,9 +32,11 @@ public class BeamBreak extends Node {
 		// Read current sensor state:
 		// true = beam unbroken, false = beam broken (object present)
 		boolean currentState = beamBrake.raw().getState();
-		boolean intakeRunningIn = true; // orchestrator.getLatestValue("intake/power", Double.class).orElse(0.0) != 0;
-		boolean atRPM =
-				orchestrator.getLatestValue("shooter/atRPM", Boolean.class).orElse(false);
+		boolean intakeRunningIn = true; //orchestrator.getLatestValue("intake/power", Double.class).orElse(0.0) != 0;
+		// TeleOp-only node: the latched signal, as before the atRPM/isRPMEnough split.
+		boolean atRPM = orchestrator
+				.getLatestValue("shooter/isRPMEnough", Boolean.class)
+				.orElse(false);
 
 		// Detect transition: state changes from true (unbroken) to false (broken)
 		if (intakeRunningIn && previousState && !currentState) {
