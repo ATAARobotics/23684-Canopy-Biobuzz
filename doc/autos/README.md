@@ -37,7 +37,7 @@ park" is the end pose (`scoringPark` / `audiencePark`).
 | --- | --- | --- | --- |
 | `Channel2Auto` | `startChannel2` | audience flower (direct), shoot ch2, garden, shoot ch2 | audience park |
 | `Channel2ScoringParkAuto` | `startChannel2` | audience flower, shoot ch2, garden, shoot ch2 | scoring park |
-| `Channel1Auto` | `startChannel1` (X=30.2244094, channel 2 start Y/heading) | audience flower, shoot ch1 (audience-facing), via audience flower leave, garden, via audience flower leave, shoot ch1 | audience park |
+| `Channel1Auto` | `startChannel1` (X=30.2244094, channel 2 start Y/heading) | audience flower, shoot ch1 (audience-facing), via audience flower leave, garden, via audience flower leave, shoot ch1 | scoring park (arrival heading kept) |
 | `Channel2ScoringFlowerAuto` | `startChannel2` | via audience flower leave + red-scoring transit point, scoring flower (+shoot), red-scoring transit point, garden, shoot ch2 | audience park |
 | `Channel2GardenFirstAuto` | `startChannel2` | garden, shoot ch2, audience flower, shoot ch2 | audience park |
 | `Channel2BlindScoringAuto` | `startChannel2` | blind intake toward scoring down ch2, shoot, garden, shoot ch2 | audience park |

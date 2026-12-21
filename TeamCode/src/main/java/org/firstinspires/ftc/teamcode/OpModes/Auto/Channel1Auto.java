@@ -25,6 +25,6 @@ public abstract class Channel1Auto extends MainAuto {
 		addStep(AutoStates.goToGarden);
 		addStep(AutoStates.goToAudienceFlowerLeaveKeepHeading);
 		addStep(AutoStates.goToShootChannel1);
-		addStep(AutoStates.parkAudienceDirect);
+		addStep(AutoStates.parkScoring);
 	}
 }

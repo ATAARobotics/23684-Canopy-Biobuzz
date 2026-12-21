@@ -353,18 +353,17 @@
     {
       "id": "RedChannel1Auto-line-18",
       "color": "#3b82f6",
-      "name": "ParkAudienceDirect",
+      "name": "ParkScoring",
       "locked": false,
       "kind": "atomic",
       "endPoint": {
         "x": 14.0,
-        "y": 97.34
+        "y": 115.79
       },
       "controlPoints": [],
       "heading": {
-        "type": "linear",
-        "startDeg": 270.0,
-        "endDeg": 0.0
+        "type": "constant",
+        "degrees": 270.0
       },
       "waitBeforeMs": 2000,
       "waitBeforeName": "Shoot",

@@ -48,8 +48,11 @@ public final class ShootWindowSub extends Submachine {
 	// Time for the gate servo to physically travel after the open command, before feeding.
 	private static final double GATE_SETTLE_SECONDS = 0.1;
 
-	// Minimum dwell with the gate open and the elevator feeding, before teardown.
-	private static final double FEED_DWELL_SECONDS = 0.4;
+	// Minimum dwell with the gate open and the elevator feeding, before teardown. Field
+	// testing (Channel 1 auto) showed 0.4 s truncates the shot: only three preload pieces
+	// left before teardown, and pollen queued in the elevator from a flower intake never
+	// reached the wheel in time, so that shot fired nothing.
+	private static final double FEED_DWELL_SECONDS = 0.8;
 
 	public ShootWindowSub(AutoContext ctx, Gate gate, ShooterKicker shooterKicker) {
 		super("ShootWindow", steps(ctx, gate, shooterKicker));
