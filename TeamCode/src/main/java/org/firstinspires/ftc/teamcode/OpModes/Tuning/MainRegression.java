@@ -136,6 +136,9 @@ public abstract class MainRegression extends MainTeleOp {
 	@Override
 	protected void onSafeStop() {
 		closeCsv();
+		// MainTeleOp.onSafeStop closes the Engram recording super.onSafeInit started;
+		// without this the .engram file never gets its clean-stop record.
+		super.onSafeStop();
 	}
 
 	// ── live configuration ──────────────────────────────────────────────────────

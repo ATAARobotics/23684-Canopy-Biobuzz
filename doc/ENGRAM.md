@@ -74,4 +74,5 @@ here.
   directory. Pull it with `adb pull` instead (`engram.file()` in telemetry
   gives the name; the directory is shown by `OutputLocation`).
 - **Test OpModes** (`OpModes/Tests/`) do not record; only `MainTeleOp` and
-  `MainAuto` start a session.
+  `MainAuto` start a session. The Regression tuning OpModes extend
+  `MainTeleOp`, so they record too (in addition to their CSV samples).
