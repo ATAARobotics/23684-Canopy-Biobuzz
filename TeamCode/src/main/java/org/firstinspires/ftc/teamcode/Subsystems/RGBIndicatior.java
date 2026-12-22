@@ -22,6 +22,9 @@ public class RGBIndicatior extends Node {
 	private double positionRight;
 	private double positionLeft;
 
+	private boolean resetTimer;
+	private double timeSinceOverPollenLimit;
+
 	double Ap = 0.622, Am = 0.388, f = 0.5;
 
 	public RGBIndicatior(Orchestrator orchestrator, SafeDevice<Servo> rgbLeft, SafeDevice<Servo> rgbRight) {
@@ -33,6 +36,8 @@ public class RGBIndicatior extends Node {
 	@RunPeriodically
 	private void Update() {
 		// When the turret is pinned at a travel limit and cannot reach its target, flash red/black.
+		rgbRight.run((s) -> s.setPosition(positionRight));
+		rgbLeft.run((s) -> s.setPosition(positionLeft));
 		boolean blocked = orchestrator
 				.getLatestValue("turret/blockedAtLimit", Boolean.class)
 				.orElse(false);
@@ -45,24 +50,50 @@ public class RGBIndicatior extends Node {
 			int elementCount = orchestrator
 					.getLatestValue("beamBrake/Game Object Count", Integer.class)
 					.orElse(0);
-			if (elementCount == 0) {
-				positionRight = 0.277;
-				positionLeft = 0.277;
-			} else if (elementCount == 1) {
-				positionRight = 0.333;
-				positionLeft = 0.333;
-			} else if (elementCount == 2) {
-				positionRight = 0.388;
-				positionLeft = 0.388;
-			} else if (elementCount == 3) {
-				positionRight = 0.5;
-				positionLeft = 0.5;
-			} else if (elementCount == 4) {
-				positionRight = 0.611;
-				positionLeft = 0.611;
-			} else if (elementCount > 4) {
-				positionRight = 1;
-				positionLeft = 1;
+//			if (elementCount == 0) {
+//				positionRight = 0.277;
+//				positionLeft = 0.277;
+//			} else if (elementCount == 1) {
+//				positionRight = 0.333;
+//				positionLeft = 0.333;
+//			} else if (elementCount == 2) {
+//				positionRight = 0.388;
+//				positionLeft = 0.388;
+//			} else if (elementCount == 3) {
+//				positionRight = 0.5;
+//				positionLeft = 0.5;
+//			} else if (elementCount == 4) {
+//				positionRight = 0.611;
+//				positionLeft = 0.611;
+//			} else if (elementCount > 4) {
+//				positionRight = 1;
+//				positionLeft = 1;
+//			}
+
+			if(orchestrator.getLatestValue("overpollenlimit", Boolean.class).orElse(false)){
+				if(resetTimer){
+					timeSinceOverPollenLimit = System.currentTimeMillis();
+				}
+
+				if(System.currentTimeMillis() - timeSinceOverPollenLimit > 500) {
+					positionRight = 0.5;
+					positionLeft = 0.5;
+				}else{
+					positionRight = 0.611;
+					positionLeft = 0.611;
+				}
+			}else{
+				resetTimer = true;
+				if(elementCount < 4){
+					positionRight = 0.288;
+					positionLeft = 0.288;
+				}else if (elementCount == 4){
+					positionRight = 0.5;
+					positionLeft = 0.5;
+				}else{
+					positionRight = 0.611;
+					positionLeft = 0.611;
+			}
 			}
 		} else {
 			double seconds = System.nanoTime() / 1_000_000_000.0;
@@ -70,8 +101,5 @@ public class RGBIndicatior extends Node {
 			positionLeft = state ? Ap : Am;
 			positionRight = state ? Am : Ap;
 		}
-
-		rgbRight.run((s) -> s.setPosition(positionRight));
-		rgbLeft.run((s) -> s.setPosition(positionLeft));
 	}
 }

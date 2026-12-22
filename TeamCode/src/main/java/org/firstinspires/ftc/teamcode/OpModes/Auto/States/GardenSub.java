@@ -58,7 +58,7 @@ public final class GardenSub extends Submachine {
 					ctx,
 					"GotoGarden",
 					FollowPathState.EndStrategy.SETTLED,
-					start -> Paths.through(start, ctx.poses().scoringToGardenThrough1,  ctx.poses().scoringToGardenThrough2, ctx.poses().ScoringToGardenThrough3,ctx.poses().ScoringToGardenThrough4, ctx.poses().toGarden).heading(Interpolator.piecewise().until(0.6, Interpolator.constant(ctx.poses().scoringToGardenSegment1Heading)).until(1, Interpolator.linear(ctx.poses().scoringToGardenSegment2Start, ctx.poses().scoringToGardenSegment2End)))
+					start -> Paths.through(start, ctx.poses().scoringToGardenThrough1,  ctx.poses().scoringToGardenThrough2, ctx.poses().ScoringToGardenThrough3,ctx.poses().ScoringToGardenThrough4, ctx.poses().toGarden).heading(Interpolator.piecewise().until(0.6, Interpolator.constant(start)).until(1, Interpolator.linear(ctx.poses().scoringToGardenSegment2Start, ctx.poses().scoringToGardenSegment2End)))
 			));
 		}
 		garden.add(new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)));

@@ -138,7 +138,7 @@ public class Poses {
 		scoringParkControl2 = pose(32.0284, 126.9064, 0);
 
 		scoringToGardenThrough1 = pose(60.7618, 91.4451, 0);
-		scoringToGardenThrough2 = pose(60.7618, 0, 0);
+		scoringToGardenThrough2 = pose(60.7618, 59.52, 0);
 		ScoringToGardenThrough3 = pose(58.3628, 25.0021, 0);
 		ScoringToGardenThrough4 = pose(38.1448, 13.005, 0);
 		scoringToGardenSegment1Heading = pose(10.9958, 19.0565, 90);

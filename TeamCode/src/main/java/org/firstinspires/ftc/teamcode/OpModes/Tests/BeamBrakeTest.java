@@ -10,7 +10,7 @@ public class BeamBrakeTest extends SafeOpMode {
 	@Override
 	protected void onSafeInit() {
 		orchestrator.registerNode(
-				"beamBrake", new BeamBreak(orchestrator, safeMap.device(DigitalChannel.class, "beamBrake")));
+				"beamBreak", new BeamBreak(orchestrator, safeMap.device(DigitalChannel.class, "beamBreak")));
 	}
 
 	@Override
@@ -20,6 +20,13 @@ public class BeamBrakeTest extends SafeOpMode {
 				orchestrator
 						.getLatestValue("beamBrake/Game Object Count", Integer.class)
 						.orElse(0));
+
+		telemetry.addData(
+				"State -> ",
+				orchestrator
+						.getLatestValue("beamBrake/State", Boolean.class)
+						.orElse(false));
 		telemetry.update();
+		orchestrator.publish("intake/power", 1.0);
 	}
 }

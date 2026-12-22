@@ -2,10 +2,10 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.aaravlabs.synapse.Node;
 import com.aaravlabs.synapse.Orchestrator;
+import com.aaravlabs.synapse.annotation.RunPeriodically;
 import com.aaravlabs.synapse.annotation.SubscribedTo;
 import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 /**
  * Runs the intake from gamepad 2's left stick Y (range -1 to 1) or, as a convenience, while the
@@ -38,6 +38,8 @@ public class Intake extends Node {
 	// the stick and the bumper/trigger; null hands control back to the gamepad.
 	private volatile Double powerOverride;
 
+	private double timeSinceIntakeOn = 0;
+
 	public Intake(Orchestrator orchestrator, SafeDevice<DcMotorEx> intake) {
 		super(orchestrator);
 		this.intake = intake;
@@ -50,7 +52,7 @@ public class Intake extends Node {
 		double raw = stickY != null ? -stickY.doubleValue() : 0.0;
 		// Deadzone: ignore tiny deflections so stick drift doesn't spin the intake.
 		manualPower = Math.abs(raw) < STICK_DEADBAND ? 0.0 : raw;
-		apply();
+//		apply();
 	}
 
 	// 	@SubscribedTo(topic = "g2/left_bumper")
@@ -62,29 +64,37 @@ public class Intake extends Node {
 	@SubscribedTo(topic = "g2/left_trigger_pressed/rising")
 	public void onLeftTriggerPressed() {
 		triggerPressed = true;
-		apply();
+//		apply();
+		timeSinceIntakeOn = System.currentTimeMillis();
 	}
 
 	@SubscribedTo(topic = "g2/left_trigger_pressed/falling")
 	public void onLeftTriggerReleased() {
 		triggerPressed = false;
-		apply();
+//		apply();
 	}
 
 	// An explicit auto override wins; otherwise an off-centre stick, then a held bumper or trigger.
+
+	@RunPeriodically(hz = 50)
 	private void apply() {
 		double applied;
+		int pollenCount = orchestrator.getLatestValue("beamBrake/Game Object Count", Integer.class).orElse(0);
+		double lastStateChange = orchestrator.getLatestValue("beamBrake/LastCutTime", Double.class).orElse(0.0);
+		double timeIntakeRan = System.currentTimeMillis() - timeSinceIntakeOn;
+		boolean overpollenlimit = pollenCount > 4 || (pollenCount > 3 && lastStateChange > 550 && timeIntakeRan > 550);
 		if (powerOverride != null) {
 			applied = powerOverride;
 		} else if (Math.abs(manualPower) > STICK_DEADBAND) {
 			applied = manualPower;
 		} else if (bumperPressed || triggerPressed) {
-			applied = BUMPER_POWER;
+			applied = overpollenlimit ? -BUMPER_POWER:BUMPER_POWER;
 		} else {
-			applied = 0.0;
+			applied =  0.0;
 		}
 		intakeSet.run(m -> m.setPower(applied));
 		orchestrator.publish("intake/power", applied);
+		orchestrator.publish("overpollenlimit", overpollenlimit);
 	}
 
 	/**

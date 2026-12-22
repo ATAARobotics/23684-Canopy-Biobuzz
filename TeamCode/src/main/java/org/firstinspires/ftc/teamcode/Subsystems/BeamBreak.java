@@ -15,6 +15,8 @@ public class BeamBreak extends Node {
 	private int objectCount = 0;
 	private boolean previousState = true; // True means unbroken (default)
 
+	private double timeStateChanged = 0;
+
 	public BeamBreak(Orchestrator orchestrator, SafeDevice<DigitalChannel> beamBrake) {
 		// Initialize the sensor from the hardware map
 		// "beamBrake" must match the name configured on the Driver Station
@@ -30,7 +32,7 @@ public class BeamBreak extends Node {
 		// Read current sensor state:
 		// true = beam unbroken, false = beam broken (object present)
 		boolean currentState = beamBrake.raw().getState();
-		boolean intakeRunningIn = orchestrator.getLatestValue("intake/power", Double.class).orElse(0.0) == Intake.BUMPER_POWER;
+		boolean intakeRunningIn = true; //orchestrator.getLatestValue("intake/power", Double.class).orElse(0.0) != 0;
 		boolean atRPM =
 				orchestrator.getLatestValue("shooter/atRPM", Boolean.class).orElse(false);
 
@@ -41,10 +43,16 @@ public class BeamBreak extends Node {
 
 		if (atRPM) {
 			objectCount = 0;
+			timeStateChanged = System.currentTimeMillis();
 		}
 
+		if(currentState){
+			timeStateChanged = System.currentTimeMillis();
+		}
 		// Update the previous state for the next loop iteration
 		previousState = currentState;
 		orchestrator.publish("beamBrake/Game Object Count", objectCount);
+		orchestrator.publish("beamBrake/State", currentState);
+		orchestrator.publish("beamBrake/LastCutTime", System.currentTimeMillis() - timeStateChanged);
 	}
 }

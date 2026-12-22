@@ -89,6 +89,10 @@ public class Shooter extends Node {
 
 		if(atRPM) isRPMEnough = true;
 
+		if(shooter.raw().getPower() == STOP_POWER){
+			isRPMEnough = false;
+		}
+
 		// Same pattern as the Turret: this 50 Hz control loop runs on the hardware
 		// thread, so it must not hand the write back to the gate executor, which would
 		// put an unknown gap between the velocity read and the write. It checks the
@@ -141,7 +145,6 @@ public class Shooter extends Node {
 		if ("g2".equals(inputPrefix)) {
 			orchestrator.publish("shooter/autoTarget", false);
 			targetRPM = 0;
-			isRPMEnough = false;
 		}
 	}
 }

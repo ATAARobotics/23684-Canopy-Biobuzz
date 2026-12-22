@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
+import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
+
+import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+
 import java.util.Arrays;
 
 /**
@@ -20,6 +24,7 @@ public final class FeedWindowSub extends Submachine {
 	public FeedWindowSub(AutoContext ctx) {
 		super(
 				"FeedWindow",
-				Arrays.asList(new WaitForShotState(ctx, "WaitAtRpm"), new WaitState("FeedDwell", FEED_DWELL_SECONDS)));
+				Arrays.asList(new WaitForShotState(ctx, "WaitAtRpm"),
+						new WaitState("FeedDwell", FEED_DWELL_SECONDS)));
 	}
 }
