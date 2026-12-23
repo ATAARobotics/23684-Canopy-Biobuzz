@@ -12,28 +12,26 @@ the reader is a desktop tool with no FTC SDK or Android dependency.
 (e.g. `MainTeleOp_2026-12-13_144523.engram` — subclasses use their own class
 name). TeleOp telemetry shows the current file name as `Engram`.
 
-Retention is on: at OpMode init, before the new recording file is created, the
-oldest files are pruned until the directory holds at most 256 MB and 20
-recordings, keeping at least the newest one. The recording being written is
-never a prune candidate. Tune the numbers in `Utils/EngramSupport.java`
-(the pruning itself lives there too, mirroring Engram's `RetentionPolicy`
-until a newer engram-recorder than 0.1.0 ships with it built in).
+Retention is on (Engram's built-in `RetentionPolicy`, configured in
+`Utils/EngramSupport.java`): at OpMode init, before the new recording file is
+created, the oldest files are pruned until the directory holds at most
+256 MB and 20 recordings, keeping at least the newest one — and again after
+the recording closes. The recording being written is never a prune candidate.
+Tune the numbers in `Utils/EngramSupport.java`.
 
 ## Reading a recording
 
 Copy the file off the robot (USB file transfer, or
-`adb pull /sdcard/FIRST/engram/`), then use the engram-replay tool from the
-Engram repo:
+`adb pull /sdcard/FIRST/engram/`), then use the `engram` CLI (the Go tool
+from the Engram repo; there is no longer a Java replay jar):
 
 ```sh
-git clone https://github.com/IamCoder18/engram
-cd engram && ./gradlew :engram-replay:fatJar
+go install github.com/IamCoder18/engram/engram-cli/cmd/engram@latest
 
-JAR=engram-replay/build/libs/engram-replay-*-all.jar
-java -jar $JAR inspect <file>.engram                 # summary + capture completeness
-java -jar $JAR query <file>.engram --topic drive/power/fl
-java -jar $JAR topics <file>.engram                  # every topic in the recording
-java -jar $JAR export <file>.engram --format json --out match.json
+engram inspect <file>.engram                          # summary + capture completeness
+engram query <file>.engram --topic drive/power/fl
+engram topics <file>.engram                           # every topic in the recording
+engram export <file>.engram --format json --out match.json
 ```
 
 `inspect` reports `Capture COMPLETE` only when the run closed cleanly and

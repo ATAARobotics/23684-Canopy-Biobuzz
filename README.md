@@ -53,7 +53,7 @@ Or via package manager — see [dprint.dev/install](https://dprint.dev/install/)
 ## Recording runs with Engram
 
 TeleOp and Auto record every Synapse publish to a `.engram` file on the robot
-(`/sdcard/FIRST/engram/`), readable on a laptop with the engram-replay tool.
+(`/sdcard/FIRST/engram/`), readable on a laptop with the engram CLI.
 See [`doc/ENGRAM.md`](doc/ENGRAM.md).
 
 ## Workflow
