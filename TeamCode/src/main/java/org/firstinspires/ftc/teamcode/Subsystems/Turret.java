@@ -200,7 +200,7 @@ public class Turret extends Node {
 
 		if (!held) {
 			turretServo1.raw().setPower(power);
-			turretServo2.raw().setPower(0);
+			turretServo2.raw().setPower(power);
 		}
 
 		publish(angle, goal, aim, power);
