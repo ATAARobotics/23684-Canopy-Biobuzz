@@ -145,8 +145,11 @@ public class Poses {
 
 		startAudience = pose(61.69, 6.45, 90);
 		audienceLeave = pose(61.69, 18, 90);
-		audienceFlowerIntake1 = pose(8.2, 42.5, 180);
-		audienceFlowerIntake2 = pose(13.2, 42.5, 180);
+		// Deepest wiggle pose keeps the chopper-down front (36.8 cm inside the flower, see
+		// doc/robot-dimensions.md) 1 in clear of the wall; the old 13.2 target put that front
+		// 1.29 in past the wall, so the robot rammed and clipped it instead of reaching it.
+		audienceFlowerIntake1 = pose(36.8 / 2.54 + 1, 42.5, 180);
+		audienceFlowerIntake2 = pose(36.8 / 2.54 + 3, 42.5, 180);
 		audienceFlowerLeave = pose(29.5, 42.5, 180);
 		toGarden = pose(8.16, 18.71, 270);
 		pickupGarden = pose(8.16, 10.75, 270);
