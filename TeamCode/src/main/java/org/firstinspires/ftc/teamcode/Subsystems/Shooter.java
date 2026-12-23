@@ -10,6 +10,7 @@ import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import org.firstinspires.ftc.teamcode.Config.ShooterConfig;
 
 /**
  * Shooter flywheel.
@@ -43,12 +44,6 @@ public class Shooter extends Node {
 	public static final double RPM_CONVERSION = 60.0 / TICKS_PER_REVOLUTION;
 	// Default spin-up speed a caller can request on shooter/requestedRPM.
 	public static double DEFAULT_REQUESTED_RPM = 3100.0;
-
-	// Range-derived auto target: slope/intercept per centimetre of turret range, clamped.
-	private static final double AUTO_RPM_PER_CM = 5.07334;
-	private static final double AUTO_RPM_INTERCEPT = 2613.15213;
-	private static final double AUTO_RPM_MIN = 3000.0;
-	private static final double AUTO_RPM_MAX = 4500.0;
 
 	public Shooter(Orchestrator orchestrator, SafeDevice<DcMotorEx> shooter, String inputPrefix) {
 		this(orchestrator, shooter, inputPrefix, false);
@@ -116,9 +111,9 @@ public class Shooter extends Node {
 		orchestrator.publish("shooter/atRPM", isRPMEnough);
 	}
 
-	/** Range-derived auto target RPM, clamped to the auto band. */
+	/** Range-derived auto target RPM, from the {@link ShooterConfig} lookup table. */
 	static double autoTargetRPM(double rangeCm) {
-		return Math.clamp(AUTO_RPM_PER_CM * rangeCm + AUTO_RPM_INTERCEPT, AUTO_RPM_MIN, AUTO_RPM_MAX);
+		return ShooterConfig.rpmAt(rangeCm);
 	}
 
 	/** The controller's current target RPM: the requested RPM, or the auto RPM while autoTarget is on. */

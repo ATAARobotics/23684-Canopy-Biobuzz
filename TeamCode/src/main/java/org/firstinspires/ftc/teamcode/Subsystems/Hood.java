@@ -7,6 +7,7 @@ import com.aaravlabs.synapse.annotation.RunPeriodically;
 import com.aaravlabs.synapse.annotation.SubscribedTo;
 import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.qualcomm.robotcore.hardware.Servo;
+import org.firstinspires.ftc.teamcode.Config.ShooterConfig;
 
 public class Hood extends Node {
 	private final SafeDevice<Servo> hood;
@@ -35,7 +36,7 @@ public class Hood extends Node {
 		if (!matchGate) {
 			double dist =
 					orchestrator.getLatestValue("turret/Range", Double.class).orElse(0.0);
-			moveTo(0.00268058 * (dist) - 0.139832);
+			moveTo(ShooterConfig.hoodAt(dist));
 		}
 	}
 
