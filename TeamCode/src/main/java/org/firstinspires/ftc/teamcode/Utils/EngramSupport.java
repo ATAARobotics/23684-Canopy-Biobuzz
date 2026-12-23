@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.Utils;
 
+import android.content.Context;
 import com.aaravlabs.engram.recorder.EngramSession;
+import com.aaravlabs.engram.recorder.OutputLocation;
 import com.aaravlabs.engram.recorder.RecorderConfig;
 import com.aaravlabs.engram.recorder.RecorderLog;
 import com.aaravlabs.engram.recorder.RetentionPolicy;
+import com.aaravlabs.engram.recorder.web.EngramWebServer;
 import com.aaravlabs.synapse.Orchestrator;
 import java.io.IOException;
+import org.firstinspires.ftc.ftccommon.external.OnCreate;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.ClusterTargetCodec;
 
 /**
@@ -25,6 +29,28 @@ public final class EngramSupport {
 	public static final int RETENTION_MIN_RETAINED = 1;
 
 	private EngramSupport() {}
+
+	/**
+	 * Starts the Engram web server at Robot Controller app launch, before any OpMode runs, so
+	 * stored recordings are browsable at {@code http://<robot>:36472/} as soon as the RC app is
+	 * up. The FTC runtime invokes {@code @OnCreate} methods when the RC activity is created
+	 * (the same mechanism Panels uses). {@link #start} later reuses this process-wide instance
+	 * and marks the in-progress file live; remove this method to go back to starting the server
+	 * lazily on the first recorded OpMode.
+	 */
+	@OnCreate
+	public static void startWebServerOnLaunch(Context context) {
+		try {
+			EngramWebServer.ensureStarted(
+					OutputLocation.resolve(context).directory(),
+					RecorderConfig.DEFAULT_WEB_SERVER_PORT,
+					RecorderLog.stderr());
+		} catch (Throwable t) {
+			// Housekeeping only: a web server that cannot start must never
+			// keep the Robot Controller app from coming up.
+			System.err.println("[engram] web server did not start on launch: " + t);
+		}
+	}
 
 	/**
 	 * Starts a recording session for {@code opMode} against its live {@code orchestrator}.
