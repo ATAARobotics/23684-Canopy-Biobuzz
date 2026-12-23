@@ -15,10 +15,11 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 /**
- * The garden route, in standardized feed phases (see {@link FeedCoordinator}): drive to the
- * garden pre-running the intake, open the chopper, collect at full power, then run one shoot
- * window if asked. Each phase is a {@code HoldWhile} around its leg, so the powers end with
- * the leg that asked for them.
+ * The garden route, in standardized feed phases (see {@link FeedCoordinator}): drop the
+ * chopper as soon as the approach starts and purge the intake out at -0.3 on the way in, so
+ * nectar stuck in the intake path clears before collecting, then collect at full power and
+ * run one shoot window if asked. Each phase is a {@code HoldWhile} around its leg, so the
+ * powers end with the leg that asked for them.
  */
 public final class GardenSub extends Submachine {
 
@@ -55,8 +56,8 @@ public final class GardenSub extends Submachine {
 												Interpolator.linear(
 														ctx.poses().scoringToGardenSegment2Start,
 														ctx.poses().scoringToGardenSegment2End))));
-		garden.add(ctx.feed().hold(FeedCoordinator.Phase.TO_INTAKE, gotoGarden));
 		garden.add(new InstantState("ChopperDown", () -> flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION)));
+		garden.add(ctx.feed().hold(FeedCoordinator.Phase.PURGE_TO_INTAKE, gotoGarden));
 		garden.add(ctx.feed()
 				.hold(
 						FeedCoordinator.Phase.AT_INTAKE,

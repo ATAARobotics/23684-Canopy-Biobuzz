@@ -27,6 +27,10 @@ public final class FeedCoordinator {
 	public enum Phase {
 		/** Driving to an intake: pre-run both motors so the path is clear on arrival. */
 		TO_INTAKE,
+		/** Driving to an intake with the intake reversed: purge nectar stuck in the intake path
+		 * out of the front on the way in, so collecting never jams against it. The elevator keeps
+		 * its TO_INTAKE pre-run. */
+		PURGE_TO_INTAKE,
 		/** At the intake (collecting, wiggling): full power on both. */
 		AT_INTAKE,
 		/** Driving away from an intake: keep clearing, gently. Only on the leave leg. */
@@ -42,6 +46,7 @@ public final class FeedCoordinator {
 	// seat themselves on arrival instead of jamming against a stopped transfer.
 	private static final double TO_INTAKE_INTAKE = 0.9;
 	private static final double TO_INTAKE_ELEVATOR = 0.6;
+	private static final double PURGE_TO_INTAKE_INTAKE = -0.3;
 	private static final double AT_INTAKE_POWER = 1.0;
 	private static final double FROM_INTAKE_INTAKE = 0.3;
 	private static final double FROM_INTAKE_ELEVATOR = 0.6;
@@ -99,6 +104,10 @@ public final class FeedCoordinator {
 			case TO_INTAKE:
 				elevatorFloor = 0.0;
 				set(TO_INTAKE_INTAKE, TO_INTAKE_ELEVATOR);
+				break;
+			case PURGE_TO_INTAKE:
+				elevatorFloor = 0.0;
+				set(PURGE_TO_INTAKE_INTAKE, TO_INTAKE_ELEVATOR);
 				break;
 			case AT_INTAKE:
 				elevatorFloor = 0.0;
