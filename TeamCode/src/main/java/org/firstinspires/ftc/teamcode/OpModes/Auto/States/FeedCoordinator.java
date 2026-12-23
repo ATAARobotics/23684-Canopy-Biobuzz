@@ -85,6 +85,8 @@ public final class FeedCoordinator {
 				case FROM_INTAKE:
 				case TO_SHOOT:
 					// Motors off; elevatorFloor survives in software only (see above).
+
+
 					set(0.0, 0.0);
 					break;
 				default:
