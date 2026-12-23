@@ -46,6 +46,6 @@ dependencies {
     implementation project(':FtcRobotController')
     implementation 'com.aaravlabs.safepedropathing:revhub:0.3.01'
     // Engram records every Synapse publish in a run to a .engram file on the robot.
-    // 0.2.0 compiles against Synapse 0.5.1, matching build.dependencies.gradle.
-    implementation 'com.aaravlabs:engram-recorder:0.2.0'
+    // 0.3.0 compiles against Synapse 0.5.1, matching build.dependencies.gradle.
+    implementation 'com.aaravlabs:engram-recorder:0.3.0'
 }
