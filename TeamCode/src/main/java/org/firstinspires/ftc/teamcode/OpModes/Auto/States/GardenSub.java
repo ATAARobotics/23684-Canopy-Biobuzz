@@ -71,7 +71,7 @@ public final class GardenSub extends Submachine {
 												.with(Constants.foresightConfig.maxPathSpeed.at(0.3))),
 								new WaitState("SettleCollect", 0.2))));
 		if (shooting) {
-			garden.add(new ShootWindowSub(ctx, gate, elevator, shooterKicker));
+			garden.add(new ShootWindowSub(ctx, gate, shooterKicker));
 		}
 		// Zero the stick topic once so a held stick does not immediately re-intake in TeleOp.
 		garden.add(new InstantState("ZeroLeftStick", () -> ctx.orchestrator().publish("g2/left_stick_y", 0.0f)));

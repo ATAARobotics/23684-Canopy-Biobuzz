@@ -42,7 +42,7 @@ public final class ShootWindowSub extends Submachine {
 	private static final double AT_RPM_SETTLE_SECONDS = 0.25;
 
 	// Give up waiting for the wheel (or the gate) rather than freeze the routine.
-	private static final double SHOOT_TIMEOUT_SECONDS = 4.0;
+	private static final double SHOOT_TIMEOUT_SECONDS = 2.0;
 	private static final double GATE_TIMEOUT_SECONDS = 1.0;
 
 	// Time for the gate servo to physically travel after the open command, before feeding.
@@ -59,11 +59,19 @@ public final class ShootWindowSub extends Submachine {
 	}
 
 	private static List<State> steps(AutoContext ctx, Gate gate, ShooterKicker shooterKicker) {
+		// Wait on the latched isRPMEnough, not the instantaneous atRPM: at speed the wheel
+		// oscillates around the target, so the instantaneous signal (within 50 RPM of target)
+		// drops in and out and a continuous-settle wait never accumulates -- it times out, the
+		// feed below is skipped, and nothing shoots, even though the Gate (which listens to
+		// the same latched signal) has already opened. The latch is per spin-up request (Shooter
+		// clears it when the target drops), so within one shoot window it cannot be stale.
 		StableWait atRpmWait = new StableWait(
 				ctx,
 				"WaitAtRpmSettled",
 				() -> Boolean.TRUE.equals(
-						ctx.orchestrator().getLatestValue("shooter/atRPM", Boolean.class).orElse(false)),
+						ctx.orchestrator()
+								.getLatestValue("shooter/isRPMEnough", Boolean.class)
+								.orElse(false)),
 				AT_RPM_SETTLE_SECONDS,
 				SHOOT_TIMEOUT_SECONDS,
 				() -> true,
@@ -75,7 +83,9 @@ public final class ShootWindowSub extends Submachine {
 				ctx,
 				"WaitGateOpen",
 				() -> Boolean.TRUE.equals(
-						ctx.orchestrator().getLatestValue("gate/open", Boolean.class).orElse(false)),
+						ctx.orchestrator()
+								.getLatestValue("gate/open", Boolean.class)
+								.orElse(false)),
 				0.0,
 				GATE_TIMEOUT_SECONDS,
 				() -> atRpmWait.succeeded,
@@ -94,18 +104,15 @@ public final class ShootWindowSub extends Submachine {
 				}),
 				gateWait,
 				new WaitState("GateSettle", GATE_SETTLE_SECONDS),
-				new HoldWhile(
-						"Feed",
-						on -> {
-							if (atRpmWait.succeeded && gateWait.succeeded) {
-								ctx.feed().feed(on);
-							} else if (on) {
-								// Shot aborted by a timeout: don't keep staging pollen at a
-								// closed gate; teardown idles the feed again right after.
-								ctx.feed().idle();
-							}
-						},
-						new WaitState("FeedDwell", FEED_DWELL_SECONDS)),
+				new HoldWhile("Feed", on -> {
+					if (atRpmWait.succeeded && gateWait.succeeded) {
+						ctx.feed().feed(on);
+					} else if (on) {
+						// Shot aborted by a timeout: don't keep staging pollen at a
+						// closed gate; teardown idles the feed again right after.
+						ctx.feed().idle();
+					}
+				}, new WaitState("FeedDwell", FEED_DWELL_SECONDS)),
 				new InstantState("ShooterStop", () -> {
 					gate.setPowerOverride(false);
 					shooterKicker.setPowerOverride(0.0);
@@ -178,7 +185,7 @@ public final class ShootWindowSub extends Submachine {
 										.getLatestValue("shooter/currentRPM", Double.class)
 										.orElse(0.0),
 								ctx.orchestrator()
-										.getLatestValue("shooter/atRPM", Boolean.class)
+										.getLatestValue("shooter/isRPMEnough", Boolean.class)
 										.orElse(false));
 			}
 			if (!active || !condition.getAsBoolean()) {
