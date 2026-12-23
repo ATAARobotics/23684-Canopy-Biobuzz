@@ -33,7 +33,7 @@ public class Shooter extends Node {
 	private volatile double currentRPM = 0.0;
 	public static double STOP_POWER = 0.0;
 	public static int MIN_RPM = 80;
-	public static int RPM_TOLERANCE = 50;
+	public static int RPM_TOLERANCE = 100;
 	public boolean atRPM;
 
 	public boolean isRPMEnough;
