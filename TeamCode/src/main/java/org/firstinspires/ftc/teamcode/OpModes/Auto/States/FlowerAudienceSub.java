@@ -75,64 +75,35 @@ public final class FlowerAudienceSub extends Submachine {
 								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
 										.constant(Math.toRadians(180)),
 								0.3),
-						// 						new FollowPathState(
-
-						// 								ctx,
-
-						// 								"Wiggle5",
-
-						// 								EndStrategy.NOT_FOLLOWING,
-
-						// 								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-
-						// 										.constant(Math.toRadians(180)),
-
-						// 								0.3),
-
-						// 						new FollowPathState(
-
-						// 								ctx,
-
-						// 								"Wiggle6",
-
-						// 								EndStrategy.NOT_FOLLOWING,
-
-						// 								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-
-						// 										.constant(Math.toRadians(180)),
-
-						// 								0.3),
-
-						// 						new FollowPathState(
-
-						// 								ctx,
-
-						// 								"Wiggle7",
-
-						// 								EndStrategy.NOT_FOLLOWING,
-
-						// 								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-
-						// 										.constant(Math.toRadians(180)),
-
-						// 								0.3),
-
-						// 						new FollowPathState(
-
-						// 								ctx,
-
-						// 								"Wiggle8",
-
-						// 								EndStrategy.NOT_FOLLOWING,
-
-						// 								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-
-						// 										.constant(Math.toRadians(180)),
-
-						// 								0.3),
-
-						// 						new WaitState(0.3),
-
+						new FollowPathState(
+								ctx,
+								"Wiggle5",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle6",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle7",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+										.constant(Math.toRadians(180)),
+								0.3),
+						new FollowPathState(
+								ctx,
+								"Wiggle8",
+								EndStrategy.NOT_FOLLOWING,
+								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+										.constant(Math.toRadians(180)),
+								0.3),
+//						new WaitState(0.4),
 						new FollowPathState(
 								ctx,
 								"LeaveAudienceFlowerState",
@@ -141,6 +112,7 @@ public final class FlowerAudienceSub extends Submachine {
 										.constant(Math.toRadians(180))),
 						new InstantState("StopIntake", () -> intake.clearPowerOverride()),
 						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION)),
-						new InstantState("StopTransfer", () -> elevator.clearPowerOverride())));
+						new InstantState("StopTransfer", () -> elevator.clearPowerOverride())
+						));
 	}
 }

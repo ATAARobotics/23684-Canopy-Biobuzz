@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
 import com.aaravlabs.autonomy.InstantState;
+import com.aaravlabs.autonomy.Parallel;
 import com.aaravlabs.autonomy.State;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
@@ -52,7 +53,9 @@ public final class GardenSub extends Submachine {
 					FollowPathState.EndStrategy.SETTLED,
 					start -> Paths.line(start, ctx.poses().toGarden).linear(start, ctx.poses().toGarden)));
 		} else {
-			garden.add(new FollowPathState(
+			garden.add(
+					new Parallel("GotoGarden",
+					new FollowPathState(
 					ctx,
 					"GotoGarden",
 					FollowPathState.EndStrategy.SETTLED,
@@ -69,7 +72,10 @@ public final class GardenSub extends Submachine {
 											1,
 											Interpolator.linear(
 													ctx.poses().scoringToGardenSegment2Start,
-													ctx.poses().scoringToGardenSegment2End)))));
+													ctx.poses().scoringToGardenSegment2End)))),
+					new InstantState(()->{ if(ctx.follower().completion() > 0.6 && ctx.follower().completion() < 0.8) flowerChopper.SetPosition(FlowerChopper.OPEN_POSITION);}))
+
+			);
 		}
 		garden.add(new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)));
 		garden.add(new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)));

@@ -114,11 +114,11 @@ public class Poses {
 
 		startAudience = pose(61.69, 6.45, 90);
 		audienceLeave = pose(61.69, 18, 90);
-		audienceFlowerIntake1 = pose(8.2, 42.5, 180);
-		audienceFlowerIntake2 = pose(13.2, 42.5, 180);
-		audienceFlowerLeave = pose(29.5, 42.5, 180);
-		toGarden = pose(8.16, 18.71, 270);
-		pickupGarden = pose(8.16, 10.75, 270);
+		audienceFlowerIntake1 = pose(8.2, 46, 180);
+		audienceFlowerIntake2 = pose(13.2, 46, 180);
+		audienceFlowerLeave = pose(29.5, 46, 180);
+		toGarden = pose(10.16, 23.71, 270);
+		pickupGarden = pose(10.16, 10.75, 270);
 		thenShootScoring = pose(30, 30, 41.9168);
 		audiencePark = pose(14, 97.34, 0);
 		audienceParkControl = pose(3, 38.9097, 0);
@@ -127,7 +127,7 @@ public class Poses {
 		audiencePushPark1 = pose(8.54, 71.45, 270);
 
 		startScoring = pose(61.69, 134.65, 270);
-		startScoringIntakeBack = pose(61.69, 141 - 8.45, 90);
+		startScoringIntakeBack = pose(61.69, 132.122, 90);
 		scoringLeave = pose(60.3538, 116.909, 90);
 		scoringFlowerIntake1 = pose(50.2697, 127.30, 90);
 		scoringFlowerIntake2 = pose(43.2697, 127.30, 90);

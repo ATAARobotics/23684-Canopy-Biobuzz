@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 public final class FeedWindowSub extends Submachine {
 
 	/** Minimum dwell at RPM with the gate open, before the window closes. */
-	private static final double FEED_DWELL_SECONDS = 0.4;
+	private static final double FEED_DWELL_SECONDS = 0.8;
 
 	public FeedWindowSub(AutoContext ctx, Elevator elevator) {
 		super(
