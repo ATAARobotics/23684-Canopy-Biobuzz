@@ -146,7 +146,7 @@ public class TurretSysId extends SysIdCharacterize {
 	// Turret profile: sized for bounded travel from the 90° start (160° clockwise to the limit),
 	// not the shared SysIdConfig defaults. The quasistatic ramp peaks at 3 V — above the ~1 V
 	// static-friction deadband (ks ≈ 0.98 V) but slow and low enough that travel stays well inside
-	// the limit; the 5 V step gives a short acceleration burst without travelling far. The limit
+	// the limit; the 6.5 V step gives a short acceleration burst without travelling far. The limit
 	// guard above is the backstop: if a run trips it often (check the CSV position column, now in
 	// degrees), lower these voltages or shorten the ramp.
 	@Override
@@ -161,7 +161,7 @@ public class TurretSysId extends SysIdCharacterize {
 
 	@Override
 	protected double stepVolts() {
-		return 5.0;
+		return 6.5;
 	}
 
 	@Override
