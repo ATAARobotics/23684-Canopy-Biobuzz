@@ -102,7 +102,6 @@ public class Turret extends Node {
 	private volatile double aimDeg;
 	private volatile double goalDeg;
 	private volatile double errorDeg;
-	private volatile double staticFrictionVolts;
 	private volatile double setpointDeg;
 	private volatile double setpointVelDegPerSec;
 	private volatile double ffVolts = 0;
@@ -174,7 +173,7 @@ public class Turret extends Node {
 		// 		TurretConfig.kd = TurretConfig.getKd(errorDeg);
 
 		refreshBattery();
-		double commandedVolts = ffVolts + pidVolts + staticFrictionVolts;
+		double commandedVolts = ffVolts + pidVolts;
 
 		atLimit = false;
 		double power = hasTarget ? toPower(commandedVolts) : 0.0;
@@ -223,6 +222,7 @@ public class Turret extends Node {
 	// from a stale setpoint.
 	private double holdPosition(double angle) {
 		profiledPid.reset(angle);
+		pidController.reset();
 		prevSetpointVel = 0.0;
 		ffVolts = 0.0;
 		pidVolts = 0.0;
@@ -239,22 +239,24 @@ public class Turret extends Node {
 		double goal = selectGoal(aim.angleDeg, angle);
 		if (!goalInitialized || !hadTarget) {
 			profiledPid.reset(angle);
+			pidController.reset();
 			prevSetpointVel = 0.0;
 		}
 		refreshController();
 		profiledPid.setGoal(goal);
-		// 		pidVolts = profiledPid.calculate(angle);
+		// Advance the trapezoid profile one tick. profiledPid's own output is unused (pidController drives
+		// the turret), but calculate() is what advances the internal setpoint that getSetpoint() reports and
+		// that backs the feedforward. Without this the setpoint stays frozen at the reset angle.
+		profiledPid.calculate(angle);
 		pidVolts = pidController.calculate(angle, goal);
-		// The PID that actually drives the turret is pidController, not profiledPid. profiledPid.calculate()
-		// is disabled, so its internal error (what getPositionError() returns) is never updated and reads 0.
-		// Report the real position error against the goal instead.
+		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
+		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
+		prevSetpointVel = setpoint.velocity;
+		setpointDeg = setpoint.position;
+		setpointVelDegPerSec = setpoint.velocity;
+		// The PID that actually drives the turret is pidController, not profiledPid, so report the real
+		// position error against the goal rather than profiledPid's internal (unused) PID error.
 		errorDeg = goal - angle;
-		staticFrictionVolts = TurretConfig.ks * Math.signum(pidVolts);
-		// 		TrapezoidProfile.State setpoint = profiledPid.getSetpoint();
-		// 		ffVolts = feedforward.calculate(prevSetpointVel, setpoint.velocity);
-		// 		prevSetpointVel = setpoint.velocity;
-		// 		setpointDeg = setpoint.position;
-		// 		setpointVelDegPerSec = setpoint.velocity;
 		return goal;
 	}
 
