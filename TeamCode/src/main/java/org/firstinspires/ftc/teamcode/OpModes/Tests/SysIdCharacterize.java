@@ -48,13 +48,16 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		final double pos;
 		final double vel;
 		final Seg seg;
+		// True when the travel-limit guard cut power for this sample; excluded from the fit.
+		final boolean excluded;
 
-		Sample(double t, double volts, double pos, double vel, Seg seg) {
+		Sample(double t, double volts, double pos, double vel, Seg seg, boolean excluded) {
 			this.t = t;
 			this.volts = volts;
 			this.pos = pos;
 			this.vel = vel;
 			this.seg = seg;
+			this.excluded = excluded;
 		}
 	}
 
@@ -92,6 +95,22 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 
 	/** Cut power to the mechanism. */
 	protected abstract void cutPower();
+
+	/**
+	 * Travel-limit guard for bounded mechanisms (Turret): true when the mechanism is at a travel
+	 * limit in the direction of the commanded power. The base cuts power for that loop and excludes
+	 * the sample from the fit, since the logged volts no longer match what the (stopped) mechanism
+	 * sees. Default false (unbounded mechanisms like the Shooter never guard).
+	 */
+	protected boolean isPowerGuarded(double power) {
+		return false;
+	}
+
+	/**
+	 * Publish controller gains derived from the fit (e.g. Turret PD from its plant model). Called
+	 * from finish() with the fitted ks/kv/ka. Default no-op (Shooter consumes the fit directly).
+	 */
+	protected void publishDerivedGains(double ks, double kv, double ka, JoinedTelemetry joinedTelemetry) {}
 
 	// ── segment profile (per-mechanism overrides of the shared SysIdConfig defaults) ──
 
@@ -154,14 +173,24 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		batterySum += battery;
 		batterySamples++;
 		double power = SysIdConfig.clamp(volts / Math.max(battery, 1e-6), -1.0, 1.0);
-		applyPower(power);
+		boolean guarded = volts != 0.0 && isPowerGuarded(power);
+		if (guarded) {
+			volts = 0.0;
+			power = 0.0;
+			cutPower();
+		} else {
+			applyPower(power);
+		}
 
 		double pos = readPosition();
 		double vel = readVelocity();
 		double t = (now - t0Nanos) * 1e-9;
-		samples.add(new Sample(t, volts, pos, vel, seg));
+		samples.add(new Sample(t, volts, pos, vel, seg, guarded));
 
 		joinedTelemetry.addData("Segment", seg);
+		if (guarded) {
+			joinedTelemetry.addData("Limit guard", "power cut at travel limit");
+		}
 		joinedTelemetry.addData("Volts", "%+.2f V  (power %+.2f)", volts, power);
 		joinedTelemetry.addData("Velocity", "%+.1f", vel);
 		joinedTelemetry.addData("Position", "%+.1f", pos);
@@ -258,6 +287,7 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 		joinedTelemetry.addData("ks duty", "%.4f", ks / avgBattery);
 		joinedTelemetry.addData("kv duty", "%.8f", kv / avgBattery);
 		joinedTelemetry.addData("ka duty", "%.8f", ka / avgBattery);
+		publishDerivedGains(ks, kv, ka, joinedTelemetry);
 		if (csvPath != null) {
 			joinedTelemetry.addData("csv", csvPath);
 		}
@@ -290,7 +320,7 @@ public abstract class SysIdCharacterize extends SafeOpMode {
 
 		for (int i = 0; i < samples.size(); i++) {
 			Sample s = samples.get(i);
-			if (!isPowered(s.seg)) {
+			if (!isPowered(s.seg) || s.excluded) {
 				continue;
 			}
 
