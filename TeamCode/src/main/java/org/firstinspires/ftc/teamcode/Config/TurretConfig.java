@@ -54,7 +54,7 @@ public class TurretConfig {
 
 	// ── Feedforward (volts, degrees, seconds) ─────────────────────────────────────
 
-	public static double ks = 0.982;
+	public static double ks = 1.32;
 	public static double kv = 0;
 	public static double ka = 0;
 

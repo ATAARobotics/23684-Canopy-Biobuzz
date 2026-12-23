@@ -75,7 +75,7 @@ public final class GardenSub extends Submachine {
 		garden.add(new WaitState("SettleCollect", 0.2));
 		garden.add(new InstantState("StopTransfer", () -> elevator.setPowerOverride(0.0)));
 		if (shooting) {
-			garden.add(new ShootWindowSub(ctx, gate, shooterKicker));
+			garden.add(new ShootWindowSub(ctx, gate, elevator, shooterKicker));
 		}
 		// Clear the override so TeleOp owns the intake again, and zero the stick topic once so a
 		// held stick does not immediately re-intake.

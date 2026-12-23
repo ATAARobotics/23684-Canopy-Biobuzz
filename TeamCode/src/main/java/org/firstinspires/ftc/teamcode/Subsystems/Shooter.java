@@ -89,7 +89,7 @@ public class Shooter extends Node {
 
 		if(atRPM) isRPMEnough = true;
 
-		if(shooter.raw().getPower() == STOP_POWER){
+		if(targetRPM < MIN_RPM){
 			isRPMEnough = false;
 		}
 

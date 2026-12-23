@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.Submachine;
 import java.util.Arrays;
+
+import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 import org.firstinspires.ftc.teamcode.Subsystems.FlowerChopper;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
@@ -23,13 +25,13 @@ public final class ShootingSub extends Submachine {
 			Gate gate,
 			ShooterKicker shooterKicker,
 			Intake intake,
+			Elevator elevator,
 			FlowerChopper flowerChopper,
 			boolean flowerShooting) {
 		super(
 				"Shooter",
 				Arrays.asList(
-						new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION)),
-						new ShootWindowSub(ctx, gate, shooterKicker),
+						new ShootWindowSub(ctx, gate, elevator, shooterKicker),
 						new InstantState("StopIntake", () -> intake.setPowerOverride(0.0))));
 	}
 }

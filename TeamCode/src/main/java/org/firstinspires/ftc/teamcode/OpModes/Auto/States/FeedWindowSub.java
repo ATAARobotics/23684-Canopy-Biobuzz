@@ -4,7 +4,7 @@ import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
 
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 
 import java.util.Arrays;
 
@@ -21,10 +21,12 @@ public final class FeedWindowSub extends Submachine {
 	/** Minimum dwell at RPM with the gate open, before the window closes. */
 	private static final double FEED_DWELL_SECONDS = 0.4;
 
-	public FeedWindowSub(AutoContext ctx) {
+	public FeedWindowSub(AutoContext ctx, Elevator elevator) {
 		super(
 				"FeedWindow",
-				Arrays.asList(new WaitForShotState(ctx, "WaitAtRpm"),
+				Arrays.asList(
+						new WaitForShotState(ctx, "WaitAtRpm"),
+						new InstantState(()-> elevator.setPowerOverride(1.0)),
 						new WaitState("FeedDwell", FEED_DWELL_SECONDS)));
 	}
 }

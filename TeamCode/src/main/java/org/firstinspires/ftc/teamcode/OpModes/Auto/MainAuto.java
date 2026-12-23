@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto;
 
+import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.State;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
@@ -186,7 +187,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	private Submachine shootingSub() {
-		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, flowerChopper, false);
+		return new ShootingSub(ctx, gate, shooterKicker, intakeNode, elevator, flowerChopper, false);
 	}
 
 	private Submachine gardenSub(boolean shooting) {
@@ -238,6 +239,8 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 		// A previous match's final pose must not leak into this run; it is re-recorded as the
 		// route drives and read by the TeleOp that follows.
+
+
 		Poses.clearFinalPose();
 
 		follower = Constants.create(safeMap);
@@ -245,6 +248,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		Pose lastPath = getStartingPose();
 		follower.setPose(lastPath);
 		autoStates = new ArrayList<>();
+		autoStates.add(new InstantState("ChopperUp", () -> flowerChopper.SetPosition(FlowerChopper.CLOSED_POSITION)));
 		ctx = new AutoContext(follower, poses, orchestrator, telemetry, lastPath);
 
 		// The gate holds hardware writes before any other subsystem attempts to run.

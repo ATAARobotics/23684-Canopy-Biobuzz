@@ -4,6 +4,8 @@ import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.Parallel;
 import com.aaravlabs.autonomy.Submachine;
 import java.util.Arrays;
+
+import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
 
@@ -26,12 +28,12 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterKicker;
  */
 public final class ShootWindowSub extends Submachine {
 
-	public ShootWindowSub(AutoContext ctx, Gate gate, ShooterKicker shooterKicker) {
+	public ShootWindowSub(AutoContext ctx, Gate gate, Elevator elevator, ShooterKicker shooterKicker) {
 		super(
 				"ShootWindow",
 				Arrays.asList(
 						new Parallel(
-								"Shoot", new ShootState(ctx, gate, shooterKicker, "SpinUp"), new FeedWindowSub(ctx)),
+								"Shoot", new ShootState(ctx, gate, shooterKicker, "SpinUp"), new FeedWindowSub(ctx, elevator)),
 						new InstantState("ShooterStop", () -> {
 							gate.setPowerOverride(false);
 							shooterKicker.setPowerOverride(0.0);

@@ -75,38 +75,38 @@ public final class FlowerAudienceSub extends Submachine {
 								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
 										.constant(Math.toRadians(180)),
 								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle5",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle6",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle7",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new FollowPathState(
+//								ctx,
+//								"Wiggle8",
+//								EndStrategy.NOT_FOLLOWING,
+//								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
+//										.constant(Math.toRadians(180)),
+//								0.3),
+//						new WaitState(0.3),
 						new FollowPathState(
 								ctx,
-								"Wiggle5",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-										.constant(Math.toRadians(180)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle6",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-										.constant(Math.toRadians(180)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle7",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake2)
-										.constant(Math.toRadians(180)),
-								0.3),
-						new FollowPathState(
-								ctx,
-								"Wiggle8",
-								EndStrategy.NOT_FOLLOWING,
-								start -> Paths.line(start, ctx.poses().audienceFlowerIntake1)
-										.constant(Math.toRadians(180)),
-								0.3),
-						new WaitState(0.2),
-						new FollowPathState(
-								ctx,
-								"LeaveaudienceFlowerState",
+								"LeaveAudienceFlowerState",
 								EndStrategy.NOT_FOLLOWING,
 								start -> Paths.line(start, ctx.poses().audienceFlowerLeave)
 										.constant(Math.toRadians(180))),

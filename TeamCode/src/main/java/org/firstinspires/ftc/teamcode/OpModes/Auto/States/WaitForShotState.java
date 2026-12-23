@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
 import com.aaravlabs.autonomy.AbstractState;
 
+import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
+
 /**
  * Holds the shoot window open until the shooter reports it is at RPM <em>and</em> has stayed there
  * for the settle dwell, then ends. The dwell is tracked with the state's own {@code timer()} --
@@ -15,7 +17,7 @@ public final class WaitForShotState extends AbstractState {
 
 	// How long the wheel must sit at RPM before the shot counts as ready.
 	private static final long SETTLE_NANOS = 250_000_000L;
-	private static final double SHOOT_TIMEOUT_SECONDS = 4.0;
+	private static final double SHOOT_TIMEOUT_SECONDS = 2.0;
 
 	private final AutoContext ctx;
 	private final String stateName;

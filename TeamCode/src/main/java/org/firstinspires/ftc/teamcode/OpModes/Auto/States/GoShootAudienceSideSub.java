@@ -36,7 +36,7 @@ public class GoShootAudienceSideSub extends Submachine {
                                         ctx.orchestrator().publish("shooter/autoTarget", false);
                                 })
                         ),
-                        new ShootingSub(ctx, gate, shooterKicker, intake, flowerChopper, true),
+                        new ShootingSub(ctx, gate, shooterKicker, intake, elevator, flowerChopper, true),
                         new FollowPathState(
                                 ctx,
                                 "LeaveScoringFlowerState",

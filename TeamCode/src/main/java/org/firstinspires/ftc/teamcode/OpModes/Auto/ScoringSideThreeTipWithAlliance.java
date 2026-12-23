@@ -10,7 +10,7 @@ public abstract class ScoringSideThreeTipWithAlliance extends MainAuto {
 
     @Override
     public void setRoute() {
-        addStep("PartnerPark", 8);
+        addStep(AutoStates.waitForTip);
         addStep(AutoStates.shootPreload);
         addStep(AutoStates.leaveScoring);
         addStep(AutoStates.pickFromFlowerScoring);
