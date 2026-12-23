@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 
 import com.aaravlabs.autonomy.AbstractState;
-
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 
 /**

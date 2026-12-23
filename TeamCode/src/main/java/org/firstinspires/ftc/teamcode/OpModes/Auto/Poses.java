@@ -122,10 +122,9 @@ public class Poses {
 		thenShootScoring = pose(30, 30, 41.9168);
 		audiencePark = pose(14, 97.34, 0);
 		audienceParkControl = pose(3, 38.9097, 0);
-		audienceshoot = pose(33.74,11.15,180);
+		audienceshoot = pose(33.74, 11.15, 180);
 
-
-		audiencePushPark1 = pose(8.54, 71.45,270);
+		audiencePushPark1 = pose(8.54, 71.45, 270);
 
 		startScoring = pose(61.69, 134.65, 270);
 		startScoringIntakeBack = pose(61.69, 141 - 8.45, 90);

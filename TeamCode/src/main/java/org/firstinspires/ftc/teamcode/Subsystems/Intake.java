@@ -52,7 +52,7 @@ public class Intake extends Node {
 		double raw = stickY != null ? -stickY.doubleValue() : 0.0;
 		// Deadzone: ignore tiny deflections so stick drift doesn't spin the intake.
 		manualPower = Math.abs(raw) < STICK_DEADBAND ? 0.0 : raw;
-//		apply();
+		// 		apply();
 	}
 
 	// 	@SubscribedTo(topic = "g2/left_bumper")
@@ -64,14 +64,14 @@ public class Intake extends Node {
 	@SubscribedTo(topic = "g2/left_trigger_pressed/rising")
 	public void onLeftTriggerPressed() {
 		triggerPressed = true;
-//		apply();
+		// 		apply();
 		timeSinceIntakeOn = System.currentTimeMillis();
 	}
 
 	@SubscribedTo(topic = "g2/left_trigger_pressed/falling")
 	public void onLeftTriggerReleased() {
 		triggerPressed = false;
-//		apply();
+		// 		apply();
 	}
 
 	// An explicit auto override wins; otherwise an off-centre stick, then a held bumper or trigger.
@@ -79,8 +79,12 @@ public class Intake extends Node {
 	@RunPeriodically(hz = 50)
 	private void apply() {
 		double applied;
-		int pollenCount = orchestrator.getLatestValue("beamBrake/Game Object Count", Integer.class).orElse(0);
-		double lastStateChange = orchestrator.getLatestValue("beamBrake/LastCutTime", Double.class).orElse(0.0);
+		int pollenCount = orchestrator
+				.getLatestValue("beamBrake/Game Object Count", Integer.class)
+				.orElse(0);
+		double lastStateChange = orchestrator
+				.getLatestValue("beamBrake/LastCutTime", Double.class)
+				.orElse(0.0);
 		double timeIntakeRan = System.currentTimeMillis() - timeSinceIntakeOn;
 		boolean overpollenlimit = pollenCount > 4 || (pollenCount > 3 && lastStateChange > 550 && timeIntakeRan > 550);
 		if (powerOverride != null) {
@@ -88,9 +92,9 @@ public class Intake extends Node {
 		} else if (Math.abs(manualPower) > STICK_DEADBAND) {
 			applied = manualPower;
 		} else if (bumperPressed || triggerPressed) {
-			applied = overpollenlimit ? -BUMPER_POWER:BUMPER_POWER;
+			applied = overpollenlimit ? -BUMPER_POWER : BUMPER_POWER;
 		} else {
-			applied =  0.0;
+			applied = 0.0;
 		}
 		intakeSet.run(m -> m.setPower(applied));
 		orchestrator.publish("intake/power", applied);

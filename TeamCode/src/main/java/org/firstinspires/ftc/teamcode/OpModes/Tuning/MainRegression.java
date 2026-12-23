@@ -69,22 +69,21 @@ public abstract class MainRegression extends MainTeleOp {
 	private static final double HOOD_RAMP_PER_SEC = 0.25;
 	private static final long RAMP_DELAY_NANOS = 400_000_000L;
 
-	private static final String CSV_HEADER =
-			"sample,timestamp_ms,elapsed_s,alliance,"
-					+ "robot_x_in,robot_y_in,robot_heading_deg,robot_heading_rad,"
-					+ "cell_name,cell_distance_in,turret_range_cm,turret_range_in,"
-					+ "turret_angle_deg,turret_goal_deg,turret_error_deg,turret_source,turret_target,"
-					+ "vision_has_target,vision_cluster_count,vision_usable_count,"
-					+ "vision_best_name,vision_percent_found,vision_tags_visible,vision_tags_total,"
-					+ "vision_alliance_match,vision_stale,vision_age_ms,vision_confidence,"
-					+ "vision_resolved_range_in,vision_resolved_horizontal_in,vision_resolved_x_in,"
-					+ "vision_resolved_y_in,vision_resolved_z_in,vision_resolved_bearing_deg,"
-					+ "vision_resolved_elevation_deg,vision_resolved_azimuth_deg,vision_resolved_off_axis_deg,"
-					+ "vision_raw_range_in,vision_raw_bearing_deg,vision_raw_elevation_deg,"
-					+ "vision_raw_x_in,vision_raw_y_in,vision_raw_z_in,vision_raw_yaw_deg,"
-					+ "vision_raw_pitch_deg,vision_raw_roll_deg,"
-					+ "shooter_requested_rpm,shooter_target_rpm,shooter_current_rpm,shooter_at_rpm,"
-					+ "shooter_auto_target,hood_position";
+	private static final String CSV_HEADER = "sample,timestamp_ms,elapsed_s,alliance,"
+			+ "robot_x_in,robot_y_in,robot_heading_deg,robot_heading_rad,"
+			+ "cell_name,cell_distance_in,turret_range_cm,turret_range_in,"
+			+ "turret_angle_deg,turret_goal_deg,turret_error_deg,turret_source,turret_target,"
+			+ "vision_has_target,vision_cluster_count,vision_usable_count,"
+			+ "vision_best_name,vision_percent_found,vision_tags_visible,vision_tags_total,"
+			+ "vision_alliance_match,vision_stale,vision_age_ms,vision_confidence,"
+			+ "vision_resolved_range_in,vision_resolved_horizontal_in,vision_resolved_x_in,"
+			+ "vision_resolved_y_in,vision_resolved_z_in,vision_resolved_bearing_deg,"
+			+ "vision_resolved_elevation_deg,vision_resolved_azimuth_deg,vision_resolved_off_axis_deg,"
+			+ "vision_raw_range_in,vision_raw_bearing_deg,vision_raw_elevation_deg,"
+			+ "vision_raw_x_in,vision_raw_y_in,vision_raw_z_in,vision_raw_yaw_deg,"
+			+ "vision_raw_pitch_deg,vision_raw_roll_deg,"
+			+ "shooter_requested_rpm,shooter_target_rpm,shooter_current_rpm,shooter_at_rpm,"
+			+ "shooter_auto_target,hood_position";
 
 	private final ButtonRamp rpmUp = new ButtonRamp();
 	private final ButtonRamp rpmDown = new ButtonRamp();
@@ -290,16 +289,11 @@ public abstract class MainRegression extends MainTeleOp {
 						? "FILE ERROR: " + csvError
 						: csvPath + "  (" + sampleCount + " samples)");
 		boolean justRecorded = sampleCount > 0 && nowNanos - lastRecordNanos < 1_000_000_000L;
-		telemetry.addData(
-				"Record",
-				justRecorded ? "RECORDED #" + sampleCount : "g1 right bumper = record sample");
+		telemetry.addData("Record", justRecorded ? "RECORDED #" + sampleCount : "g1 right bumper = record sample");
 		telemetry.addData(
 				"Tuned",
 				String.format(
-						Locale.US,
-						"RPM %.0f (g1 dpad up/down)   hood %.2f (g2 dpad up/down)",
-						targetRPM,
-						hoodPosition));
+						Locale.US, "RPM %.0f (g1 dpad up/down)   hood %.2f (g2 dpad up/down)", targetRPM, hoodPosition));
 
 		Pose pose = pedro.getPose();
 		FieldMap.Cluster cell = FieldMap.forCell(getTeam().isBlue(), pose.y() > TurretConfig.halfSplitY);
@@ -318,7 +312,10 @@ public abstract class MainRegression extends MainTeleOp {
 						best == null
 								? "none"
 								: String.format(
-										Locale.US, "%.1f in brg %+.1f°", best.resolved.horizontalDistance, best.resolved.bearing)));
+										Locale.US,
+										"%.1f in brg %+.1f°",
+										best.resolved.horizontalDistance,
+										best.resolved.bearing)));
 	}
 
 	// ── CSV file ────────────────────────────────────────────────────────────────
@@ -333,7 +330,11 @@ public abstract class MainRegression extends MainTeleOp {
 				return;
 			}
 			File file = new File(
-					dir, "regression_" + getTeam().allianceLetter() + "_" + System.currentTimeMillis() + ".csv");
+					dir, "regression_"
+							+ getTeam().allianceLetter()
+							+ "_"
+							+ System.currentTimeMillis()
+							+ ".csv");
 			csv = new FileWriter(file);
 			csv.write(CSV_HEADER);
 			csv.write("\n");

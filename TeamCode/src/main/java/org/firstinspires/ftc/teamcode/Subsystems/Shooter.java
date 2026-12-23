@@ -87,9 +87,9 @@ public class Shooter extends Node {
 		// overshoots on the way up and can still be above target when the setpoint drops.
 		atRPM = (targetRPM > MIN_RPM) && (currentRPM >= targetRPM - RPM_TOLERANCE);
 
-		if(atRPM) isRPMEnough = true;
+		if (atRPM) isRPMEnough = true;
 
-		if(targetRPM < MIN_RPM){
+		if (targetRPM < MIN_RPM) {
 			isRPMEnough = false;
 		}
 

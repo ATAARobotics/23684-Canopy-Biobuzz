@@ -3,10 +3,8 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
-
-import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
-
 import java.util.Arrays;
+import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 
 /**
  * The feed branch of the shoot window: wait for the wheel to reach speed and settle, then hold
@@ -26,7 +24,7 @@ public final class FeedWindowSub extends Submachine {
 				"FeedWindow",
 				Arrays.asList(
 						new WaitForShotState(ctx, "WaitAtRpm"),
-						new InstantState(()-> elevator.setPowerOverride(1.0)),
+						new InstantState(() -> elevator.setPowerOverride(1.0)),
 						new WaitState("FeedDwell", FEED_DWELL_SECONDS)));
 	}
 }

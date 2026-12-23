@@ -6,10 +6,8 @@ import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
 import com.aaravlabs.safepedropathing.api.Paths;
 import com.aaravlabs.safepedropathing.paths.interpolator.Interpolator;
-
 import java.util.ArrayList;
 import java.util.List;
-
 import org.firstinspires.ftc.teamcode.Config.FieldMap;
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 import org.firstinspires.ftc.teamcode.Subsystems.FlowerChopper;
@@ -47,19 +45,31 @@ public final class GardenSub extends Submachine {
 			boolean shooting) {
 		List<State> garden = new ArrayList<>();
 
-		if(ctx.follower().pose().y() < FieldMap.MIDLINE) {
+		if (ctx.follower().pose().y() < FieldMap.MIDLINE) {
 			garden.add(new FollowPathState(
 					ctx,
 					"GotoGarden",
 					FollowPathState.EndStrategy.SETTLED,
 					start -> Paths.line(start, ctx.poses().toGarden).linear(start, ctx.poses().toGarden)));
-		}else{
+		} else {
 			garden.add(new FollowPathState(
 					ctx,
 					"GotoGarden",
 					FollowPathState.EndStrategy.SETTLED,
-					start -> Paths.through(start, ctx.poses().scoringToGardenThrough1,  ctx.poses().scoringToGardenThrough2, ctx.poses().ScoringToGardenThrough3,ctx.poses().ScoringToGardenThrough4, ctx.poses().toGarden).heading(Interpolator.piecewise().until(0.6, Interpolator.constant(start)).until(1, Interpolator.linear(ctx.poses().scoringToGardenSegment2Start, ctx.poses().scoringToGardenSegment2End)))
-			));
+					start -> Paths.through(
+							start,
+							ctx.poses().scoringToGardenThrough1,
+							ctx.poses().scoringToGardenThrough2,
+							ctx.poses().ScoringToGardenThrough3,
+							ctx.poses().ScoringToGardenThrough4,
+							ctx.poses().toGarden)
+							.heading(Interpolator.piecewise()
+									.until(0.6, Interpolator.constant(start))
+									.until(
+											1,
+											Interpolator.linear(
+													ctx.poses().scoringToGardenSegment2Start,
+													ctx.poses().scoringToGardenSegment2End)))));
 		}
 		garden.add(new InstantState("RunIntake", () -> intake.setPowerOverride(1.0)));
 		garden.add(new InstantState("RunTransfer", () -> elevator.setPowerOverride(1.0)));
@@ -69,9 +79,8 @@ public final class GardenSub extends Submachine {
 				"CollectGarden",
 				FollowPathState.EndStrategy.SETTLED,
 				start -> Paths.line(start, ctx.poses().pickupGarden)
-								.constant(start)
-				   				.with(Constants.foresightConfig.maxPathSpeed.at(0.3)))
-		);
+						.constant(start)
+						.with(Constants.foresightConfig.maxPathSpeed.at(0.3))));
 		garden.add(new WaitState("SettleCollect", 0.2));
 		garden.add(new InstantState("StopTransfer", () -> elevator.setPowerOverride(0.0)));
 		if (shooting) {

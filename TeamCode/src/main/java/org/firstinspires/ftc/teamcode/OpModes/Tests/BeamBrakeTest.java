@@ -23,9 +23,7 @@ public class BeamBrakeTest extends SafeOpMode {
 
 		telemetry.addData(
 				"State -> ",
-				orchestrator
-						.getLatestValue("beamBrake/State", Boolean.class)
-						.orElse(false));
+				orchestrator.getLatestValue("beamBrake/State", Boolean.class).orElse(false));
 		telemetry.update();
 		orchestrator.publish("intake/power", 1.0);
 	}

@@ -32,7 +32,7 @@ public class BeamBreak extends Node {
 		// Read current sensor state:
 		// true = beam unbroken, false = beam broken (object present)
 		boolean currentState = beamBrake.raw().getState();
-		boolean intakeRunningIn = true; //orchestrator.getLatestValue("intake/power", Double.class).orElse(0.0) != 0;
+		boolean intakeRunningIn = true; // orchestrator.getLatestValue("intake/power", Double.class).orElse(0.0) != 0;
 		boolean atRPM =
 				orchestrator.getLatestValue("shooter/atRPM", Boolean.class).orElse(false);
 
@@ -46,7 +46,7 @@ public class BeamBreak extends Node {
 			timeStateChanged = System.currentTimeMillis();
 		}
 
-		if(currentState){
+		if (currentState) {
 			timeStateChanged = System.currentTimeMillis();
 		}
 		// Update the previous state for the next loop iteration

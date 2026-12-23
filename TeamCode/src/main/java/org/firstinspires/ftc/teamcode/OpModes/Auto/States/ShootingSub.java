@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.OpModes.Auto.States;
 import com.aaravlabs.autonomy.InstantState;
 import com.aaravlabs.autonomy.Submachine;
 import java.util.Arrays;
-
 import org.firstinspires.ftc.teamcode.Subsystems.Elevator;
 import org.firstinspires.ftc.teamcode.Subsystems.FlowerChopper;
 import org.firstinspires.ftc.teamcode.Subsystems.Gate;

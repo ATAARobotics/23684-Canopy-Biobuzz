@@ -14,7 +14,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.AlliancePushPark;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.AutoContext;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.FlowerAudienceSub;
@@ -74,8 +73,7 @@ public abstract class MainAuto extends StateMachineOpMode {
 		shoot,
 		goToShootScoring,
 
-		goToShootAudience
-		;
+		goToShootAudience;
 	}
 
 	List<State> autoStates;
@@ -206,11 +204,11 @@ public abstract class MainAuto extends StateMachineOpMode {
 		return new GoToShootOnScoring(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
 	}
 
-	private Submachine GoShootOnAudienceSide(){
+	private Submachine GoShootOnAudienceSide() {
 		return new GoShootAudienceSideSub(ctx, flowerChopper, intakeNode, gate, shooterKicker, elevator);
 	}
 
-	private Submachine PushAlliencePark(){
+	private Submachine PushAlliencePark() {
 		return new AlliancePushPark(ctx);
 	}
 
@@ -239,7 +237,6 @@ public abstract class MainAuto extends StateMachineOpMode {
 
 		// A previous match's final pose must not leak into this run; it is re-recorded as the
 		// route drives and read by the TeleOp that follows.
-
 
 		Poses.clearFinalPose();
 
