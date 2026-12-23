@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
+import com.aaravlabs.engram.recorder.EngramSession;
 import com.aaravlabs.safepedropathing.math.Pose;
 import com.aaravlabs.synapse.ftc.GamepadAdaptor;
 import com.aaravlabs.synapse.ftc.SafeDevice;
@@ -8,6 +9,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
+import java.io.IOException;
 import org.firstinspires.ftc.teamcode.Config.FieldMap;
 import org.firstinspires.ftc.teamcode.Config.TurretConfig;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.Poses;
@@ -30,6 +32,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.AprilTagVision;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.PointOfInterest;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.VisionCameraPose;
+import org.firstinspires.ftc.teamcode.Utils.EngramSupport;
 import org.firstinspires.ftc.teamcode.Utils.Team;
 
 /**
@@ -69,6 +72,11 @@ public abstract class MainTeleOp extends SafeOpMode {
 
 	private FlowerChopper flowerChopper;
 
+	// Records every publish made through the orchestrator to a .engram file on the robot;
+	// null when recording could not start (engramFailure then says why).
+	private EngramSession engram;
+	private String engramFailure;
+
 	// Which alliance this TeleOp is for (BLUE or RED).
 	protected abstract Team getTeam();
 
@@ -77,6 +85,17 @@ public abstract class MainTeleOp extends SafeOpMode {
 
 	@Override
 	protected void onSafeInit() {
+		// Start recording before anything registers, so even the match gate's first
+		// publishes are captured. A storage failure must never keep the OpMode from
+		// initializing, so recording degrades to off instead of throwing.
+		try {
+			engram = EngramSupport.start(this, orchestrator);
+			orchestrator = engram.orchestrator();
+		} catch (IOException e) {
+			engramFailure = e.getMessage();
+			orchestrator.warn("engram: could not start recording: " + e.getMessage());
+		}
+
 		// The gate holds hardware actions before any other subsystem attempts to run.
 		orchestrator.registerNode("matchGate", new MatchGate(orchestrator));
 		bulkCache = new BulkCache(orchestrator, safeMap, BulkCache.Mode.AUTO);
@@ -205,6 +224,21 @@ public abstract class MainTeleOp extends SafeOpMode {
 	}
 
 	@Override
+	protected void onSafeStart() {
+		if (engram != null) {
+			engram.markStart();
+		}
+	}
+
+	@Override
+	protected void onSafeStop() {
+		// Writes LIFECYCLE_STOP and flushes before SafeOpMode closes the orchestrator.
+		if (engram != null) {
+			engram.close();
+		}
+	}
+
+	@Override
 	protected void onSafeLoop() {
 		telemetry.addData(
 				"Writes", orchestrator.hardware().isRestricted("write") ? "HELD, press share to release" : "GO");
@@ -280,6 +314,19 @@ public abstract class MainTeleOp extends SafeOpMode {
 				angleLockedTurret.publishVerboseTelemetry(telemetry);
 			}
 		}
+		if (engramFailure != null) {
+			telemetry.addData("Engram", "START FAILED: %s", engramFailure);
+		} else if (engram != null) {
+			telemetry.addData("Engram", engram.file().getName());
+			if (!engram.stats().isHealthy()) {
+				telemetry.addData("Engram", "unhealthy: %s", engram.stats().failureMessage());
+			}
+			if (engram.stats().unencodableValues() > 0) {
+				telemetry.addData(
+						"Engram", "%d value(s) had no codec", engram.stats().unencodableValues());
+			}
+		}
+
 		telemetry.update();
 	}
 }

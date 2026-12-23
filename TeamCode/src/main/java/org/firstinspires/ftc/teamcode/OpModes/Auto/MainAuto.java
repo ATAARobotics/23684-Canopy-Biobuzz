@@ -5,13 +5,16 @@ import com.aaravlabs.autonomy.State;
 import com.aaravlabs.autonomy.Submachine;
 import com.aaravlabs.autonomy.WaitState;
 import com.aaravlabs.autonomy.ftc.StateMachineOpMode;
+import com.aaravlabs.engram.recorder.EngramSession;
 import com.aaravlabs.safepedropathing.api.Paths;
 import com.aaravlabs.safepedropathing.follower.Follower;
 import com.aaravlabs.safepedropathing.math.Pose;
+import com.aaravlabs.synapse.Node;
 import com.aaravlabs.synapse.ftc.SafeDevice;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.OpModes.Auto.States.AlliancePushPark;
@@ -40,6 +43,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.AprilTagVision;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.PointOfInterest;
 import org.firstinspires.ftc.teamcode.Subsystems.Vision.VisionCameraPose;
+import org.firstinspires.ftc.teamcode.Utils.EngramSupport;
 import org.firstinspires.ftc.teamcode.Utils.Team;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -94,6 +98,10 @@ public abstract class MainAuto extends StateMachineOpMode {
 	private Turret turret;
 
 	private FlowerChopper flowerChopper;
+
+	// Records every publish made through the orchestrator to a .engram file on the robot;
+	// null when recording could not start.
+	private EngramSession engram;
 
 	Elevator elevator;
 
@@ -219,6 +227,9 @@ public abstract class MainAuto extends StateMachineOpMode {
 	 */
 	@Override
 	protected void onRouteStarted() {
+		if (engram != null) {
+			engram.markStart();
+		}
 		orchestrator.publish(MatchGate.OVERRIDE_TOPIC, false);
 	}
 
@@ -234,6 +245,27 @@ public abstract class MainAuto extends StateMachineOpMode {
 	}
 
 	protected List<State> buildStates() {
+
+		// Start recording before anything registers, so every publish in the route is
+		// captured. A storage failure must never keep the OpMode from initializing, so
+		// recording degrades to off instead of throwing. StateMachineOpMode's lifecycle
+		// hooks are final, so there is no onSafeStop to close from here; instead a tiny
+		// node closes the session when SafeOpMode.stop() closes the orchestrator, which
+		// closes every registered node on the way out.
+		try {
+			engram = EngramSupport.start(this, orchestrator);
+			orchestrator = engram.orchestrator();
+			EngramSession recording = engram;
+			orchestrator.registerNode(
+					"engram", new Node(orchestrator) {
+						@Override
+						public void close() {
+							recording.close();
+						}
+					});
+		} catch (IOException e) {
+			orchestrator.warn("engram: could not start recording: " + e.getMessage());
+		}
 
 		// A previous match's final pose must not leak into this run; it is re-recorded as the
 		// route drives and read by the TeleOp that follows.
