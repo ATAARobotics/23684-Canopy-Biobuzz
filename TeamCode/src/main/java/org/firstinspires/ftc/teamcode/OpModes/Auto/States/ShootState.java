@@ -32,8 +32,9 @@ public final class ShootState extends AbstractState {
 	@Override
 	public void init() {
 		// Hold the gate open and the kicker at a fixed power so pollen reaches the wheel on spin-up.
+		// Auto runs the kicker at 0.5 so the slower feed still cycles all four balls through.
 		gate.setPowerOverride(true);
-		shooterKicker.setPowerOverride(1.0);
+		shooterKicker.setPowerOverride(0.5);
 		ctx.orchestrator().publish("shooter/autoTarget", true);
 		// End after one loop: the parallel window's other branch owns the window's duration.
 		setEndCondition(() -> true);

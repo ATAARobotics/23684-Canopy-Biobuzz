@@ -24,7 +24,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 public class Elevator extends Node {
 
 	/** Power applied while the Gate is open, the Shooter is at RPM, and the stick is centred. */
-	public static double AUTO_POWER = 1.0;
+	public static double AUTO_POWER = 0.9;
 
 	// Stick magnitudes inside this band count as centred, so a drifting stick is not an override.
 	// Applied as a deadzone on the raw reading below.
